@@ -1,6 +1,6 @@
 # DDCNorth website
 
-Static website imported from `DDCNorth-Website(1).zip`.
+Bilingual static site for DDC North’s software and data services.
 
 Website address: <https://ddcnorth.com/>
 
@@ -10,25 +10,41 @@ The marketing pages need no dependencies. Prepare the public files and serve the
 
 ```sh
 sh scripts/build.sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
+python3 -m http.server 3010 --bind 127.0.0.1 --directory _site
 ```
 
-Open <http://127.0.0.1:8000/>.
+Open <http://127.0.0.1:3010/>.
 
-The website is a single page, with Services, Our approach and About us sections.
-Navigation jumps to the corresponding section or service panel. English is at `/`
-and the complete static French version is at `/fr/`. The globe opens a small English/Français dropdown. Its links preserve the
-current section when JavaScript is available; each language also works without it.
+English is at `/` and French at `/fr/`. Both pages work without JavaScript.
+With JavaScript enabled, selecting a service updates the URL and switching
+languages preserves the selection. For example, `/#service-ai` and
+`/fr/#service-ai` open the applied AI section. The older service IDs remain in
+place for existing links. The client portal has a separate path, `/access/`.
 
-Search is retained but hidden and inactive by default. Set `searchEnabled` to
-`true` in `assets/config.js` and rebuild to restore it in both languages. The
-HTML starts hidden/inert to prevent a flash before scripts load. Search copy and
-results are localized in `assets/header.js`. Keep English and French HTML in
-sync when updating content.
+The theme follows the system setting until the visitor chooses light or dark.
+The header button saves the choice under `ddcnorth-theme` in local storage.
+Below 375px the button moves into the menu. With storage disabled the switch
+still works on the current page.
+
+Search is hidden and inactive by default. Set `searchEnabled` to `true` in
+`assets/config.js` and rebuild to show it in both languages. The search index
+uses the translated menu links and the corresponding section text. Keep the
+fragment IDs and menu destinations in sync in both HTML files.
+
 Previously shared `/services/`, `/approach/` and `/about/` links redirect to the
-homepage section; these paths contain no separate content pages. Individual
-service fragments are preserved. Relative assets and links also support the
-GitHub Pages `/website/` prefix.
+homepage section. Individual service fragments are preserved. Relative assets
+and links also support the GitHub Pages `/website/` prefix.
+
+## Identity
+
+The website uses a self-contained subset of the DDCNorth v2.4 design system
+(`ddcnorth/design-system`, revision `e2c4668`). The static build needs no private
+repository credentials.
+
+- `assets/brand/` includes the original outlined wordmarks, micro favicon and three dot patterns for the steps in Our approach. The illustrations use the kit’s dot sizes and spacing independently of the original six-dot logo. The 404 page embeds the wordmark so it works at any path depth.
+- The light theme pairs white and Frost (#FAFBFD), following the 27 November 2026 decision in `source/collateral.json`. The dark theme uses Midnight with Ice details.
+- `assets/brand/pattern.svg` is a monochrome CSS mask. Its dotted globe highlights British Columbia using the home coordinates from the brand kit. Coastlines are from [Natural Earth](https://www.naturalearthdata.com/) public domain land data via `world-atlas@2.0.2`. No map service is required.
+- `assets/fonts/` contains Inter Regular, Inter SemiBold and Inter Display Medium from the kit. The website loads these local WOFF2 files directly.
 
 ## Publish changes
 
@@ -72,18 +88,21 @@ The only link between them is the footer's "Client access" / "Accès client" lin
 
 ## Files
 
-- `index.html`: single-page site with hero, services, approach, about and a minimal footer.
+- `index.html`: single-page site with services, approach, about, contact and the client link.
 - `fr/index.html`: complete French single-page website.
+- `assets/theme.js` sets the initial theme before styles load and manages the header switch.
 - `assets/config.js`: reversible search feature flag.
 - `services/`, `approach/`, `about/`: compatibility redirects for previously shared URLs.
-- `assets/site.css`: shared original styles and embedded fonts.
-- `assets/`: header/footer styles and shared navigation/search/accordion behavior.
+- `assets/site.css`: shared styles and local font declarations.
+- `assets/header.js` and `assets/site.js` handle menus, optional search, links to individual rows, language switching and email copying.
 - `scripts/build.sh`: shared static build used by Cloudflare and GitHub Pages.
 - `404.html`: missing-page response for static hosting.
-- `licenses/`: licenses for the bundled Inter and Space Mono fonts.
+- `licenses/`: Inter font license and original Space Mono notice.
 - `README.txt`: original export notes.
 - `docs/`: publication plan, status, requirement verification, and `design-review.md`.
 - `wrangler.toml`: Pages project settings (no bindings; the portal Worker has its own).
 
-Contact links open the visitor's email application. Search and navigation run
-entirely in the browser.
+The underlined contact address opens the visitor’s email app. The adjacent
+copy icon switches to a checkmark on success. If the browser blocks clipboard
+access, the button selects the address for manual copying. Keep the displayed
+address and the `mailto:` destination in sync in both languages.

@@ -1,128 +1,104 @@
-const header = document.querySelector('.site-header');
-const languagePicker = document.querySelector('.language-picker');
-const languageSummary = languagePicker.querySelector('summary');
-function closeLanguage(){languagePicker.open=false;}
-const menuButton = document.querySelector('.mobile-menu-toggle');
-const servicesButton = document.querySelector('.services-trigger');
-const servicesDropdown = document.querySelector('#services-dropdown');
-const searchForm = document.querySelector('.site-search');
-const searchInput = document.querySelector('#site-search-input');
-const searchResults = document.querySelector('#site-search-results');
-const searchStatus = document.querySelector('#search-status');
-const siteRoot = new URL('../', document.currentScript.src);
-const isFrench = document.documentElement.lang === 'fr';
-const languageRoot = isFrench ? new URL('fr/', siteRoot) : siteRoot;
-const siteUrl = path => new URL(path, languageRoot).href;
-const searchEnabled = window.DDCNorthConfig?.searchEnabled === true;
-searchForm.hidden = !searchEnabled;
-searchForm.inert = !searchEnabled;
-searchInput.disabled = !searchEnabled;
-searchForm.querySelector('button').disabled = !searchEnabled;
-function updateLanguageLinks(){
-  document.querySelectorAll('.language-switch a').forEach(link => {
-    const destination = new URL(link.hreflang === 'fr' ? 'fr/' : './', siteRoot);
-    destination.hash = window.location.hash;
-    link.href = destination.href;
-  });
-}
-updateLanguageLinks();
-const pagePath = url => url.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
-const searchEntries = isFrench ? [
-  {title:'Données et analyse',description:'Tableaux de bord, cartes et rapports.',href:siteUrl('#service-planning'),terms:'données analyse tableaux de bord cartes interactives rapports jeu de données visualisation'},
-  {title:'Applications et processus',description:'Applications simples et formulaires numériques.',href:siteUrl('#service-data'),terms:'applications mobile formulaires numériques accueil terrain suivi feuilles de calcul processus'},
-  {title:'Outils spatiaux et visuels',description:'Plans d’étage, inspections par photo, modèles de conception.',href:siteUrl('#service-digital'),terms:'spatial visuel orientation plan étage bâtiment site image inspection photos modèles conception'},
-  {title:'Notre approche',description:'Comprendre, construire, remettre.',href:siteUrl('#approach'),terms:'approche processus comprendre construire remettre portée prix'},
-  {title:'À propos',description:'Une petite équipe de Prince George (C.-B.).',href:siteUrl('#about'),terms:'à propos ddcnorth équipe prince george colombie-britannique'},
-  {title:'Nous joindre',description:'Parlez-nous de votre projet.',href:'mailto:Fryderyk@ddcnorth.com',terms:'contact courriel parler projet joindre ddcnorth.com'}
-] : [
-  {title:'Data & insight',description:'Dashboards, maps and reports.',href:siteUrl('#service-planning'),terms:'data insight dashboards interactive maps reports dataset visualization'},
-  {title:'Apps & workflows',description:'Simple apps and digital forms.',href:siteUrl('#service-data'),terms:'apps mobile digital forms intake field tracker spreadsheets workflows'},
-  {title:'Spatial & visual tools',description:'Floor plans, photo inspections, design models.',href:siteUrl('#service-digital'),terms:'spatial visual wayfinding floor plan building site image inspection photos design models'},
-  {title:'Our approach',description:'Understand, build, hand over.',href:siteUrl('#approach'),terms:'approach process understand build hand over scope price'},
-  {title:'About us',description:'A small team in Prince George, BC.',href:siteUrl('#about'),terms:'about ddcnorth team prince george british columbia'},
-  {title:'Contact us',description:'Tell us about your project.',href:'mailto:Fryderyk@ddcnorth.com',terms:'contact email talk conversation project ddcnorth.com'}
-];
-let matches = [];
-function closeServices(){servicesButton.setAttribute('aria-expanded','false');servicesDropdown.hidden=true;}
-function closeSearch(){searchResults.hidden=true;searchInput.setAttribute('aria-expanded','false');searchStatus.textContent='';}
-function closeMenu(){closeLanguage();menuButton.setAttribute('aria-expanded','false');header.classList.remove('is-menu-open');closeServices();closeSearch();}
-function revealTarget(href){
-  if(!href)return;
-  const destination=new URL(href,window.location.href);
-  const current=new URL(window.location.href);
-  if(destination.origin!==current.origin||pagePath(destination)!==pagePath(current)||!destination.hash)return;
-  const target=document.getElementById(destination.hash.slice(1));
-  if(target && target.matches('.service-list details')){
-    document.querySelectorAll('.service-list details').forEach(panel=>{panel.open=panel===target;});
+(() => {
+  const header = document.querySelector('.site-header');
+  const menu = header.querySelector('.mobile-menu-toggle');
+  const nav = header.querySelector('.main-navigation');
+  const menus = [...header.querySelectorAll('details')];
+  const search = header.querySelector('.site-search');
+  const results = header.querySelector('#site-search-results');
+  const status = header.querySelector('#search-status');
+  const french = document.documentElement.lang === 'fr';
+
+  function closeOutside(target) {
+    for (const disclosure of menus) {
+      if (!disclosure.contains(target)) disclosure.open = false;
+    }
+    if (!search.contains(target)) {
+      results.hidden = true;
+      status.textContent = '';
+    }
+    if (!nav.contains(target) && !menu.contains(target)) {
+      menu.setAttribute('aria-expanded', 'false');
+    }
   }
-}
-function renderSearch(){
-  if(!searchEnabled){closeSearch();return;}
-  const query=searchInput.value.trim().toLowerCase();
-  if(!query){closeSearch();return;}
-  closeServices();
-  const words=query.split(/\s+/);
-  matches=searchEntries.filter(entry=>words.every(word=>(entry.title+' '+entry.description+' '+entry.terms).toLowerCase().includes(word)));
-  searchResults.replaceChildren();
-  if(matches.length){
-    const list=document.createElement('ul');
-    matches.forEach(entry=>{
-      const item=document.createElement('li');
-      const link=document.createElement('a');
-      link.href=entry.href;
-      const title=document.createElement('strong');title.textContent=entry.title;
-      const description=document.createElement('span');description.textContent=entry.description;
-      link.append(title,description);item.append(link);list.append(item);
-    });
-    searchResults.append(list);
-  }else{
-    const message=document.createElement('p');message.className='search-empty';message.textContent=isFrench ? 'Aucun résultat. Essayez « données », « cartes » ou « contact ».' : 'No matching results. Try “data”, “maps”, or “contact”.';searchResults.append(message);
-  }
-  searchResults.hidden=false;searchInput.setAttribute('aria-expanded','true');
-  searchStatus.textContent=isFrench
-    ? (matches.length ? matches.length+' '+(matches.length===1?'résultat':'résultats')+'. Appuyez sur Tab pour parcourir les résultats.' : 'Aucun résultat.')
-    : (matches.length ? matches.length+' matching '+(matches.length===1?'result':'results')+'. Press Tab to explore results.' : 'No matching results.');
-}
-menuButton.addEventListener('click',()=>{
-  const open=menuButton.getAttribute('aria-expanded')!=='true';
-  closeMenu();menuButton.setAttribute('aria-expanded',String(open));header.classList.toggle('is-menu-open',open);
-});
-servicesButton.addEventListener('click',()=>{
-  closeLanguage();
-  const open=servicesButton.getAttribute('aria-expanded')!=='true';
-  closeSearch();servicesButton.setAttribute('aria-expanded',String(open));servicesDropdown.hidden=!open;
-});
-languageSummary.addEventListener('click',()=>{closeServices();closeSearch();});
-document.addEventListener('click',event=>{if(!languagePicker.contains(event.target))closeLanguage();});
-document.addEventListener('focusin',event=>{if(!languagePicker.contains(event.target))closeLanguage();});
-searchInput.addEventListener('input',renderSearch);
-searchInput.addEventListener('focus',renderSearch);
-searchInput.addEventListener('keydown',event=>{
-  if(event.key==='ArrowDown'&&!searchResults.hidden){event.preventDefault();searchResults.querySelector('a')?.focus();}
-});
-searchForm.addEventListener('submit',event=>{
-  event.preventDefault();renderSearch();
-  if(matches.length&&searchInput.value.trim())searchResults.querySelector('a')?.click();
-});
-header.addEventListener('click',event=>{
-  const link=event.target.closest('a');
-  if(link){revealTarget(link.getAttribute('href'));closeMenu();}
-});
-document.addEventListener('click',event=>{if(!header.contains(event.target)){const link=event.target.closest('a');if(link)revealTarget(link.getAttribute('href'));closeMenu();}});
-document.addEventListener('focusin',event=>{if(!header.contains(event.target)){closeServices();closeSearch();}});
-document.addEventListener('keydown',event=>{
-  if(event.key!=='Escape')return;
-  if(languagePicker.open){closeLanguage();languageSummary.focus();}
-  else if(!searchResults.hidden){searchInput.focus();closeSearch();}
-  else if(!servicesDropdown.hidden){closeServices();servicesButton.focus();}
-  else if(menuButton.getAttribute('aria-expanded')==='true'){closeMenu();menuButton.focus();}
-});
-window.matchMedia('(max-width:900px)').addEventListener('change',closeMenu);
-document.querySelectorAll('.service-list details').forEach(panel=>{
-  panel.addEventListener('toggle',()=>{
-    if(panel.open)document.querySelectorAll('.service-list details').forEach(other=>{if(other!==panel)other.open=false;});
+
+  menu.hidden = false;
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') === 'true';
+    closeOutside(null);
+    menu.setAttribute('aria-expanded', String(!open));
   });
-});
-document.querySelector('#year').textContent=new Date().getFullYear();
-window.addEventListener('hashchange',()=>{revealTarget(window.location.href);updateLanguageLinks();});
-revealTarget(window.location.href);
+  document.addEventListener('click', event => {
+    closeOutside(event.target.closest('a') ? null : event.target);
+  });
+  document.addEventListener('focusin', event => closeOutside(event.target));
+  window.matchMedia('(max-width: 990px)').addEventListener('change', () => closeOutside(null));
+  header.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const open = menus.find(disclosure => disclosure.open);
+    if (open) {
+      open.open = false;
+      open.querySelector('summary').focus();
+    } else if (!results.hidden) {
+      search.querySelector('input').focus();
+      results.hidden = true;
+      status.textContent = '';
+    } else if (menu.getAttribute('aria-expanded') === 'true') {
+      menu.setAttribute('aria-expanded', 'false');
+      menu.focus();
+    }
+  });
+
+  if (!window.DDCNorthConfig?.searchEnabled) return;
+  search.hidden = search.inert = false;
+  const input = search.querySelector('input');
+  const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Index the translated text in the page so search follows edits to the content.
+  const entries = [...document.querySelectorAll('.menu-items a, .main-navigation > a')].map(link => {
+    const title = (link.querySelector('strong') || link).textContent.trim();
+    const description = link.querySelector('span')?.textContent || '';
+    const text = document.getElementById(link.hash.slice(1)).textContent;
+    return { title, description, href: link.hash, words: normalize([title, description, text].join(' ')) };
+  });
+
+  function renderSearch() {
+    const query = normalize(input.value.trim());
+    status.textContent = '';
+    results.replaceChildren();
+    results.hidden = !query;
+    if (!query) return;
+    const terms = query.split(/\s+/);
+    const matches = entries.filter(entry => terms.every(term => entry.words.includes(term)));
+    for (const entry of matches) {
+      const link = document.createElement('a');
+      link.href = entry.href;
+      link.textContent = entry.title;
+      if (entry.description) {
+        const span = document.createElement('span');
+        span.textContent = entry.description;
+        link.append(span);
+      }
+      results.append(link);
+    }
+    if (!matches.length) {
+      const message = document.createElement('p');
+      message.textContent = french ? 'Aucun résultat. Essayez « cartes ».' : 'No results. Try “maps”.';
+      results.append(message);
+      status.textContent = message.textContent;
+    } else {
+      status.textContent = matches.length + (french ? ' résultat(s)' : ' result(s)');
+    }
+  }
+  input.addEventListener('input', renderSearch);
+  input.addEventListener('focus', renderSearch);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' && !results.hidden) {
+      event.preventDefault();
+      results.querySelector('a')?.focus();
+    }
+  });
+  search.addEventListener('submit', event => {
+    event.preventDefault();
+    renderSearch();
+    results.querySelector('a')?.click();
+  });
+})();
