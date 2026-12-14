@@ -21,8 +21,6 @@
 :root {
   color-scheme: light;
   /* Website-specific surfaces and map accents. */
-  --ember-light: #cd6448;
-  --ember-dark: #d47a62;
   --frost: #fafbfd;
   --ink: var(--ddc-colour-midnight);
   --muted: var(--ddc-role-muted);
@@ -32,7 +30,7 @@
   --rule: #cfd6df;
   --action: var(--ddc-role-primary);
   --action-hover: var(--ddc-colour-black);
-  --ember: var(--ember-light);
+  --ember: #cd6448;
   --on-action: var(--ddc-colour-white);
   --closing: var(--ddc-colour-midnight);
   --gutter: clamp(var(--ddc-gutter), 5.5vw, 80px);
@@ -48,7 +46,7 @@
   --rule: #3f576e;
   --action: var(--ddc-colour-ice);
   --action-hover: var(--ddc-colour-white);
-  --ember: var(--ember-dark);
+  --ember: #d47a62;
   --on-action: var(--ddc-colour-midnight);
   --closing: #051524;
 }
@@ -203,12 +201,10 @@ summary::-webkit-details-marker { display: none; }
              scale(calc(var(--zoom) / var(--globe-scale)));
 }
 .map-renderer canvas {
-  filter: url("#map-ink");
   /* Soften the poles continuously as the sphere opens. */
   --pole: rgb(0 0 0 / calc(1 - var(--flat)));
   mask-image: linear-gradient(var(--pole) 5%, black 19%, black 76%, var(--pole) 99%);
 }
-[data-theme="dark"] .map-renderer canvas { filter: url("#map-ice"); }
 /* The fallback uses the same equirectangular bounds and home coordinates. */
 .map-bounds { inset: 2%; }
 .static-map.flat .map-stage { --flat: 1; }

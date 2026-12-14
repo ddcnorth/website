@@ -2,7 +2,7 @@
 
 from io import BytesIO
 import os
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageColor
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = os.environ.get("SITE_URL", "http://127.0.0.1:3010/").rstrip("/") + "/"
@@ -46,6 +46,37 @@ def check_dot(page, flat):
         y = box["y"] + (top + bottom) / 2 - image["y"]
         assert abs(x - (180 - 122.7497) * image["width"] / 360) <= 4, (x, image)
         assert abs(y - (90 - 53.9171) * image["height"] / 180) <= 4, (y, image)
+    return screenshot
+
+
+def check_mobile_colours(browser):
+    """The canvas must show the theme colours even when Safari skips SVG filters."""
+    page = visit(browser, viewport={"width": 375, "height": 812}, is_mobile=True,
+                 has_touch=True, device_scale_factor=2, color_scheme="dark", reduced_motion="reduce")
+    canvas = page.wait_for_selector(".webgl canvas")
+    expect(page.locator(".map-renderer canvas")).to_have_css("filter", "none")
+    page.add_style_tag(content=".map-renderer canvas { filter: none !important }")
+    for button, flat, theme in [(None, 0, "dark"), (".theme-toggle", 0, "light"),
+                                (".map-toggle", 1, "light"), (".theme-toggle", 1, "dark")]:
+        if button:
+            page.locator(button).tap()
+        expect(page.locator("html")).to_have_attribute("data-theme", theme)
+        endpoint(page, flat)
+        assert canvas.evaluate("el => el.isConnected")
+        palette = page.locator(".hero-art").evaluate("""el =>
+            ['--action', '--ember'].map(key => getComputedStyle(el).getPropertyValue(key).trim())
+        """)
+        ink, accent = map(ImageColor.getrgb, palette)
+        # Allow the paused renderer to repaint after switching themes.
+        for _ in range(5):
+            image = check_dot(page, flat)
+            counts = {rgb: n for n, rgb in image.getcolors(image.width * image.height)}
+            if counts.get(ink, 0) > 100:
+                break
+        else:
+            raise AssertionError((flat, theme, ink))
+        assert accent in counts, (flat, theme, accent)
+    page.close()
 
 
 def check_flat_layout(page):
@@ -197,6 +228,7 @@ if __name__ == "__main__":
         chromium = playwright.chromium
         path = os.environ.get("CHROMIUM")
         browser = chromium.launch(executable_path=path, args=["--enable-unsafe-swiftshader"])
+        check_mobile_colours(browser)
         check_globe(browser)
         check_mobile(browser)
         browser.close()

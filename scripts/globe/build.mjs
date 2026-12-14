@@ -2,18 +2,22 @@ import { build } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
 
 // COBE 2.2's C() returns the angular coordinates of the nearest map sample.
-// Look up the same sample for BC in each projection, only in its neighbourhood.
-// The red channel holds ordinary ink density. Green selects the accent ink.
+// Use its baseColor (F) for the dots and reuse glowColor (y) for BC. We
+// don't draw a halo. Both colours go straight to the transparent canvas.
 const latitude = (53.9171 * Math.PI / 180).toFixed(8);
 const west = (122.7497 * Math.PI / 180).toFixed(8);
-const highlight = `
+const dots = `
+  float strength = r * (1. - smoothstep(0., .017, g)) * pow(f, o.y) * o.x;
+  float alpha = clamp(1.13 * (strength + .1) - .12, 0., 1.);
+  vec3 ink = F;
   vec2 home = vec2(${west}, ${latitude});
   if (distance(h, home) < .1) {
     float unused;
     float lat = c * home.y;
     vec2 sampleBC = C(vec3(0., sin(lat), cos(lat)), home.x, unused);
-    if (distance(h, sampleBC) < .001) p.g = 1.;
+    if (distance(h, sampleBC) < .001) ink = y;
   }
+  p = vec4(ink, alpha);
 `.replace(/\s+/g, ' ');
 
 // Keep the pinned package intact and fail the build if its shader changes.
@@ -22,12 +26,17 @@ const halftone = {
   setup(builder) {
     builder.onLoad({ filter: /[/\\]cobe[/\\]dist[/\\]index\.esm\.js$/ }, async ({path}) => {
       const source = await readFile(path, 'utf8');
-      const edge = 'smoothstep(8e-3,0.,';
-      const ink = 'p+=q*(1.+o.w)*.5;';
-      if ([edge, ink].some(part => source.split(part).length !== 2)) {
-        throw new Error('Check the dot radius and colour in the new COBE shader.');
+      const shading = ',s=r*smoothstep(8e-3,0.,g)*pow(f,o.y)*o.x;q+=vec4(F*(mix((1.-s)*pow(f,.4),s,o.z)+.1)+pow(1.-f,4.)*y,1),p+=q*(1.+o.w)*.5;';
+      const halo = 'else if(i>.64){float t=sqrt(.2/(i-.64));j=smoothstep(.5,1.,t/(t+1.))*c;}gl_FragColor=p+vec4(j*y,j);';
+      const blend = 'r.blendFunc(r.SRC_ALPHA,r.ONE_MINUS_SRC_ALPHA)';
+      if ([shading, halo, blend].some(part => source.split(part).length !== 2)) {
+        throw new Error('Check the dot shader and alpha blending in the new COBE version.');
       }
-      const contents = source.replace(edge, 'smoothstep(.017,0.,').replace(ink, ink + highlight);
+      const contents = source
+        .replace(shading, ';' + dots)
+        .replace(halo, 'gl_FragColor=p;')
+        // Premultiply RGB once while preserving the coverage of antialiased edges.
+        .replace(blend, 'r.blendFuncSeparate(r.SRC_ALPHA,r.ONE_MINUS_SRC_ALPHA,r.ONE,r.ONE_MINUS_SRC_ALPHA)');
       return { contents, loader: 'js' };
     });
   },

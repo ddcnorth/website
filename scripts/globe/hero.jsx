@@ -7,25 +7,18 @@ const stage = art.querySelector('.map-stage');
 const mount = art.querySelector('.map-renderer');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const labels = [button.getAttribute('aria-label'), button.dataset.globe];
-// One map sample uses the brand kit's Ember accent. Both inks share the
-// same alpha curve, so the highlighted dot keeps its original size.
-function inks(normal, accent) {
-  const rows = normal.map((value, i) => `0 ${(accent[i] - value) / 255} 0 0 ${value / 255}`);
-  return rows.join(' ') + ' 1.13 0 0 0 -.12';
-}
-// The palette uses six-digit hex values. Read once, outside the animation loop.
-const palette = getComputedStyle(art);
-function rgb(token) {
-  const hex = palette.getPropertyValue(token).trim();
-  return [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16));
-}
-const light = inks(rgb('--ddc-colour-midnight'), rgb('--ember-light'));
-const dark = inks(rgb('--ddc-colour-ice'), rgb('--ember-dark'));
+const themeObserver = new MutationObserver(draw);
 const initial = art.dataset.view === 'flat' ? 1 : 0;
 let progress = initial;
 let target = initial;
 let last = 0;
 let active = false;
+
+// The static map and WebGL share the same six-digit CSS colours.
+function rgb(token) {
+  const hex = getComputedStyle(art).getPropertyValue(token).trim();
+  return [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16) / 255);
+}
 
 function describe() {
   button.setAttribute('aria-label', labels[target]);
@@ -66,6 +59,7 @@ function projection(t) {
 }
 
 function fallback() {
+  themeObserver.disconnect();
   art.classList.remove('webgl');
   art.classList.add('static-map');
   stage.style.removeProperty('--flat');
@@ -75,32 +69,21 @@ function fallback() {
 function draw() {
   if (art.classList.contains('static-map')) return;
   render(
-    <>
-      <svg width="0" height="0" style={{ position: 'absolute' }}>
-        <filter id="map-ink" colorInterpolationFilters="sRGB">
-          <feColorMatrix values={light} />
-        </filter>
-        <filter id="map-ice" colorInterpolationFilters="sRGB">
-          <feColorMatrix values={dark} />
-        </filter>
-      </svg>
-      <GlobeMap
-        label={button.dataset.location}
-        interactive={false}
-        autoRotate={false}
-        paused={!active}
-        onFrame={frame}
-        style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
-        mapSamples={7100}
-        diffuse={0.7}
-        dark={1}
-        baseColor={[1, 0, 0]}
-        glowColor={[0, 0, 0]}
-        {...projection(initial)}
-        devicePixelRatio={Math.max(1.5, Math.min(window.devicePixelRatio, 2))}
-        fallback={null}
-      />
-    </>,
+    <GlobeMap
+      label={button.dataset.location}
+      interactive={false}
+      autoRotate={false}
+      paused={!active}
+      onFrame={frame}
+      style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
+      mapSamples={7100}
+      diffuse={0.7}
+      baseColor={rgb('--action')}
+      glowColor={rgb('--ember')}
+      {...projection(initial)}
+      devicePixelRatio={Math.max(1.5, Math.min(window.devicePixelRatio, 2))}
+      fallback={null}
+    />,
     mount,
   );
 }
@@ -121,6 +104,7 @@ try {
     }
   });
   ready.observe(mount, { subtree: true, childList: true });
+  themeObserver.observe(document.documentElement, { attributeFilter: ['data-theme'] });
   draw();
 } catch {
   fallback();

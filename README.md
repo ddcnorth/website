@@ -55,8 +55,8 @@ and `npm run check:foundations` in `design-system` after shared changes. Commit
 the generated CSS here. The static build needs no private repository credentials.
 Use the `--ddc-*` variables for the shared palette, typography, spacing, corner
 radii and motion. The website's surface colours and map accents live in
-`assets/site.css`. Keep the map inks and accents in six-digit hex format for
-the globe colour filters.
+`assets/site.css`. Keep `--action` and `--ember` in six-digit hex format so
+the globe can convert them to WebGL colours.
 
 - `assets/brand/` includes the original outlined wordmarks, micro favicon and three dot patterns for the steps in Our approach. The illustrations use the kit’s dot sizes and spacing independently of the original six-dot logo. The 404 page embeds the wordmark so it works at any path depth.
 - The light theme pairs white and Frost (#FAFBFD), following the 27 November 2026 decision in `source/collateral.json`. The dark theme uses Midnight with Ice details.
@@ -84,8 +84,10 @@ component with COBE 2.2.0. The pinned MIT source is in `scripts/globe/vendor/`.
 The build resolves the component to that file and React to Preact's compatibility
 layer. COBE 2.2.0 fixes the dot radius in its fragment shader. The build
 adjusts that constant for the hero's 7,100 samples and uses the shader's nearest
-sample function for BC. The green channel identifies that dot for the colour
-filters without changing its diameter. Recheck both shader edits when updating COBE.
+sample function for BC. The shader draws the dots directly in the current
+theme colours, using `baseColor` for land and `glowColor` for the BC dot.
+This keeps the map visible in its intended colours when Safari skips SVG
+filters on a WebGL canvas. Recheck the shader and alpha blending when updating COBE.
 Keep the generated `assets/globe.js` and `licenses/globe.txt` in Git so
 the static deployment and local preview need no extra build step.
 
@@ -100,6 +102,7 @@ npm run build
 With the preview running on port 3010 and Python Playwright and Pillow installed,
 `python3 scripts/globe/test.py` exercises both languages, touch and keyboard,
 mid-animation reversal, reduced motion, context loss and the static fallback.
+It checks the globe and flat map colours with filters disabled in both themes.
 It also checks map proportions, marker alignment, overflow and spacing at
 23 widths between 320 and 2560 CSS pixels on standard and high-density screens.
 Set `CHROMIUM` to use a local Chromium executable or `SITE_URL` for a different
