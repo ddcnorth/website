@@ -9,6 +9,23 @@
   letter-spacing: -.01em;
 }
 .site-brand, .footer-brand { width: 220px; margin-left: -4px; flex: none; }
+.site-brand svg { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .site-brand [data-brand-symbol="six-dot"] circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-arrive .8s backwards;
+  }
+  .site-brand circle:nth-child(2) { animation-delay: 60ms; }
+  .site-brand circle:nth-child(3) { animation-delay: 120ms; }
+  .site-brand circle:nth-child(4) { animation-delay: 180ms; }
+  .site-brand circle:nth-child(5) { animation-delay: 240ms; }
+  .site-brand circle:nth-child(6) { animation-delay: 300ms; }
+  @keyframes logo-arrive {
+    from { opacity: 0; transform: scale(.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
 .main-navigation, .utilities { display: flex; align-items: center; }
 .main-navigation { gap: clamp(var(--ddc-space-24), 2.6vw, var(--ddc-space-40)); }
 .utilities { --utility-gap: var(--ddc-space-16); gap: var(--utility-gap); }

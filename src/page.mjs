@@ -3,7 +3,7 @@ const email = 'info@ddcnorth.com';
 const serviceKeys = ['data', 'planning', 'digital', 'ai', 'support'];
 const stepIcons = ['understand', 'build', 'hand-over'];
 
-export function renderPage(lang, copy) {
+export function renderPage(lang, copy, headerLogo) {
   const alternate = lang === 'en' ? 'fr' : 'en';
   const root = lang === 'en' ? '' : '../';
   const canonical = 'https://ddcnorth.com/' + (lang === 'en' ? '' : 'fr/');
@@ -48,7 +48,7 @@ export function renderPage(lang, copy) {
   <a class="skip-link" href="#main">${copy.skip}</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="site-brand" href="./" aria-label="${copy.home}"><img src="${root}assets/brand/ddcnorth-horizontal-black.svg" alt="DDCNorth" width="220" height="42"></a>
+      <a class="site-brand" href="./" aria-label="${copy.home}">${headerLogo}</a>
       <button class="mobile-menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Menu" hidden>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
       </button>
@@ -105,7 +105,7 @@ ${services.map(({ id, name, menu }) => `                <a href="#${id}"><strong
       <div class="wrap">
         <h1 id="hero-title">${copy.headline}<br>${copy.headlineEnd}<span class="period">.</span></h1>
         <p>${copy.intro}</p>
-        <a class="button" href="#services">${copy.servicesLink} <svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></a>
+        <a class="button" href="#services">${copy.servicesLink}</a>
         <div class="hero-art">
           <button type="button" class="map-toggle" data-globe="${copy.globe}" data-location="${copy.location}" aria-label="${copy.map}" hidden>
             <span class="map-stage" aria-hidden="true">
@@ -177,7 +177,7 @@ ${steps.map(({ icon, title, body }) => `          <article>
       <a class="footer-brand" href="#top" aria-label="${copy.home}"><img src="${root}assets/brand/ddcnorth-horizontal-white.svg" width="220" height="42" alt="DDCNorth"></a>
       <p>© <span id="year">2026</span> DDC North Inc.</p>
       <p class="footer-location">${copy.location}</p>
-      <a class="text-link" href="https://ddcnorth.com/access/">${copy.access} <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a class="text-link" href="https://ddcnorth.com/access/">${copy.access}</a>
     </div>
   </footer>
 </body>

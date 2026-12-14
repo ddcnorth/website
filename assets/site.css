@@ -50,7 +50,7 @@
   --on-action: var(--ddc-colour-midnight);
   --closing: #051524;
 }
-[data-theme="dark"] :is(.site-brand img,.steps img) { filter: brightness(0) invert(1); }
+[data-theme="dark"] :is(.site-brand svg,.steps img) { filter: brightness(0) invert(1); }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -123,12 +123,9 @@ summary::-webkit-details-marker { display: none; }
 .hero .wrap { position: relative; padding-block: clamp(72px, 6.5vw, 104px); }
 .hero .button {
   font-size: clamp(1.1875rem, 1rem + .5vw, 1.375rem);
-  gap: var(--ddc-space-24);
   border-bottom: 1px solid currentColor;
 }
-.hero .arrow { stroke-width: 1.4; }
 .hero .button:hover { color: var(--action-hover); }
-.hero .button:hover .arrow { transform: translateY(3px); }
 .hero-art {
   position: absolute;
   inset: 0 max(50% - 50vw, -80px) 0 max(52%, min(44.5vw, 684px));

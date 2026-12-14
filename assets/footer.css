@@ -45,9 +45,7 @@
   #contact > p, .footer-brand, .footer-location { display: none; }
   .email { margin-top: var(--ddc-space-8); }
   .footer-bar { min-height: 72px; padding-block: var(--ddc-space-12); gap: var(--ddc-space-8); }
-  .footer-bar .text-link { gap: 6px; }
 }
 @media (max-width: 410px) {
   .footer-bar { font-size: .8125rem; }
-  .footer-bar .icon { width: 16px; height: 16px; }
 }
