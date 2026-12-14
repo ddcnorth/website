@@ -1,5 +1,4 @@
 (() => {
-  const french = document.documentElement.lang === 'fr';
   document.querySelector('#year').textContent = new Date().getFullYear();
 
   // Preserve the selected section on both static hosts, including /website/fr/.
@@ -48,7 +47,7 @@
       await navigator.clipboard.writeText(address.textContent.trim());
       copy.classList.add('copied');
       status.classList.add('sr-only');
-      status.textContent = french ? 'Adresse copiée.' : 'Email address copied.';
+      status.textContent = status.dataset.copied;
       reset = setTimeout(() => {
         copy.classList.remove('copied');
         status.textContent = '';
@@ -58,9 +57,7 @@
       copy.classList.remove('copied');
       window.getSelection().selectAllChildren(address);
       status.classList.remove('sr-only');
-      status.textContent = french
-        ? 'Adresse sélectionnée. Utilisez la commande Copier.'
-        : 'Address selected. Use your device’s Copy command.';
+      status.textContent = status.dataset.manual;
     }
   });
 })();

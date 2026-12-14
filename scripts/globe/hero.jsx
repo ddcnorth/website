@@ -6,18 +6,21 @@ const button = art.querySelector('button');
 const stage = art.querySelector('.map-stage');
 const mount = art.querySelector('.map-renderer');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const french = document.documentElement.lang === 'fr';
-const labels = french
-  ? ['Afficher le planisphère', 'Revenir au globe']
-  : ['View flat map', 'Return to globe'];
+const labels = [button.getAttribute('aria-label'), button.dataset.globe];
 // One map sample uses the brand kit's Ember accent. Both inks share the
 // same alpha curve, so the highlighted dot keeps its original size.
 function inks(normal, accent) {
   const rows = normal.map((value, i) => `0 ${(accent[i] - value) / 255} 0 0 ${value / 255}`);
   return rows.join(' ') + ' 1.13 0 0 0 -.12';
 }
-const light = inks([11, 43, 74], [205, 100, 72]);
-const dark = inks([200, 215, 232], [212, 122, 98]);
+// The palette uses six-digit hex values. Read once, outside the animation loop.
+const palette = getComputedStyle(art);
+function rgb(token) {
+  const hex = palette.getPropertyValue(token).trim();
+  return [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16));
+}
+const light = inks(rgb('--ddc-colour-midnight'), rgb('--ember-light'));
+const dark = inks(rgb('--ddc-colour-ice'), rgb('--ember-dark'));
 const initial = art.dataset.view === 'flat' ? 1 : 0;
 let progress = initial;
 let target = initial;
@@ -82,7 +85,7 @@ function draw() {
         </filter>
       </svg>
       <GlobeMap
-        label={french ? 'Colombie-Britannique, Canada' : 'British Columbia, Canada'}
+        label={button.dataset.location}
         interactive={false}
         autoRotate={false}
         paused={!active}

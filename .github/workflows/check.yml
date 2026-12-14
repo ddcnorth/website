@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check generated pages
+        run: npm test
       - name: Build static site
         run: sh scripts/build.sh
       - name: Only website files are published

@@ -3,6 +3,7 @@
   "private": true,
   "description": "DDCNorth marketing site (static). The client portal on the same domain lives in ddcnorth/portal.",
   "scripts": {
-    "build": "sh scripts/build.sh"
+    "build": "sh scripts/build.sh",
+    "test": "node scripts/render.mjs --check"
   }
 }

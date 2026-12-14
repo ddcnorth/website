@@ -1,0 +1,82 @@
+{
+  "title": "DDC North | Logiciels sur mesure et services de données",
+  "description": "DDC North crée des logiciels sur mesure et relie vos systèmes, des formulaires aux cartes et aux outils d’IA. Notre équipe est établie en Colombie-Britannique, au Canada.",
+  "skip": "Aller au contenu",
+  "home": "Accueil DDCNorth",
+  "navigation": "Navigation principale",
+  "servicesMenu": "Services",
+  "allServices": "Tous les services",
+  "approach": "Notre approche",
+  "about": "À propos",
+  "contact": "Nous joindre",
+  "searchLabel": "Rechercher sur DDCNorth",
+  "search": "Rechercher",
+  "noResults": "Aucun résultat. Essayez « cartes ».",
+  "results": "résultat(s)",
+  "darkMode": "Mode sombre",
+  "toLight": "Passer au mode clair",
+  "toDark": "Passer au mode sombre",
+  "language": "Langue",
+  "languageSelected": "Langues, français sélectionné",
+  "headline": "Des systèmes qui",
+  "headlineEnd": "se parlent",
+  "intro": "Nous créons des logiciels sur mesure qui relient vos formulaires, dossiers, feuilles de calcul et cartes pour éviter la double saisie.",
+  "servicesLink": "Voir nos services",
+  "map": "Afficher le planisphère",
+  "globe": "Revenir au globe",
+  "servicesTitle": "Nos services",
+  "project": "Parlez-nous de votre projet",
+  "services": {
+    "data": {
+      "name": "Logiciels sur mesure",
+      "menu": "Applications, formulaires et intégrations",
+      "description": "Relier vos outils et vos dossiers",
+      "body": "Nous créons des applications Web et mobiles reliées à vos systèmes. L’envoi d’un formulaire peut mettre à jour un dossier, générer un PDF et avertir la personne qui prend le relais."
+    },
+    "planning": {
+      "name": "Traitement de données",
+      "menu": "Nettoyage, automatisation et rapports",
+      "description": "Fiabiliser et automatiser les rapports",
+      "body": "Nous regroupons les données de vos feuilles de calcul, bases de données et autres sources. Un rapport hebdomadaire peut se mettre à jour automatiquement et signaler les champs vides ou les doublons."
+    },
+    "digital": {
+      "name": "Analyse géospatiale",
+      "menu": "Cartographie, itinéraires et télédétection",
+      "description": "Comparer les trajets, le relief et l’accès",
+      "body": "Nous créons des cartes interactives à partir de couches SIG, de données LiDAR et de modèles d’élévation. Une carte peut montrer quelles communautés se trouvent à moins de 30 minutes de route d’un service et comment la fermeture d’une route modifie cet accès."
+    },
+    "ai": {
+      "name": "IA appliquée",
+      "menu": "Extraction, traduction et recherche",
+      "description": "Rechercher et extraire des informations",
+      "body": "Nos outils permettent de chercher dans vos dossiers, de traduire du texte et de classer des documents. Un outil peut préremplir un formulaire et afficher le texte source pour que votre équipe vérifie chaque réponse."
+    },
+    "support": {
+      "name": "Hébergement et soutien",
+      "menu": "Déploiement, formation et transfert",
+      "description": "Gérer et entretenir vos logiciels",
+      "body": "Nous pouvons héberger le logiciel ou l’installer sur vos serveurs. Nous convenons de la durée du soutien et montrons à votre équipe comment ajouter un utilisateur ou modifier un formulaire."
+    }
+  },
+  "steps": {
+    "understand": {
+      "title": "Comprendre",
+      "body": "Montrez-nous une tâche qui vous ralentit. Ensemble, nous fixons la portée du projet, le prix et les étapes."
+    },
+    "build": {
+      "title": "Réaliser",
+      "body": "Votre équipe teste une première version dans son travail quotidien. Vos commentaires guident les ajustements à chaque étape."
+    },
+    "hand-over": {
+      "title": "Transmettre",
+      "body": "Votre équipe prend le relais par étapes. Une formation et un guide lui permettent de gérer le logiciel de façon autonome."
+    }
+  },
+  "aboutText": "DDC North est une entreprise de logiciels et de traitement de données établie en Colombie-Britannique, au Canada. Nous travaillons dans divers secteurs, de la santé aux ressources naturelles.",
+  "contactText": "Dites-nous ce que vous aimeriez changer et quels outils vous utilisez déjà.",
+  "copyEmail": "Copier l’adresse courriel",
+  "copied": "Adresse copiée.",
+  "manualCopy": "Adresse sélectionnée. Utilisez la commande Copier.",
+  "location": "Colombie-Britannique, Canada",
+  "access": "Accès client"
+}

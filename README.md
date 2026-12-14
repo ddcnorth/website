@@ -6,7 +6,7 @@ Website address: <https://ddcnorth.com/>
 
 ## Preview locally
 
-The marketing pages need no dependencies. Prepare the public files and serve them:
+The build uses Node.js with no package installation. Prepare the public files and serve them.
 
 ```sh
 sh scripts/build.sh
@@ -35,11 +35,28 @@ Previously shared `/services/`, `/approach/` and `/about/` links redirect to the
 homepage section. Individual service fragments are preserved. Relative assets
 and links also support the GitHub Pages `/website/` prefix.
 
+## Editing the bilingual pages
+
+Edit the shared HTML in `src/page.mjs` and the plain text in `src/en.json`
+and `src/fr.json`. The service keys drive both the menu and service rows.
+Keep those keys stable for bookmarked sections. The template also supplies
+translated labels to the interactive controls.
+
+Run `npm run build` to regenerate `index.html` and `fr/index.html` and assemble
+`_site/`. Keep both generated pages in Git for direct static use. Run `npm test`
+to check they match the template and translations. No template code runs in the browser.
+
 ## Identity
 
-The website uses a self-contained subset of the DDCNorth v2.4 design system
-(`ddcnorth/design-system`, revision `e2c4668`). The static build needs no private
-repository credentials.
+The website uses a self-contained subset of the DDCNorth v2.4 design system.
+The design system generates `assets/foundations.css` for both the website and
+portal. With all three repositories side by side, run `npm run sync:foundations`
+and `npm run check:foundations` in `design-system` after shared changes. Commit
+the generated CSS here. The static build needs no private repository credentials.
+Use the `--ddc-*` variables for the shared palette, typography, spacing, corner
+radii and motion. The website's surface colours and map accents live in
+`assets/site.css`. Keep the map inks and accents in six-digit hex format for
+the globe colour filters.
 
 - `assets/brand/` includes the original outlined wordmarks, micro favicon and three dot patterns for the steps in Our approach. The illustrations use the kit’s dot sizes and spacing independently of the original six-dot logo. The 404 page embeds the wordmark so it works at any path depth.
 - The light theme pairs white and Frost (#FAFBFD), following the 27 November 2026 decision in `source/collateral.json`. The dark theme uses Midnight with Ice details.
@@ -146,5 +163,5 @@ The only link between them is the footer's "Client access" / "Accès client" lin
 
 The underlined contact address opens the visitor’s email app. The adjacent
 copy icon switches to a checkmark on success. If the browser blocks clipboard
-access, the button selects the address for manual copying. Keep the displayed
-address and the `mailto:` destination in sync in both languages.
+access, the button selects the address for manual copying. Set the address
+once in `src/page.mjs` to update the visible text and destination in both languages.

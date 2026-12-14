@@ -6,7 +6,6 @@
   const search = header.querySelector('.site-search');
   const results = header.querySelector('#site-search-results');
   const status = header.querySelector('#search-status');
-  const french = document.documentElement.lang === 'fr';
 
   function closeOutside(target) {
     for (const disclosure of menus) {
@@ -81,11 +80,11 @@
     }
     if (!matches.length) {
       const message = document.createElement('p');
-      message.textContent = french ? 'Aucun résultat. Essayez « cartes ».' : 'No results. Try “maps”.';
+      message.textContent = status.dataset.empty;
       results.append(message);
       status.textContent = message.textContent;
     } else {
-      status.textContent = matches.length + (french ? ' résultat(s)' : ' result(s)');
+      status.textContent = matches.length + ' ' + status.dataset.results;
     }
   }
   input.addEventListener('input', renderSearch);

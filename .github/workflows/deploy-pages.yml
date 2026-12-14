@@ -13,6 +13,8 @@ on:
       - assets/**
       - licenses/**
       - scripts/build.sh
+      - scripts/render.mjs
+      - src/**
       - .github/workflows/deploy-pages.yml
   workflow_dispatch:
 

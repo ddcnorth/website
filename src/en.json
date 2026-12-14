@@ -1,0 +1,82 @@
+{
+  "title": "DDC North | Custom software and data services",
+  "description": "DDC North builds custom software and connects systems, from digital forms and data pipelines to maps and AI tools. Based in British Columbia, Canada.",
+  "skip": "Skip to content",
+  "home": "DDCNorth home",
+  "navigation": "Main navigation",
+  "servicesMenu": "Services",
+  "allServices": "All services",
+  "approach": "Our approach",
+  "about": "About us",
+  "contact": "Contact us",
+  "searchLabel": "Search DDCNorth",
+  "search": "Search",
+  "noResults": "No results. Try “maps”.",
+  "results": "result(s)",
+  "darkMode": "Dark mode",
+  "toLight": "Switch to light mode",
+  "toDark": "Switch to dark mode",
+  "language": "Language",
+  "languageSelected": "Languages, English selected",
+  "headline": "Make your systems",
+  "headlineEnd": "work together",
+  "intro": "We build custom software that connects your forms, records, spreadsheets and maps so your team can stop retyping data.",
+  "servicesLink": "What we do",
+  "map": "View flat map",
+  "globe": "Return to globe",
+  "servicesTitle": "Our services",
+  "project": "Tell us about your project",
+  "services": {
+    "data": {
+      "name": "Custom software",
+      "menu": "Apps, forms and integrations",
+      "description": "Connect forms, apps and records",
+      "body": "We build web and mobile apps that work with your existing systems. When someone submits a form, it can update a record, create a PDF and notify the next person."
+    },
+    "planning": {
+      "name": "Data processing",
+      "menu": "Data cleanup, automation and reporting",
+      "description": "Clean data and automate reports",
+      "body": "We combine data from spreadsheets, databases and other sources. A weekly report can update automatically and flag missing entries or duplicates for review."
+    },
+    "digital": {
+      "name": "Geospatial analysis",
+      "menu": "Maps, routing and remote sensing",
+      "description": "Compare routes, terrain and access",
+      "body": "We turn GIS layers, LiDAR and elevation data into interactive maps. A map can show which communities are within a 30-minute drive of a service and how that changes if a road closes."
+    },
+    "ai": {
+      "name": "Applied AI",
+      "menu": "Document extraction, translation and search",
+      "description": "Find and extract information",
+      "body": "We build tools that search records, translate text and classify documents. A tool can suggest entries for a form and show the source text so your team can check each one."
+    },
+    "support": {
+      "name": "Hosting and support",
+      "menu": "Deployment, training and handover",
+      "description": "Run and maintain your software",
+      "body": "We can host what we build or set it up on your own servers. We agree on a support period and walk your team through routine tasks like adding a user or updating a form."
+    }
+  },
+  "steps": {
+    "understand": {
+      "title": "Understand",
+      "body": "Walk us through a task that slows you down. Together we agree on the scope, price and milestones."
+    },
+    "build": {
+      "title": "Build",
+      "body": "Your team tries a working version with real tasks. We use your feedback to refine each stage."
+    },
+    "hand-over": {
+      "title": "Hand over",
+      "body": "We hand over the software in stages, with training and a written guide so your team can run it independently."
+    }
+  },
+  "aboutText": "DDC North is a software and data company based in British Columbia, Canada. Our work spans sectors from health care to natural resources.",
+  "contactText": "Tell us what you’d like to change and which tools you use today.",
+  "copyEmail": "Copy email address",
+  "copied": "Email address copied.",
+  "manualCopy": "Address selected. Use your device’s Copy command.",
+  "location": "British Columbia, Canada",
+  "access": "Client access"
+}

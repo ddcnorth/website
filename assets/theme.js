@@ -17,12 +17,9 @@
   function apply() {
     const dark = preference ? preference === 'dark' : system.matches;
     root.dataset.theme = dark ? 'dark' : 'light';
-    color.content = dark ? '#071C30' : '#FAFBFD';
     if (!toggle) return;
-    const french = root.lang === 'fr';
-    toggle.title = dark
-      ? (french ? 'Passer au mode clair' : 'Switch to light mode')
-      : (french ? 'Passer au mode sombre' : 'Switch to dark mode');
+    color.content = getComputedStyle(root).getPropertyValue(dark ? '--canvas' : '--field').trim();
+    toggle.title = dark ? toggle.dataset.light : toggle.dataset.dark;
     toggle.setAttribute('aria-label', toggle.title);
   }
   readPreference();
