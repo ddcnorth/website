@@ -116,6 +116,12 @@ summary::-webkit-details-marker { display: none; }
 }
 .text-link { font-weight: 600; text-underline-offset: .3em; }
 .text-link:hover { text-decoration: underline; }
+:is(.directory-intro, .footer-bar) .text-link {
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  transition: text-decoration-color var(--ddc-duration);
+}
+:is(.directory-intro, .footer-bar) .text-link:hover { text-decoration-color: currentColor; }
 .arrow { transition: transform var(--ddc-duration) var(--ddc-ease-settle); }
 .text-link:hover .arrow { transform: translateX(3px); }
 
@@ -227,11 +233,17 @@ summary::-webkit-details-marker { display: none; }
   box-shadow: 0 0 0 1px var(--line);
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--ddc-duration) var(--ddc-ease-settle);
+  transition: opacity var(--ddc-duration) var(--ddc-ease-settle),
+              background-color var(--ddc-duration), color var(--ddc-duration), box-shadow var(--ddc-duration);
 }
 .map-hint .icon { width: 18px; height: 18px; }
 @media (hover: hover) {
-  .map-toggle:hover .map-hint { opacity: 1; }
+  .map-toggle:hover .map-hint { opacity: 1; pointer-events: auto; }
+}
+.map-hint:hover, .map-toggle:focus-visible .map-hint {
+  background-color: var(--ink);
+  color: var(--canvas);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 /* Keep the full illustration clickable, with keyboard focus on its control. */
 .map-toggle:focus { outline: none; }
@@ -260,11 +272,7 @@ h1 {
   margin-top: var(--ddc-space-12);
   font-weight: 400;
   letter-spacing: -.012em;
-  text-decoration: underline 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
-  transition: text-decoration-color var(--ddc-duration);
 }
-.directory-intro .text-link:hover { text-decoration-color: currentColor; }
 .item-list { border-block: 1px solid var(--rule); }
 .item-list details { scroll-margin-top: 100px; }
 .item-list details + details { border-top: 1px solid var(--line); }
