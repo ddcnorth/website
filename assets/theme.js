@@ -32,15 +32,6 @@
   window.addEventListener('pageshow', () => { readPreference(); apply(); });
   document.addEventListener('DOMContentLoaded', () => {
     toggle = document.querySelector('.theme-toggle');
-    const compact = window.matchMedia('(max-width: 374px)');
-    const languages = document.querySelector('.language-switch');
-    const mobileSlot = document.querySelector('.mobile-appearance');
-    function placeToggle() {
-      if (compact.matches) mobileSlot.append(toggle);
-      else languages.before(toggle);
-    }
-    placeToggle();
-    compact.addEventListener('change', placeToggle);
     toggle.addEventListener('click', () => {
       preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
       apply();

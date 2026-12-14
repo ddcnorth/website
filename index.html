@@ -27,6 +27,7 @@
   <script src="assets/config.js" defer></script>
   <script src="assets/header.js" defer></script>
   <script src="assets/site.js" defer></script>
+  <script src="assets/globe.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -54,7 +55,6 @@
         </details>
         <a href="#approach">Our approach</a>
         <a href="#about">About us</a>
-        <div class="mobile-appearance"></div>
         <a class="button mobile-contact" href="#contact">Contact us <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
       </nav>
       <div class="utilities">
@@ -88,74 +88,90 @@
         <h1 id="hero-title">Make your systems<br>work together<span class="period">.</span></h1>
         <p>We build custom software that connects your forms, records, spreadsheets and maps so your team can stop retyping data.</p>
         <a class="button" href="#services">Explore services <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-        <div class="hero-art" aria-hidden="true"></div>
+        <div class="hero-art">
+          <button type="button" class="map-toggle" aria-label="View flat map" hidden>
+            <span class="map-stage" aria-hidden="true">
+              <span class="map-bounds"></span>
+              <span class="map-renderer"></span>
+            </span>
+            <span class="map-hint" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+            </span>
+          </button>
+        </div>
       </div>
     </section>
 
     <section class="wrap directory section" id="services" aria-labelledby="services-title">
-      <h2 id="services-title">Our services</h2>
+      <div class="directory-intro">
+        <h2 id="services-title">Our services</h2>
+        <a class="text-link" href="#contact">Discuss a project <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg></a>
+      </div>
       <div class="item-list">
         <details id="service-data" name="service">
           <summary>
             <span class="item-name">Custom software</span>
-            <span class="description">Apps, forms and integrations</span>
+            <span class="description">Connect forms, apps and records</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>We build web and mobile apps, internal tools and digital forms that connect to the systems you use. A single entry can update a record, populate a print template and notify the next person.</p></div>
+          <div class="item-content"><p>We build web and mobile apps that work with your existing systems. When someone submits a form, it can update a record, create a PDF and notify the next person.</p></div>
         </details>
         <details id="service-planning" name="service">
           <summary>
             <span class="item-name">Data processing</span>
-            <span class="description">Data cleanup, automation and reporting</span>
+            <span class="description">Clean data and automate reports</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>We clean, convert and merge data from different sources. We can schedule imports, flag missing or duplicate records and refresh your dashboards and reports automatically.</p></div>
+          <div class="item-content"><p>We combine data from spreadsheets, databases and other sources. A weekly report can update automatically and flag missing entries or duplicates for review.</p></div>
         </details>
         <details id="service-digital" name="service">
           <summary>
             <span class="item-name">Geospatial analysis</span>
-            <span class="description">Maps, routing and remote sensing</span>
+            <span class="description">Compare routes, terrain and access</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>We turn GIS layers, LiDAR point clouds and elevation models into interactive maps. We can compare routes, analyse terrain or show which communities can reach a service within a given travel time.</p></div>
+          <div class="item-content"><p>We turn GIS layers, LiDAR and elevation data into interactive maps. A map can show which communities are within a 30-minute drive of a service and how that changes if a road closes.</p></div>
         </details>
         <details id="service-ai" name="service">
           <summary>
             <span class="item-name">Applied AI</span>
-            <span class="description">Document extraction, translation and search</span>
+            <span class="description">Find and extract information</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>We build tools that extract fields from documents, classify incoming files, translate text and search your records. Your team can check suggested entries before adding them to a form or database.</p></div>
+          <div class="item-content"><p>We build tools that search records, translate text and classify documents. A tool can suggest entries for a form and show the source text so your team can check each one.</p></div>
         </details>
         <details id="service-support" name="service">
           <summary>
             <span class="item-name">Hosting and support</span>
-            <span class="description">Deployment, training and handover</span>
+            <span class="description">Run and maintain your software</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>We can host the software we build or help you run it yourself. We agree on the support period up front, document the setup and train the people who will look after it.</p></div>
+          <div class="item-content"><p>We can host what we build or set it up on your own servers. We agree on a support period and walk your team through routine tasks like adding a user or updating a form.</p></div>
         </details>
       </div>
     </section>
 
-    <section class="wrap approach section" id="approach" aria-labelledby="approach-title">
-      <h2 id="approach-title">Our approach</h2>
-      <div class="steps">
-        <article>
-          <img src="assets/brand/understand.svg" width="56" height="56" alt="">
-          <h3>Understand</h3>
-          <p>You show us where work gets stuck. Together we agree on the scope, price and payment stages before we start.</p>
-        </article>
-        <article>
-          <img src="assets/brand/build.svg" width="56" height="56" alt="">
-          <h3>Build</h3>
-          <p>We build in stages. At each step, your team tries a working version with familiar tasks and tells us what needs to change.</p>
-        </article>
-        <article>
-          <img src="assets/brand/hand-over.svg" width="56" height="56" alt="">
-          <h3>Hand over</h3>
-          <p>We hand over the software in phases, with training and written instructions so your team can run it independently.</p>
-        </article>
+    <section class="approach section" id="approach" aria-labelledby="approach-title">
+      <div class="wrap">
+        <h2 id="approach-title">Our approach</h2>
+        <div class="steps">
+          <article>
+            <img src="assets/brand/understand.svg" width="56" height="56" alt="">
+            <h3>Understand</h3>
+            <p>Walk us through a task that slows you down. Together we agree on the scope, price and milestones.</p>
+          </article>
+          <article>
+            <img src="assets/brand/build.svg" width="56" height="56" alt="">
+            <h3>Build</h3>
+            <p>Your team tries a working version with real tasks. We use your feedback to refine each stage.</p>
+          </article>
+          <article>
+            <img src="assets/brand/hand-over.svg" width="56" height="56" alt="">
+            <h3>Hand over</h3>
+            <p>We hand over the software in stages, with training and a written guide so your team can run it independently.</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -167,7 +183,7 @@
         </div>
         <div id="contact">
           <h2>Contact us</h2>
-          <p>Tell us which tools you use and where the work slows down.</p>
+          <p>Tell us what you’d like to change and which tools you use today.</p>
           <div class="email">
             <a id="email-address" href="mailto:info@ddcnorth.com">info@ddcnorth.com</a>
             <button type="button" class="copy-email" aria-label="Copy email address" title="Copy email address" aria-describedby="email-address" hidden>

@@ -23,8 +23,8 @@ place for existing links. The client portal has a separate path, `/access/`.
 
 The theme follows the system setting until the visitor chooses light or dark.
 The header button saves the choice under `ddcnorth-theme` in local storage.
-Below 375px the button moves into the menu. With storage disabled the switch
-still works on the current page.
+The theme and language controls stay in the header at phone widths. With
+storage disabled the switch still works on the current page.
 
 Search is hidden and inactive by default. Set `searchEnabled` to `true` in
 `assets/config.js` and rebuild to show it in both languages. The search index
@@ -43,8 +43,50 @@ repository credentials.
 
 - `assets/brand/` includes the original outlined wordmarks, micro favicon and three dot patterns for the steps in Our approach. The illustrations use the kit’s dot sizes and spacing independently of the original six-dot logo. The 404 page embeds the wordmark so it works at any path depth.
 - The light theme pairs white and Frost (#FAFBFD), following the 27 November 2026 decision in `source/collateral.json`. The dark theme uses Midnight with Ice details.
-- `assets/brand/pattern.svg` is a monochrome CSS mask. Its dotted globe highlights British Columbia using the home coordinates from the brand kit. Coastlines are from [Natural Earth](https://www.naturalearthdata.com/) public domain land data via `world-atlas@2.0.2`. No map service is required.
+- The globe and map highlight British Columbia using the home coordinates in the brand kit. The static masks in `assets/brand/pattern.svg` and `world.svg` use public domain land data from [Natural Earth](https://www.naturalearthdata.com/) via `world-atlas@2.0.2`. The linework in `graticule.svg` matches the globe. No map service is required.
 - `assets/fonts/` contains Inter Regular, Inter SemiBold and Inter Display Medium from the kit. The website loads these local WOFF2 files directly.
+
+## Interactive globe
+
+Click, tap or press Enter or Space on the globe to unfold it, then repeat to
+return. The [COBE flat map](https://github.com/shuding/cobe#flat-map) uses a
+2:1 canvas. Geo Toolkit unrolls the globe while the dot nearest BC stays
+highlighted in Ember (#CD6448 in light mode, #D47A62 in dark mode). The same
+canvas renders the initial view, animation and resting view. To start a preview
+unfolded, set `data-view="flat"` on `.hero-art` before the globe script runs.
+The whole graphic is clickable. Its corner icon appears on hover or keyboard
+focus. Below 640 CSS pixels the globe extends past the bottom of the hero
+and the flat map fits in full. In two columns the artwork can extend past
+the right edge on narrower screens while the BC marker stays visible.
+Reduced motion and devices without WebGL get an instant switch. Without
+JavaScript the static globe remains visible.
+
+`scripts/globe/hero.jsx` uses the
+[PGMaps Geo Toolkit GlobeMap](https://github.com/ahzs645/geo-toolkit/blob/4f4cd1492c466d5d73eb9c8c4d2b73bdd9fd0815/src/globe.tsx)
+component with COBE 2.2.0. The pinned MIT source is in `scripts/globe/vendor/`.
+The build resolves the component to that file and React to Preact's compatibility
+layer. COBE 2.2.0 fixes the dot radius in its fragment shader. The build
+adjusts that constant for the hero's 7,100 samples and uses the shader's nearest
+sample function for BC. The green channel identifies that dot for the colour
+filters without changing its diameter. Recheck both shader edits when updating COBE.
+Keep the generated `assets/globe.js` and `licenses/globe.txt` in Git so
+the static deployment and local preview need no extra build step.
+
+After changing the component or the interaction, run from the repository root
+
+```sh
+npm ci --prefix scripts/globe
+npm --prefix scripts/globe run build
+npm run build
+```
+
+With the preview running on port 3010 and Python Playwright and Pillow installed,
+`python3 scripts/globe/test.py` exercises both languages, touch and keyboard,
+mid-animation reversal, reduced motion, context loss and the static fallback.
+It also checks map proportions, marker alignment, overflow and spacing at
+23 widths between 320 and 2560 CSS pixels on standard and high-density screens.
+Set `CHROMIUM` to use a local Chromium executable or `SITE_URL` for a different
+local preview URL.
 
 ## Publish changes
 

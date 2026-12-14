@@ -24,8 +24,6 @@
 .theme-toggle .icon { width: 21px; height: 21px; }
 [data-theme="dark"] .theme-toggle .moon,
 [data-theme="light"] .theme-toggle .sun { display: none; }
-.mobile-appearance .theme-toggle { gap: 12px; margin-top: 12px; padding-inline: 8px; }
-.mobile-appearance .theme-toggle::after { content: attr(title); }
 @media (min-width: 991px) {
   .utilities .theme-toggle { margin-right: -10px; }
 }
@@ -109,7 +107,7 @@
 }
 @media (max-width: 990px) {
   .header-inner { min-height: 76px; flex-wrap: wrap; padding-block: 16px; column-gap: 16px; }
-  .site-brand { margin-right: auto; }
+  .site-brand { width: clamp(144px, 43vw, 204px); margin-right: auto; }
   .mobile-menu-toggle {
     display: grid;
     place-items: center;
@@ -147,21 +145,18 @@
   }
   .main-navigation > a:not(.button)::after, .nav-menu summary::after { display: none; }
   .site-header .mobile-contact { display: flex; margin-top: 20px; }
-  .dropdown { position: static; padding: 16px 0; box-shadow: none; border: 0; }
+  .dropdown { position: static; padding: 8px 0; box-shadow: none; border: 0; }
   .dropdown .wrap { width: 100%; }
-  .dropdown .menu-items { grid-template-columns: 1fr; gap: 16px; }
-  .menu-items a { border: 0; padding: 0 12px; border-left: 1px solid var(--line); }
+  .dropdown .menu-items { grid-template-columns: 1fr; gap: 0; }
+  .menu-items span { display: none; }
+  .menu-items a, .dropdown .text-link { min-height: 44px; padding: 8px 16px; display: flex; align-items: center; }
+  .menu-items a { border: 0; border-left: 1px solid var(--line); }
+  .menu-items strong { font-size: .9375rem; font-weight: 400; }
+  .dropdown .text-link { margin-top: 0; justify-content: flex-start; }
 }
 @media (max-width: 460px) {
   .utilities { gap: 0; }
-  .header-inner { column-gap: 8px; min-height: 72px; padding-block: 14px; }
-  .language-picker summary { justify-content: center; min-width: 44px; gap: 4px; font-size: .875rem; }
-  .language-picker .chevron { display: none; }
-}
-@media (max-width: 410px) {
-  .language-picker span { display: none; }
-  .header-inner { column-gap: 0; }
-}
-@media (max-width: 329px) {
-  .language-picker summary { margin-inline: -4px; }
+  .header-inner { column-gap: 6px; min-height: 68px; padding-block: 12px; }
+  .site-header .language-picker summary { justify-content: center; min-width: 44px; gap: 4px; font-size: .875rem; }
+  .language-picker .globe { display: none; }
 }

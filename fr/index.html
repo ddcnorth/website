@@ -27,6 +27,7 @@
   <script src="../assets/config.js" defer></script>
   <script src="../assets/header.js" defer></script>
   <script src="../assets/site.js" defer></script>
+  <script src="../assets/globe.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -54,7 +55,6 @@
         </details>
         <a href="#approach">Notre approche</a>
         <a href="#about">À propos</a>
-        <div class="mobile-appearance"></div>
         <a class="button mobile-contact" href="#contact">Nous joindre <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
       </nav>
       <div class="utilities">
@@ -88,74 +88,90 @@
         <h1 id="hero-title">Des systèmes qui<br>se parlent<span class="period">.</span></h1>
         <p>Nous créons des logiciels sur mesure qui relient vos formulaires, dossiers, feuilles de calcul et cartes pour éviter la double saisie.</p>
         <a class="button" href="#services">Découvrir nos services <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-        <div class="hero-art" aria-hidden="true"></div>
+        <div class="hero-art">
+          <button type="button" class="map-toggle" aria-label="Afficher le planisphère" hidden>
+            <span class="map-stage" aria-hidden="true">
+              <span class="map-bounds"></span>
+              <span class="map-renderer"></span>
+            </span>
+            <span class="map-hint" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+            </span>
+          </button>
+        </div>
       </div>
     </section>
 
     <section class="wrap directory section" id="services" aria-labelledby="services-title">
-      <h2 id="services-title">Nos services</h2>
+      <div class="directory-intro">
+        <h2 id="services-title">Nos services</h2>
+        <a class="text-link" href="#contact">Parler de votre projet <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg></a>
+      </div>
       <div class="item-list">
         <details id="service-data" name="service">
           <summary>
             <span class="item-name">Logiciels sur mesure</span>
-            <span class="description">Applications, formulaires et intégrations</span>
+            <span class="description">Relier vos outils et vos dossiers</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>Nous créons des applications Web et mobiles, des outils internes et des formulaires numériques reliés à vos systèmes. Une seule saisie peut mettre à jour un dossier, remplir un document à imprimer et avertir la personne responsable de la prochaine étape.</p></div>
+          <div class="item-content"><p>Nous créons des applications Web et mobiles reliées à vos systèmes. L’envoi d’un formulaire peut mettre à jour un dossier, générer un PDF et avertir la personne qui prend le relais.</p></div>
         </details>
         <details id="service-planning" name="service">
           <summary>
             <span class="item-name">Traitement de données</span>
-            <span class="description">Nettoyage, automatisation et rapports</span>
+            <span class="description">Fiabiliser et automatiser les rapports</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>Nous nettoyons, convertissons et regroupons les données de plusieurs sources. Nous pouvons planifier les importations, signaler les données manquantes ou les doublons et actualiser automatiquement vos tableaux de bord et vos rapports.</p></div>
+          <div class="item-content"><p>Nous regroupons les données de vos feuilles de calcul, bases de données et autres sources. Un rapport hebdomadaire peut se mettre à jour automatiquement et signaler les champs vides ou les doublons.</p></div>
         </details>
         <details id="service-digital" name="service">
           <summary>
             <span class="item-name">Analyse géospatiale</span>
-            <span class="description">Cartographie, itinéraires et télédétection</span>
+            <span class="description">Comparer les trajets, le relief et l’accès</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>Nous créons des cartes interactives à partir de couches SIG, de nuages de points LiDAR et de modèles numériques d’élévation. Nous pouvons comparer des itinéraires, analyser le relief ou déterminer quelles communautés ont accès à un service dans un temps de trajet donné.</p></div>
+          <div class="item-content"><p>Nous créons des cartes interactives à partir de couches SIG, de données LiDAR et de modèles d’élévation. Une carte peut montrer quelles communautés se trouvent à moins de 30 minutes de route d’un service et comment la fermeture d’une route modifie cet accès.</p></div>
         </details>
         <details id="service-ai" name="service">
           <summary>
             <span class="item-name">IA appliquée</span>
-            <span class="description">Extraction, traduction et recherche</span>
+            <span class="description">Rechercher et extraire des informations</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>Nos outils extraient des données de documents, classent les fichiers reçus, traduisent du texte et facilitent la recherche dans vos dossiers. Votre équipe peut vérifier les données proposées avant de les ajouter à un formulaire ou à une base de données.</p></div>
+          <div class="item-content"><p>Nos outils permettent de chercher dans vos dossiers, de traduire du texte et de classer des documents. Un outil peut préremplir un formulaire et afficher le texte source pour que votre équipe vérifie chaque réponse.</p></div>
         </details>
         <details id="service-support" name="service">
           <summary>
             <span class="item-name">Hébergement et soutien</span>
-            <span class="description">Déploiement, formation et transfert</span>
+            <span class="description">Gérer et entretenir vos logiciels</span>
             <span class="plus" aria-hidden="true"></span>
           </summary>
-          <div class="item-content"><p>Nous pouvons héberger les logiciels que nous développons ou vous aider à les exploiter. Nous convenons dès le départ de la durée du soutien, documentons la configuration et formons les personnes qui prendront le relais.</p></div>
+          <div class="item-content"><p>Nous pouvons héberger le logiciel ou l’installer sur vos serveurs. Nous convenons de la durée du soutien et montrons à votre équipe comment ajouter un utilisateur ou modifier un formulaire.</p></div>
         </details>
       </div>
     </section>
 
-    <section class="wrap approach section" id="approach" aria-labelledby="approach-title">
-      <h2 id="approach-title">Notre approche</h2>
-      <div class="steps">
-        <article>
-          <img src="../assets/brand/understand.svg" width="56" height="56" alt="">
-          <h3>Comprendre</h3>
-          <p>Vous nous montrez ce qui vous ralentit. Nous convenons ensemble de la portée du projet, du prix et des étapes de paiement avant de commencer.</p>
-        </article>
-        <article>
-          <img src="../assets/brand/build.svg" width="56" height="56" alt="">
-          <h3>Réaliser</h3>
-          <p>Nous avançons par étapes. À chaque étape, votre équipe essaie une version fonctionnelle en effectuant ses tâches habituelles et nous indique les ajustements à faire.</p>
-        </article>
-        <article>
-          <img src="../assets/brand/hand-over.svg" width="56" height="56" alt="">
-          <h3>Transmettre</h3>
-          <p>Nous vous confions progressivement la gestion du logiciel. La formation et les guides fournis permettent à votre équipe de l’utiliser de façon autonome.</p>
-        </article>
+    <section class="approach section" id="approach" aria-labelledby="approach-title">
+      <div class="wrap">
+        <h2 id="approach-title">Notre approche</h2>
+        <div class="steps">
+          <article>
+            <img src="../assets/brand/understand.svg" width="56" height="56" alt="">
+            <h3>Comprendre</h3>
+            <p>Montrez-nous une tâche qui vous ralentit. Ensemble, nous fixons la portée du projet, le prix et les étapes.</p>
+          </article>
+          <article>
+            <img src="../assets/brand/build.svg" width="56" height="56" alt="">
+            <h3>Réaliser</h3>
+            <p>Votre équipe teste une première version dans son travail quotidien. Vos commentaires guident les ajustements à chaque étape.</p>
+          </article>
+          <article>
+            <img src="../assets/brand/hand-over.svg" width="56" height="56" alt="">
+            <h3>Transmettre</h3>
+            <p>Votre équipe prend le relais par étapes. Une formation et un guide lui permettent de gérer le logiciel de façon autonome.</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -167,7 +183,7 @@
         </div>
         <div id="contact">
           <h2>Nous joindre</h2>
-          <p>Dites-nous quels outils vous utilisez et ce qui vous ralentit.</p>
+          <p>Dites-nous ce que vous aimeriez changer et quels outils vous utilisez déjà.</p>
           <div class="email">
             <a id="email-address" href="mailto:info@ddcnorth.com">info@ddcnorth.com</a>
             <button type="button" class="copy-email" aria-label="Copier l’adresse courriel" title="Copier l’adresse courriel" aria-describedby="email-address" hidden>

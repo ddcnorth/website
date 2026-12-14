@@ -31,6 +31,7 @@
   --rule: #cfd6df;
   --action: var(--midnight);
   --action-hover: #000;
+  --ember: #cd6448;
   --on-action: #fff;
   --closing: var(--midnight);
   --gutter: clamp(32px, 5.5vw, 80px);
@@ -47,6 +48,7 @@
   --rule: #3f576e;
   --action: var(--ice);
   --action-hover: #fff;
+  --ember: #d47a62;
   --on-action: var(--midnight);
   --closing: #051524;
 }
@@ -112,9 +114,6 @@ summary::-webkit-details-marker { display: none; }
 .button {
   background: var(--action);
   color: var(--on-action);
-  gap: 24px;
-  padding: 14px 22px;
-  min-height: 52px;
   border-radius: 8px;
   transition: background var(--duration);
 }
@@ -126,13 +125,129 @@ summary::-webkit-details-marker { display: none; }
 
 .hero { overflow: hidden; background: var(--field); border-bottom: 1px solid var(--line); }
 .hero .wrap { position: relative; padding-block: clamp(72px, 6.5vw, 104px); }
+.hero .button {
+  font-size: clamp(.875rem, .75rem + .3vw, 1rem);
+  min-height: clamp(44px, 34px + 1.35vw, 52px);
+  padding: .62em clamp(16px, 10px + .9vw, 22px);
+  gap: clamp(12px, .125rem + 1.6vw, 24px);
+  border-radius: clamp(6px, .25rem + .3vw, 8px);
+}
+.hero .arrow { width: 1.3em; height: 1.3em; }
 .hero-art {
   position: absolute;
-  inset: 0 -3% 0 auto;
-  width: 52%;
+  inset: 0 max(50% - 50vw, -80px) 0 max(52%, min(44.5vw, 684px));
+  container-type: inline-size;
+  /* Let the artwork extend past the right edge on tablets. The button
+     stays inside the hero, with BC on the visible side of both views. */
+  --frame: min(78vw, 700px);
+  --flat-scale: .83;
+  --flat-offset: 0px;
+  --globe-offset: max(0px, var(--frame) * .337 + 18px - 50%);
+  /* The original globe's 680 × 500 graticule is offset 37 units east. */
+  --globe-shift: -9%;
+  --globe-scale: 1.470588;
+  --globe-width: calc(68% * var(--globe-scale));
+}
+.map-toggle {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%; height: 100%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+}
+/* Show the static globe only when the live renderer is unavailable. */
+.hero-art::before, .map-stage::before {
+  position: absolute;
+  width: var(--globe-width);
+  aspect-ratio: 680 / 500;
+  left: 50%; top: 50%;
+  transform: translate(calc(-55.44% + var(--globe-shift)), -50%);
   background: var(--action);
   mask: url("brand/pattern.svg") center / contain no-repeat;
   pointer-events: none;
+}
+.hero-art::before {
+  width: var(--frame);
+  left: calc(var(--frame) / 2);
+  top: calc(50% + var(--globe-offset));
+  /* Tint a single 5.4-unit pattern cell in the 680 × 500 fallback. */
+  background: radial-gradient(.4% .54% at 47.25% 32.94%, var(--ember) 80%, var(--action));
+}
+.static-map:not(.flat)::before { content: ""; }
+@media (scripting: none) {
+  .hero-art::before { content: ""; }
+}
+.webgl .map-stage::before {
+  content: "";
+  mask-image: url("brand/graticule.svg");
+  opacity: max(0, 1 - 4 * var(--flat));
+}
+/* Keep one 2:1 canvas throughout. Zoom the sphere to match the graticule
+   without reallocating a texture during the unroll. */
+.map-stage, .map-renderer, .map-bounds { position: absolute; display: block; pointer-events: none; }
+.map-stage {
+  --flat: 0;
+  --art-scale: calc(1 - (1 - var(--flat-scale)) * var(--flat));
+  width: var(--frame); aspect-ratio: 2;
+  left: 0;
+  top: calc(50% + var(--globe-offset) * (1 - var(--flat)) + var(--flat-offset) * var(--flat));
+  transform-origin: left center;
+  transform: translateY(-50%) scale(var(--art-scale));
+  --zoom: calc(1 + (var(--globe-scale) - 1) * (1 - var(--flat)) * (1 - .55 * var(--flat)));
+}
+.map-renderer {
+  inset: 50% auto auto 50%;
+  width: calc(100% * var(--globe-scale));
+  aspect-ratio: 2;
+  transform: translate(calc(-50% + var(--globe-shift) / var(--globe-scale) * (1 - var(--flat))), -50%)
+             scale(calc(var(--zoom) / var(--globe-scale)));
+}
+.map-renderer canvas {
+  filter: url("#map-ink");
+  /* Soften the poles continuously as the sphere opens. */
+  --pole: rgb(0 0 0 / calc(1 - var(--flat)));
+  mask-image: linear-gradient(var(--pole) 5%, black 19%, black 76%, var(--pole) 99%);
+}
+[data-theme="dark"] .map-renderer canvas { filter: url("#map-ice"); }
+/* The fallback uses the same equirectangular bounds and home coordinates. */
+.map-bounds { inset: 2%; }
+.static-map.flat .map-stage { --flat: 1; }
+.static-map.flat .map-bounds::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Cell (20, 12) of a 128 × 64 dot field is the nearest to BC. */
+  mask: url("brand/world.svg") center / contain no-repeat,
+        radial-gradient(circle closest-side, black 49%, transparent 81%) 0 0 / calc(100% / 128) calc(100% / 64);
+  mask-composite: intersect;
+  background: radial-gradient(.4% .8% at 16.016% 19.531%, var(--ember) 80%, var(--action));
+}
+.map-hint {
+  position: absolute;
+  right: clamp(18px, 4vw, 64px);
+  bottom: clamp(8px, 50% - var(--frame) * .24 * var(--flat-scale) - 46px, 60px);
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: var(--action);
+  background: var(--field);
+  box-shadow: 0 0 0 1px var(--line);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration) var(--settle);
+}
+.map-hint .icon { width: 18px; height: 18px; }
+@media (hover: hover) {
+  .map-toggle:hover .map-hint { opacity: 1; }
+}
+/* Keep the full illustration clickable, with keyboard focus on its control. */
+.map-toggle:focus { outline: none; }
+.map-toggle:focus-visible .map-hint { opacity: 1; outline: 2px solid var(--ink); outline-offset: 2px; }
+.flat .map-hint svg:first-child, .hero-art:not(.flat) .map-hint svg:last-child { display: none; }
+@container (max-width: 400px) {
+  .map-hint { width: 30px; height: 30px; }
 }
 h1 {
   font-size: clamp(3.25rem, 5.35vw, 5.125rem);
@@ -148,85 +263,124 @@ h1 {
   margin: 24px 0 32px;
   text-wrap: pretty;
 }
-.hero .arrow { width: 22px; height: 22px; }
 
-.directory { display: grid; grid-template-columns: 34% 1fr; }
-.directory + .section { border-top: 1px solid var(--line); }
+.directory { display: grid; grid-template-columns: 34% minmax(0, 1fr); }
+.directory-intro .text-link { margin-top: 12px; }
+.directory-intro .icon { width: 18px; height: 18px; }
 .item-list { border-block: 1px solid var(--rule); }
 .item-list details { scroll-margin-top: 100px; }
 .item-list details + details { border-top: 1px solid var(--line); }
 .item-list summary {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding-block: 20px;
+  gap: 16px;
+  padding-block: 16px;
   min-height: 76px;
 }
 .item-name {
   font: 500 clamp(1.3125rem,1.85vw,1.625rem)/1.2 "Inter Display", Inter, sans-serif;
   letter-spacing: -.04em;
 }
-.description { color: var(--muted); }
+.description { color: var(--muted); text-wrap: pretty; }
 @media (min-width: 761px) {
   .item-name { flex: 0 0 39%; }
 }
-.item-list details:not([open]) summary:hover .item-name { text-decoration: underline; text-underline-offset: .2em; }
 .item-content { margin: 0 8% 24px 0; }
-.item-content p { max-width: 62ch; }
-.plus { width: 20px; height: 20px; position: relative; flex: none; margin-left: auto; }
+.item-content p { max-width: 63ch; line-height: 1.65; text-wrap: pretty; }
+.plus {
+  width: 32px; height: 32px;
+  position: relative; flex: none; margin-left: auto;
+  color: var(--action);
+  border-radius: 50%;
+  transition: color var(--duration), background var(--duration);
+}
+@media (hover: hover) {
+  .item-list summary:hover .plus { background: var(--line); }
+}
+.item-list details[open] .plus { color: var(--on-action); background: var(--action); }
 .plus::before, .plus::after {
   content: "";
   background: currentColor;
   position: absolute;
-  inset: 9px 0 auto;
+  inset: 15px 7px auto;
   height: 2px;
 }
 details:not([open]) .plus::after { transform: rotate(90deg); }
 
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 36px; }
-.steps article { padding-top: 12px; }
+.approach { background: var(--field); border-top: 1px solid var(--line); }
+.steps {
+  --step-gap: clamp(24px, 3.5vw, 48px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--step-gap);
+  margin-top: clamp(28px, 3vw, 44px);
+}
+.steps article { position: relative; }
+.steps article:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: 28px calc(20px - var(--step-gap)) auto 76px;
+  border-top: 1px solid var(--rule);
+}
 .steps img { margin: 0 0 20px -3px; }
 .steps h3 { margin-bottom: 12px; }
+.steps p { max-width: 38ch; text-wrap: pretty; }
 
 @media (max-width: 1080px) {
   :root { --gutter: 32px; }
   .directory { grid-template-columns: 30% 1fr; }
-  .steps { gap: 24px; }
   .split { gap: 32px; }
 }
 @media (max-width: 940px) {
   .hero .wrap { padding-block: 56px; }
   h1 { font-size: 5.7vw; }
-  .hero p { font-size: 1.0625rem; max-width: 51%; }
-  .directory { grid-template-columns: 1fr; gap: 28px; }
+  .hero p { font-size: 1.0625rem; max-width: 49%; }
+  .directory { grid-template-columns: 1fr; gap: 24px; }
+  .directory-intro { display: flex; align-items: center; justify-content: space-between; }
+  .directory-intro .text-link { margin: 0; }
 }
 @media (max-width: 760px) {
   :root { --gutter: 24px; }
   .split, .steps { grid-template-columns: 1fr; }
   .section { padding-block: 44px; }
-  .hero .wrap { padding-block: 44px; }
-  h1 { font-size: 6vw; }
-  .hero p { margin: 18px 0 24px; max-width: 55%; }
-  .hero-art { width: 48%; }
+  .hero .wrap { padding-block: 40px; }
+  .hero p { font-size: 1rem; margin: 18px 0 24px; max-width: 48%; }
+  .directory-intro .text-link { display: none; }
   .item-list summary { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; min-height: 68px; }
   .description { font-size: .9375rem; }
   .plus { grid-area: 1 / 2 / 3 / 3; }
   .item-content { margin-right: 0; }
-  .directory + .section { border-top: none; padding-top: 0; }
-  .steps article { display: grid; grid-template-columns: 48px 1fr; gap: 10px 20px; }
-  .steps img { grid-row: span 2; margin-top: 1px; }
+  .steps article { display: grid; grid-template-columns: 44px 1fr; gap: 6px 18px; }
+  .steps article:not(:last-child)::after {
+    inset: 56px auto calc(12px - var(--step-gap)) 20px;
+    border: 0;
+    border-left: 1px solid var(--rule);
+  }
+  .steps img { width: 44px; height: 44px; grid-row: span 2; margin: 0 0 0 -2px; }
   .steps h3 { margin: 0; font-size: 1.5rem; }
+  .steps p { max-width: none; }
+}
+@media (max-width: 639px) {
+  .hero .wrap { padding: 36px 0 0; container-type: inline-size; }
+  h1 { font-size: clamp(2rem, 10.7vw, 3.75rem); }
+  .hero p { max-width: 100%; font-size: 1.0625rem; }
+  /* Crop the bottom of the globe and fit the entire map once unfolded. */
+  .hero-art {
+    position: relative; inset: auto; margin: 18px auto 0;
+    width: min(100%, 520px); aspect-ratio: 5 / 3;
+    min-height: calc(min(100cqw, 520px) * .48 + 60px);
+    --frame: 100%; --flat-scale: 1; --flat-offset: -16px;
+    --globe-offset: calc(43.5cqw + 8px - 50%);
+    --globe-shift: 0%; --globe-scale: 1.9;
+  }
+  .hero-art::before { width: var(--globe-width); }
+  .map-hint { width: 32px; height: 32px; bottom: 6px; right: 6px; }
 }
 @media (max-width: 600px) {
   :root { --gutter: 20px; }
   h2 { font-size: 2rem; }
-  .hero .wrap { padding: 44px 0 18px; }
-  h1 { font-size: clamp(2rem, 10.7vw, 3.75rem); }
-  .hero p { max-width: 100%; }
-  .hero-art { position: relative; inset: auto; width: 100%; height: clamp(190px, 58vw, 260px); margin-top: 12px; }
   .section { padding-block: 36px; }
   .directory { gap: 24px; }
-  .steps { margin-top: 24px; }
 }
 @media (max-width: 379px) {
   :root { --gutter: 16px; }

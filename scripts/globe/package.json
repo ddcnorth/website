@@ -1,0 +1,13 @@
+{
+  "name": "ddcnorth-globe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "cobe": "2.2.0",
+    "esbuild": "0.28.2",
+    "preact": "10.29.8"
+  }
+}
