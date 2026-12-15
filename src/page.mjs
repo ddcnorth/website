@@ -3,7 +3,7 @@ const email = 'info@ddcnorth.com';
 const serviceKeys = ['data', 'planning', 'digital', 'ai', 'support'];
 const stepIcons = ['understand', 'build', 'hand-over'];
 
-export function renderPage(lang, copy, headerLogo) {
+export function renderPage(lang, copy, headerLogo, assets) {
   const alternate = lang === 'en' ? 'fr' : 'en';
   const root = lang === 'en' ? '' : '../';
   const canonical = 'https://ddcnorth.com/' + (lang === 'en' ? '' : 'fr/');
@@ -36,13 +36,13 @@ export function renderPage(lang, copy, headerLogo) {
   <link rel="icon" href="${root}assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="${root}assets/fonts/InterDisplay-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${root}assets/foundations.css">
-  <link rel="stylesheet" href="${root}assets/site.css">
+  <link rel="stylesheet" href="${root}${assets.site}">
   <link rel="stylesheet" href="${root}assets/header.css">
   <link rel="stylesheet" href="${root}assets/footer.css">
   <script src="${root}assets/config.js" defer></script>
   <script src="${root}assets/header.js" defer></script>
   <script src="${root}assets/site.js" defer></script>
-  <script src="${root}assets/globe.js" defer></script>
+  <script src="${root}${assets.globe}" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">${copy.skip}</a>

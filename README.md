@@ -75,8 +75,11 @@ The whole graphic is clickable. Its corner icon appears on hover or keyboard
 focus. Below 640 CSS pixels the globe extends past the bottom of the hero
 and the flat map fits in full. In two columns the artwork can extend past
 the right edge on narrower screens while the BC marker stays visible.
-Reduced motion and devices without WebGL get an instant switch. Without
-JavaScript the static globe remains visible.
+If WebGL is unavailable or its context is lost, a 2D canvas uses the same
+camera and timing to unfold the dots. The globe build samples the land in
+`assets/brand/world.svg` once and packs the result into the bundle. If neither
+canvas works, the static maps crossfade. Reduced motion keeps the instant
+switch. Without JavaScript the static globe remains visible.
 
 `scripts/globe/hero.jsx` uses the
 [PGMaps Geo Toolkit GlobeMap](https://github.com/ahzs645/geo-toolkit/blob/4f4cd1492c466d5d73eb9c8c4d2b73bdd9fd0815/src/globe.tsx)
@@ -91,7 +94,7 @@ filters on a WebGL canvas. Recheck the shader and alpha blending when updating C
 Keep the generated `assets/globe.js` and `licenses/globe.txt` in Git so
 the static deployment and local preview need no extra build step.
 
-After changing the component or the interaction, run from the repository root
+After changing the component, interaction or land outline, run from the repository root
 
 ```sh
 npm ci --prefix scripts/globe

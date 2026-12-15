@@ -1,16 +1,49 @@
 import { build } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
+import { latitude, west, point, samples } from './points.mjs';
+
+// Sample the existing Natural Earth outline at build time. One bit per dot
+// keeps the 2D fallback self-contained, even when canvas readback is blocked.
+const world = await readFile('../../assets/brand/world.svg', 'utf8');
+const path = world.match(/<path fill-rule="evenodd" d="([MLZ\d.,-]+)"/)?.[1];
+if (!path || !world.includes('viewBox="0 0 880 440"')) {
+  throw new Error('Check the equirectangular land outline in world.svg.');
+}
+const edges = [];
+for (const ring of path.split('Z').filter(Boolean)) {
+  const vertices = ring.slice(1).split('L').map(pair => pair.split(',').map(Number));
+  vertices.forEach((a, i) => edges.push([a, vertices[(i + 1) % vertices.length]]));
+}
+const land = Buffer.alloc(Math.ceil(samples / 8));
+let nearest = Infinity;
+let home;
+for (let i = 0; i < samples; i++) {
+  const { lon, lat } = point(i);
+  const x = 880 * (.5 + lon / (2 * Math.PI));
+  const y = 440 * (.5 - lat / Math.PI);
+  // SVG even-odd fill: count crossings of a ray pointing east.
+  let inside = false;
+  for (const [[x1, y1], [x2, y2]] of edges) {
+    if ((y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1)) inside = !inside;
+  }
+  if (!inside) continue;
+  land[i >> 3] |= 1 << (i & 7);
+  const distance = Math.hypot((lon + west) * Math.cos(latitude), lat - latitude);
+  if (distance < nearest) {
+    nearest = distance;
+    home = i;
+  }
+}
+if (nearest > .03) throw new Error('BC is missing from the canvas land samples.');
 
 // COBE 2.2's C() returns the angular coordinates of the nearest map sample.
 // Use its baseColor (F) for the dots and reuse glowColor (y) for BC. We
 // don't draw a halo. Both colours go straight to the transparent canvas.
-const latitude = (53.9171 * Math.PI / 180).toFixed(8);
-const west = (122.7497 * Math.PI / 180).toFixed(8);
 const dots = `
   float strength = r * (1. - smoothstep(0., .017, g)) * pow(f, o.y) * o.x;
   float alpha = clamp(1.13 * (strength + .1) - .12, 0., 1.);
   vec3 ink = F;
-  vec2 home = vec2(${west}, ${latitude});
+  vec2 home = vec2(${west.toFixed(8)}, ${latitude.toFixed(8)});
   if (distance(h, home) < .1) {
     float unused;
     float lat = c * home.y;
@@ -45,6 +78,7 @@ const halftone = {
 // Ship a self-contained progressive enhancement. The deployment stays a static copy.
 await build({
   entryPoints: ['hero.jsx'],
+  define: { LAND_BITS: JSON.stringify(land.toString('base64')), BC_SAMPLE: String(home) },
   plugins: [halftone],
   bundle: true,
   minify: true,

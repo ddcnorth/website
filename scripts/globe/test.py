@@ -171,10 +171,16 @@ def check_globe(browser):
     endpoint(page, 1)
     page.get_by_role("button", name="Return to globe").press("Space")
     endpoint(page, 0)
-    page.locator("canvas").evaluate("el => el.dispatchEvent(new Event('webglcontextlost'))")
-    page.wait_for_selector(".static-map")
+    # Lose the rendering context during an unfold. The 2D canvas must carry on.
     toggle.click()
-    expect(page.locator(".static-map.flat")).to_be_visible()
+    page.wait_for_function("""() => {
+        const t = Number(document.querySelector('.map-stage').style.getPropertyValue('--flat'))
+        return t > 0 && t < .5
+    }""")
+    page.locator("canvas").evaluate("el => el.dispatchEvent(new Event('webglcontextlost'))")
+    page.wait_for_selector(".canvas-map canvas")
+    endpoint(page, 1)
+    check_dot(page, True)
     page.close()
 
 
@@ -202,8 +208,38 @@ def check_mobile(browser):
     page.close()
 
 
+def check_canvas_taps(browser):
+    """A touch device without WebGL still needs intermediate frames in both directions."""
+    page = visit(browser, viewport={"width": 390, "height": 664}, is_mobile=True,
+                 has_touch=True, device_scale_factor=3, color_scheme="dark", reduced_motion="no-preference")
+    page.wait_for_selector(".canvas-map canvas")
+    toggle = page.locator(".map-toggle")
+    page.evaluate("""() => {
+        const stage = document.querySelector('.map-stage')
+        window.framesSeen = []
+        new MutationObserver(() => window.framesSeen.push(Number(stage.style.getPropertyValue('--flat'))))
+            .observe(stage, {attributes: true})
+    }""")
+    for flat in (1, 0):
+        page.evaluate("window.framesSeen.length = 0")
+        toggle.tap()
+        endpoint(page, flat)
+        frames = page.evaluate("window.framesSeen.filter(t => t > 0 && t < 1)")
+        assert len(set(frames)) >= 6 and frames == sorted(frames, reverse=not flat), frames
+        check_dot(page, flat)
+    page.emulate_media(reduced_motion="reduce")
+    page.evaluate("window.framesSeen.length = 0")
+    toggle.tap()
+    endpoint(page, 1)
+    assert page.evaluate("window.framesSeen.every(t => t === 1)")
+    page.close()
+
+
 def check_fallback(browser):
-    page = visit(browser)
+    page = browser.new_page(reduced_motion="reduce")
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script("HTMLCanvasElement.prototype.getContext = () => null")
+    page.goto(ROOT)
     page.wait_for_selector(".static-map")
     check_dot(page, False)
     page.get_by_role("button", name="View flat map").click()
@@ -233,6 +269,7 @@ if __name__ == "__main__":
         check_mobile(browser)
         browser.close()
         browser = chromium.launch(executable_path=path, args=["--disable-webgl"])
+        check_canvas_taps(browser)
         check_fallback(browser)
         browser.close()
     assert not errors, errors

@@ -174,11 +174,11 @@ summary::-webkit-details-marker { display: none; }
   /* Tint a single 5.4-unit pattern cell in the 680 × 500 fallback. */
   background: radial-gradient(.4% .54% at 47.25% 32.94%, var(--ember) 80%, var(--action));
 }
-.static-map:not(.flat)::before { content: ""; }
+.static-map::before { content: ""; }
 @media (scripting: none) {
   .hero-art::before { content: ""; }
 }
-.webgl .map-stage::before {
+:is(.webgl, .canvas-map) .map-stage::before {
   content: "";
   mask-image: url("brand/graticule.svg");
   opacity: max(0, 1 - 4 * var(--flat));
@@ -204,14 +204,17 @@ summary::-webkit-details-marker { display: none; }
              scale(calc(var(--zoom) / var(--globe-scale)));
 }
 .map-renderer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
   /* Soften the poles continuously as the sphere opens. */
   --pole: rgb(0 0 0 / calc(1 - var(--flat)));
   mask-image: linear-gradient(var(--pole) 5%, black 19%, black 76%, var(--pole) 99%);
 }
 /* The fallback uses the same equirectangular bounds and home coordinates. */
 .map-bounds { inset: 2%; }
-.static-map.flat .map-stage { --flat: 1; }
-.static-map.flat .map-bounds::before {
+.static-map .map-stage { --flat: 1; }
+.static-map .map-bounds::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -220,6 +223,10 @@ summary::-webkit-details-marker { display: none; }
         radial-gradient(circle closest-side, black 49%, transparent 81%) 0 0 / calc(100% / 128) calc(100% / 64);
   mask-composite: intersect;
   background: radial-gradient(.4% .8% at 16.016% 19.531%, var(--ember) 80%, var(--action));
+}
+.static-map.flat::before, .static-map:not(.flat) .map-bounds::before { opacity: 0; }
+.static-map::before, .static-map .map-bounds::before {
+  transition: opacity var(--ddc-motion-base) var(--ddc-ease-settle);
 }
 .map-hint {
   position: absolute;
