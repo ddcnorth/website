@@ -18,9 +18,9 @@
   "toDark": "Switch to dark mode",
   "language": "Language",
   "languageSelected": "Languages, English selected",
-  "headline": "Make your systems",
-  "headlineEnd": "work together",
-  "intro": "We build custom software that connects your forms, records, spreadsheets and maps so your team can stop retyping data.",
+  "headline": "We take on the problems",
+  "headlineEnd": "that don’t fit in one box",
+  "intro": "Some problems involve too much information, too many disciplines, or no clear place to start. We bring data, design and engineering together to turn them into tools that are clear, dependable and easy to use.",
   "servicesLink": "What we do",
   "map": "View flat map",
   "globe": "Return to globe",
@@ -30,32 +30,38 @@
     "data": {
       "name": "Custom software",
       "menu": "Apps, forms and integrations",
-      "description": "Connect forms, apps and records",
-      "body": "We build web and mobile apps that work with your existing systems. When someone submits a form, it can update a record, create a PDF and notify the next person."
+      "description": "Built around how you work",
+      "body": "We design and build web and mobile applications around the way your organisation works. They connect to the systems you already depend on, so information moves through your organisation without being handled twice."
     },
     "planning": {
       "name": "Data processing",
       "menu": "Data cleanup, automation and reporting",
-      "description": "Clean data and automate reports",
-      "body": "We combine data from spreadsheets, databases and other sources. A weekly report can update automatically and flag missing entries or duplicates for review."
+      "description": "From scattered records to clear answers",
+      "body": "We bring together data held in spreadsheets, databases and documents into one source you can trust. Reporting that once took days of manual work stays current on its own, with gaps and inconsistencies flagged for review."
+    },
+    "design": {
+      "name": "Interface design",
+      "menu": "Interfaces, dashboards and data presentation",
+      "description": "Complex information, clear at a glance",
+      "body": "We design the screens, dashboards and maps through which people meet their data. Careful attention to how information is organised and presented means your team can find what they need, understand it and act on it without training."
     },
     "digital": {
       "name": "Geospatial analysis",
       "menu": "Maps, routing and remote sensing",
-      "description": "Compare routes, terrain and access",
-      "body": "We turn GIS layers, LiDAR and elevation data into interactive maps. A map can show which communities are within a 30-minute drive of a service and how that changes if a road closes."
+      "description": "Terrain, routes and access, made visible",
+      "body": "We turn map layers, laser-scanned terrain and elevation data into interactive maps that anyone can read. Questions of access, distance and routing are answered on screen, and the answer updates when conditions change."
     },
     "ai": {
       "name": "Applied AI",
       "menu": "Document extraction, translation and search",
-      "description": "Find and extract information",
-      "body": "We build tools that search records, translate text and classify documents. A tool can suggest entries for a form and show the source text so your team can check each one."
+      "description": "Find, read and translate at scale",
+      "body": "We apply artificial intelligence (AI) where it solves a real problem: searching large record sets, translating documents and extracting the information that matters. Every result shows its source, so your team stays in control of the decision."
     },
     "support": {
       "name": "Hosting and support",
       "menu": "Deployment, training and handover",
-      "description": "Run and maintain your software",
-      "body": "We can host what we build or set it up on your own servers. We agree on a support period and walk your team through routine tasks like adding a user or updating a form."
+      "description": "Dependable from day one",
+      "body": "We host what we build or install it on your own systems, whichever suits your requirements. Your team is trained to run it with confidence, and we remain available for support afterwards."
     }
   },
   "steps": {

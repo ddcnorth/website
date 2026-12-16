@@ -1,6 +1,6 @@
 const email = 'info@ddcnorth.com';
 // Keep legacy fragment IDs and icon filenames independent of the translated text.
-const serviceKeys = ['data', 'planning', 'digital', 'ai', 'support'];
+const serviceKeys = ['data', 'planning', 'design', 'digital', 'ai', 'support'];
 const stepIcons = ['understand', 'build', 'hand-over'];
 
 export function renderPage(lang, copy, headerLogo, assets) {

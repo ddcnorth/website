@@ -18,9 +18,9 @@
   "toDark": "Passer au mode sombre",
   "language": "Langue",
   "languageSelected": "Langues, français sélectionné",
-  "headline": "Des systèmes qui",
-  "headlineEnd": "se parlent",
-  "intro": "Nous créons des logiciels sur mesure qui relient vos formulaires, dossiers, feuilles de calcul et cartes pour éviter la double saisie.",
+  "headline": "Nous relevons les défis",
+  "headlineEnd": "qui n’entrent dans aucune case",
+  "intro": "Certains problèmes mêlent trop d’information, trop de disciplines, ou n’offrent aucun point de départ évident. Nous réunissons données, design et ingénierie pour en faire des outils clairs, fiables et faciles à utiliser.",
   "servicesLink": "Voir nos services",
   "map": "Afficher le planisphère",
   "globe": "Revenir au globe",
@@ -30,32 +30,38 @@
     "data": {
       "name": "Logiciels sur mesure",
       "menu": "Applications, formulaires et intégrations",
-      "description": "Relier vos outils et vos dossiers",
-      "body": "Nous créons des applications Web et mobiles reliées à vos systèmes. L’envoi d’un formulaire peut mettre à jour un dossier, générer un PDF et avertir la personne qui prend le relais."
+      "description": "Conçus selon votre façon de travailler",
+      "body": "Nous concevons et créons des applications Web et mobiles adaptées au fonctionnement de votre organisation. Elles se relient aux systèmes dont vous dépendez déjà, pour que l’information circule sans double saisie."
     },
     "planning": {
       "name": "Traitement de données",
       "menu": "Nettoyage, automatisation et rapports",
-      "description": "Fiabiliser et automatiser les rapports",
-      "body": "Nous regroupons les données de vos feuilles de calcul, bases de données et autres sources. Un rapport hebdomadaire peut se mettre à jour automatiquement et signaler les champs vides ou les doublons."
+      "description": "Des dossiers épars aux réponses claires",
+      "body": "Nous réunissons les données de vos feuilles de calcul, bases de données et documents en une seule source fiable. Les rapports qui exigeaient des jours de travail manuel se tiennent à jour d’eux-mêmes, et les lacunes et incohérences sont signalées pour vérification."
+    },
+    "design": {
+      "name": "Conception d’interfaces",
+      "menu": "Interfaces, tableaux de bord et présentation des données",
+      "description": "L’information complexe, claire d’un coup d’œil",
+      "body": "Nous concevons les écrans, tableaux de bord et cartes par lesquels les gens accèdent à leurs données. Une attention soignée à l’organisation et à la présentation de l’information permet à votre équipe de trouver ce qu’elle cherche, de le comprendre et d’agir, sans formation."
     },
     "digital": {
       "name": "Analyse géospatiale",
       "menu": "Cartographie, itinéraires et télédétection",
-      "description": "Comparer les trajets, le relief et l’accès",
-      "body": "Nous créons des cartes interactives à partir de couches SIG, de données LiDAR et de modèles d’élévation. Une carte peut montrer quelles communautés se trouvent à moins de 30 minutes de route d’un service et comment la fermeture d’une route modifie cet accès."
+      "description": "Relief, trajets et accès, rendus visibles",
+      "body": "Nous transformons des couches cartographiques, des relevés laser du relief et des données d’élévation en cartes interactives que tout le monde peut lire. Les questions d’accès, de distance et d’itinéraire trouvent leur réponse à l’écran, et cette réponse s’actualise quand les conditions changent."
     },
     "ai": {
       "name": "IA appliquée",
       "menu": "Extraction, traduction et recherche",
-      "description": "Rechercher et extraire des informations",
-      "body": "Nos outils permettent de chercher dans vos dossiers, de traduire du texte et de classer des documents. Un outil peut préremplir un formulaire et afficher le texte source pour que votre équipe vérifie chaque réponse."
+      "description": "Chercher, lire et traduire à grande échelle",
+      "body": "Nous appliquons l’intelligence artificielle (IA) là où elle règle un vrai problème : chercher dans de vastes ensembles de dossiers, traduire des documents et en extraire l’essentiel. Chaque résultat indique sa source, de sorte que votre équipe garde la maîtrise de la décision."
     },
     "support": {
       "name": "Hébergement et soutien",
       "menu": "Déploiement, formation et transfert",
-      "description": "Gérer et entretenir vos logiciels",
-      "body": "Nous pouvons héberger le logiciel ou l’installer sur vos serveurs. Nous convenons de la durée du soutien et montrons à votre équipe comment ajouter un utilisateur ou modifier un formulaire."
+      "description": "Fiable dès le premier jour",
+      "body": "Nous hébergeons ce que nous créons ou l’installons sur vos propres systèmes, selon vos exigences. Votre équipe est formée pour l’exploiter en toute confiance, et nous restons disponibles pour le soutien par la suite."
     }
   },
   "steps": {
