@@ -482,12 +482,6 @@ export async function enhanceSurvey(article, scenes, reading, cameras) {
     modelled.reduce((sum, cell) => sum + cell.ha * cell.net, 0) /
     modelled.reduce((sum, cell) => sum + cell.ha, 0)
   data.meanHeight = data.trees.reduce((sum, tree) => sum + tree.height, 0) / data.trees.length
-  // The charts add height above later chapters on phones. Maintain the
-  // current reading position if the browser already followed a fragment.
-  const anchor = [...article.querySelectorAll('.chapter')].find((c) => '#' + c.id === location.hash)
-  const aligned =
-    anchor &&
-    Math.abs(anchor.getBoundingClientRect().top - article.querySelector('.chapters').offsetHeight) < 5
   const inventory = []
   // Both inventory views share the selection. Each retains its own controls.
   function choose(selected) {
@@ -511,6 +505,5 @@ export async function enhanceSurvey(article, scenes, reading, cameras) {
     }
     if (host.childElementCount) figure.replaceChildren(host)
   })
-  if (aligned) anchor.scrollIntoView({ block: 'start', behavior: 'instant' })
   return data
 }
