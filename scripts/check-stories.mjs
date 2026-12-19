@@ -24,7 +24,7 @@ assert.equal((data.biomass * data.fraction).toFixed(1), '477.7');
 assert.equal((data.biomass * .5).toFixed(1), '508.2');
 
 // The foreground example describes survey pixels, independent of peak counts.
-const { canopy, size } = JSON.parse(gunzipSync(readFileSync('scripts/stories/quesnel.gz')));
+const { canopy, size, ground } = JSON.parse(gunzipSync(readFileSync('scripts/stories/quesnel.gz')));
 const corner = canopy.filter((_, i) => i % size >= size - 50 && Math.floor(i / size) >= size - 50);
 assert.equal(corner.filter(cm => cm > 300 && cm <= 1000).length, 1450);
 assert.equal(data.trees.filter(t => t.xy.every(n => n >= size - 50)).length, 5);
@@ -101,3 +101,20 @@ data.trees.forEach(({xy:[x,y],height,area}, i) => {
     assert.equal(terrain.readUInt16LE(offset + j*2), Math.round(metres*100));
   }
 });
+
+// The stack, single-layer maps and first narrative example share one survey.
+const { examples, sampleAt, surfaces } = await import('./stories/surface-grid.mjs');
+const heights = readFileSync(folder+'height.bin');
+assert.equal(heights.length, 2*size*size);
+for (let i=0;i<size*size;i++) {
+  assert.equal(heights.readUInt16LE(i*2),canopy[i]);
+  assert.equal(terrain.readUInt16LE(i*2)+90000,ground[i]);
+}
+assert.deepEqual(data.samples, examples.map(([x,z])=>sampleAt(ground,canopy,z*size+x)));
+for (const name of surfaces) {
+  assert.equal(readFileSync(folder+name+'-layer.webp').toString('ascii',8,12),'WEBP');
+  assert.equal(readFileSync(folder+name+'-map.webp').toString('ascii',8,12),'WEBP');
+  const label = (data.samples[0][name]/100).toFixed(2);
+  assert(english.scenes[0].paragraphs[0].includes(label));
+  assert(french.scenes[0].paragraphs[0].includes(label.replace('.',',')));
+}

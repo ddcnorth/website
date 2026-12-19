@@ -477,3 +477,92 @@ body:has(.chapter.expanded) { overflow: hidden; }
 @media (pointer: coarse) {
   .chapter:not(.expanded) .forest-scene canvas { pointer-events: none; }
 }
+
+/* Ground shares a single switch between the plan, comparison and heights. */
+.map-mode {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  font-size: .85rem;
+}
+.map-mode button { padding-inline: 14px; border-radius: 5px; min-height: 36px; }
+.map-mode:hover { background: var(--canvas); }
+.map-mode button:hover { background: var(--line); }
+.map-mode [aria-pressed="true"], .map-mode [aria-pressed="true"]:hover { color: var(--canvas); background: var(--ink); }
+.map-caption {
+  position: absolute;
+  inset: auto 12px 12px auto;
+  display: grid;
+  gap: 3px;
+  max-width: calc(100% - 122px);
+  background: var(--canvas);
+  padding: 8px 12px;
+  font-size: .8125rem;
+  pointer-events: none;
+}
+.map-caption span, .sample-actions > span { color: var(--muted); }
+.sample-actions > span { flex: 1; }
+.relief .lift-replay {
+  padding: 0;
+  width: var(--ddc-control-height);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.lift-replay svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.lift-replay .play { fill: currentColor; stroke: none; }
+.surface-stage {
+  display: grid;
+  grid-template-columns: clamp(120px, 12vw, 186px) minmax(0,1fr);
+  margin: 106px 16px 0 clamp(16px, 2.8vw, 44px);
+  flex: 1;
+  min-height: 0;
+}
+.surface-labels, .surface-images {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  align-items: center;
+}
+.surface-labels button { text-align: start; font-size: .875rem; line-height: 1.35; }
+.surface-labels button > span { color: var(--muted); }
+.surface-labels button:hover > span { color: var(--ink); text-decoration: underline; }
+.surface-labels strong {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(1rem, 1.45vw, 1.35rem);
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.surface-canvas { position: relative; min-height: 0; container-type: size; }
+.surface-canvas canvas, .surface-images { display: block; position: absolute; width: 100%; height: 100%; inset: 0; }
+.surface-canvas canvas { cursor: crosshair; }
+.surface-images { display: grid; justify-items: center; }
+.surface-images > div { position: relative; width: min(100cqw, 87cqh); aspect-ratio: 436 / 167; }
+.surface-images img { display: block; width: 100%; height: 100%; }
+.sample-marker {
+  position: absolute;
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%,-50%);
+  border: 2px solid white;
+  background: var(--ember);
+  box-shadow: 0 0 0 1px #0b2b4a, 0 1px 5px #0b2b4a66;
+  border-radius: 50%;
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  .map-mode { font-size: .8125rem; }
+  .map-mode button { min-height: 32px; padding-inline: 11px; }
+  .forest-engine { top: 53px; left: 9px; padding-block: 0; max-width: calc(100% - 66px); }
+  .surface-stage { margin: 86px 7px 0 14px; grid-template-columns: 27% minmax(0,1fr); }
+  .surface-labels button { font-size: .78rem; }
+  .surface-labels strong { font-size: .9rem; margin-top: 2px; }
+  .sample-actions { font-size: .78rem; }
+  .sample-actions > button { flex-shrink: 0; }
+  .sample-marker { width: 10px; height: 10px; }
+  .relief-options:has(.lift-replay) > span:first-child { display: none; }
+  .relief-options .cycle { width: 100%; }
+  .relief-options .cycle button:not(.lift-replay) { flex: 1; }
+  .relief .lift-replay { min-width: 36px; width: 36px; }
+}
