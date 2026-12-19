@@ -1,0 +1,67 @@
+# Publishing a story
+
+The main menu links to [Stories](https://ddcnorth.com/stories/) and [Récits](https://ddcnorth.com/fr/stories/). Each entry is a static page with its own address. Readers can share a chapter link such as `/stories/forsite/#timber` or change languages at that chapter.
+
+## Add an entry
+
+1. Create `src/stories/<slug>.json` using a short lowercase filename with hyphens. The filename determines the route. The collection lists all such files in filename order.
+2. Save local images in `assets/stories/<slug>/`. Use plain text or an object containing `en` and `fr` translations. The same rule works in every field. Supply both languages for text that differs.
+3. Run `npm run build` and `npm test`. Check the pages under `/stories/` and `/fr/stories/` and commit the source, assets and generated pages together. When retiring an entry, remove both generated directories and its assets as well.
+
+Start with this structure for an illustrated article. Replace the sample content, image names and credit with real material.
+
+```json
+{
+  "title": { "en": "Reading the river", "fr": "Lire la rivière" },
+  "summary": { "en": "Where did the bank move?", "fr": "Où la berge a-t-elle bougé ?" },
+  "series": { "en": "River survey", "fr": "Relevé fluvial" },
+  "region": { "en": "Study area", "fr": "Zone d’étude" },
+  "cover": "river.webp",
+  "scenes": [
+    {
+      "id": "bank",
+      "label": { "en": "Bank", "fr": "Berge" },
+      "title": { "en": "Follow the bend", "fr": "Suivre le méandre" },
+      "text": { "en": "Trace the outer bank.", "fr": "Suivez la rive extérieure." },
+      "media": {
+        "image": "river.webp",
+        "alt": { "en": "A bend in the river.", "fr": "Un méandre de la rivière." }
+      }
+    }
+  ],
+  "takeaway": { "en": "Next steps", "fr": "Prochaines étapes" },
+  "conclusion": { "en": "Compare both banks.", "fr": "Comparez les deux rives." },
+  "sourceNote": { "en": "Survey credit", "fr": "Source du relevé" },
+  "links": []
+}
+```
+
+Keep identifying details in `series`, `region`, `sourceNote` and `links`. These appear in the information dialog. With scripting disabled the same content is in a closed disclosure at the end. The card, main title, summary and chapter prose should be understandable without these details.
+
+Repeat the scene for each chapter. Keep IDs unique and stable for bookmarks. A scene may add `paragraphs` (an array), `href` (an HTTPS exercise), or a second aligned image in `media.compare` with `left` and `right` labels. These use the shared reader without a new bundle. The optional `media.panel` values in the forest story are specific to the Quesnel dataset.
+
+## Connect PGMaps Projects
+
+For a geographic story, copy the `project` structure in [forsite.json](../src/stories/forsite.json). Supply the story owner, revision date, status, PGMaps theme, metrics, map, places and styled layers. Each layer names a local GeoJSON asset. Add `visibleLayerIds`, a camera with longitude first and optional `placeIds` and highlights to each scene. The build creates two importable `story-map-v1` files from the same chapter text. The exported map uses geographic layers in place of the website’s custom controls.
+
+Use **Download map project** at the end of the page. In [PGMaps Projects](https://pgmaps.ahmadjalil.com/projects), choose **Import project package**, select the JSON and choose **Enter Project**. This adds a local project in that browser. Publication in PGMaps’ public catalogue is separate. Project layers require HTTPS and cross-origin access. Exports use ddcnorth.com in production and the deployment URL on Cloudflare preview builds. The website reader itself uses local files.
+
+With a configured PGMaps checkout, audit each export using its [project builder](https://github.com/ahzs645/PGMaps/tree/62a8de0604cbe3d6ea727f79534f0d4086e93ee6/.agents/skills/pgmaps-project-builder). Verify the map and each chapter in the imported project.
+
+## Maintain the reader and survey
+
+The site uses [GeoToolkit](https://github.com/ahzs645/geo-toolkit/tree/424cf72ef48aa883a7c3a4d720edacf096e10fa8) at the same revision as the PGMaps example. The unmodified MIT sources in `scripts/stories/vendor/` are `src/stories/sceneController.ts` and `src/ui/map-swipe.tsx`. The local esbuild setup uses Preact compatibility, as the homepage globe does. Keep the generated bundle and license notice in Git.
+
+The forest data is the [Quesnel export from the tech demo](https://github.com/ddcnorth/tech-demo/blob/554a592363e42bb01baa0246ec8e015f8919f60e/src/showcase/README.md#refresh-the-survey). Its compressed source records the original LidarBC URLs and the PGMaps workshop results. See [the licence](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc). After refreshing that export, copy it to `scripts/stories/quesnel.gz`. Reconcile the checks, text, map centres and colours with the new data. Survey coordinates are metres from the northwest corner in BC Albers. The diamond polygons in the PGMaps layers mark positions only. Their areas have no forestry meaning.
+
+Only changes to the interactive reader or survey need the following extra steps.
+
+```sh
+npm ci --prefix scripts/stories
+npm run survey --prefix scripts/stories
+npm run build --prefix scripts/stories
+npm run build
+npm test
+```
+
+Check both languages and themes, touch and keyboard comparison, the extra locations, linked hexagons, the carbon switch and exercise destinations. Disable JavaScript and confirm that the article, figures, credits and project file are still available.

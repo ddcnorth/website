@@ -1,0 +1,104 @@
+// Optional asset preparation, separate from the dependency-free site build.
+// See docs/stories.md for the survey export and PGMaps revision.
+import { createCanvas } from '@napi-rs/canvas'
+import { gunzipSync } from 'node:zlib'
+import { readFileSync, writeFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import proj4 from 'proj4'
+import { drawRelief } from './relief.mjs'
+import { rate, band, scales } from './metrics.mjs'
+
+const save = (file, contents) => writeFileSync('../../assets/stories/forsite/' + file, contents)
+const data = JSON.parse(gunzipSync(readFileSync('quesnel.gz')))
+const { size, trees, cells, candidates, focus, fraction } = data
+const plot = cells.find(cell => cell.id === focus)
+const peaks = trees.filter(tree => tree.cell === focus)
+const highest = trees.reduce((a, b) => a.height > b.height ? a : b)
+const modelled = cells.filter(c => c.ha && c.net != null && c.stems != null)
+const biomass = modelled.reduce((sum, c) => sum + c.biomass, 0)
+const volume = modelled.reduce((sum, c) => sum + c.net * c.ha, 0)
+const area = modelled.reduce((sum, c) => sum + c.ha, 0)
+// A new export must be reconciled with the narrative before publication.
+assert.deepEqual([size, trees.length, highest.id, peaks.length, candidates.length, modelled.length],
+  [300, 1821, 'T96673', 19, 8, 249])
+assert.deepEqual([area.toFixed(3), volume.toFixed(1), (biomass * fraction).toFixed(1), (biomass * .5).toFixed(1)],
+  ['8.265', '1441.4', '477.7', '508.2'])
+save('survey.json', JSON.stringify({ size, trees, cells, candidates, focus, fraction, biomass }))
+
+// The workshop crops a 300 m square centred on (1213962, 892019) in BC Albers.
+// Local y increases southward from the upper left. GeoJSON uses longitude first.
+const albers = proj4('+proj=aea +lat_1=50 +lat_2=58.5 +lat_0=45 +lon_0=-126 +x_0=1000000 +y_0=0 +datum=NAD83 +units=m +no_defs', 'EPSG:4326')
+const project = ([x, y]) => albers.forward([1213812 + x, 892169 - y]).map(n => +n.toFixed(7))
+console.log('Centre, H024, highest peak:', project([150, 150]), project([13.142, 136.2625]), project(highest.xy))
+const features = cells.map(cell => {
+  const properties = { id: cell.id, extrapolated: cell.outside }
+  for (const metric of Object.keys(scales)) {
+    const value = rate(cell, metric, fraction)
+    properties[metric] = band(value, metric)
+    properties[metric + 'Label'] = cell.id + (value == null ? ' · —' : ' · ' + value.toFixed(1) + ' ' + scales[metric].unit)
+  }
+  return { type: 'Feature', properties, geometry: { type: 'Polygon', coordinates: [cell.ring.map(project)] } }
+})
+save('cells.geojson', JSON.stringify({ type: 'FeatureCollection', features }))
+
+// PGMaps story layers use polygons. Draw small locator symbols, never
+// inferred crown footprints, and keep review candidates in their own layer.
+function markers(file, locations, radius) {
+  const features = locations.map(({ xy: [x, y], id, height }) => {
+    const ring = [[x, y - radius], [x - radius, y], [x, y + radius], [x + radius, y], [x, y - radius]]
+    return {
+      type: 'Feature',
+      properties: { id, name: height ? id + ' · ' + height.toFixed(1) + ' m' : id },
+      geometry: { type: 'Polygon', coordinates: [ring.map(project)] },
+    }
+  })
+  save(file, JSON.stringify({ type: 'FeatureCollection', features }))
+}
+markers('peaks.geojson', trees, 1)
+markers('candidates.geojson', candidates.map((xy, index) => ({ xy, id: 'H024 · ' + (index + 1) })), .65)
+
+const canvas = createCanvas(1, 1)
+for (const mode of ['bare', 'forest', 'plan']) {
+  drawRelief(canvas, data, mode)
+  save(mode + '.webp', canvas.toBuffer('image/webp', 90))
+}
+
+// Static maps remain readable without scripts, with the same geometry and palette.
+const map = createCanvas(900, 900)
+const ctx = map.getContext('2d')
+ctx.scale(3, 3)
+function drawCell(cell, fill, line, width) {
+  ctx.beginPath()
+  for (const point of cell.ring) ctx.lineTo(...point)
+  ctx.closePath()
+  ctx.fillStyle = fill
+  ctx.fill()
+  ctx.strokeStyle = line
+  ctx.lineWidth = width
+  ctx.stroke()
+}
+function dot([x,y], r, color) {
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, 2 * Math.PI)
+  ctx.fillStyle = color
+  ctx.fill()
+}
+ctx.drawImage(canvas, 0, 0)
+for (const tree of trees) dot(tree.xy, 1.15, '#faffda')
+drawCell(plot, 'transparent', '#ff9c72', 1.4)
+save('crowns.webp', map.toBuffer('image/webp', 90))
+ctx.save()
+ctx.scale(10, 10)
+ctx.translate(1.85, -121.26)
+ctx.drawImage(canvas, 0, 0)
+drawCell(plot, '#0b2b4a66', 'white', .16)
+for (const tree of peaks) dot(tree.xy, .42, 'white')
+for (const point of candidates) dot(point, .42, '#ff9454')
+ctx.restore()
+save('search.webp', map.toBuffer('image/webp', 90))
+for (const [metric, scale] of Object.entries(scales)) {
+  ctx.clearRect(0, 0, size, size)
+  for (const cell of cells) drawCell(cell, scale.colors[band(rate(cell, metric, fraction), metric)] ?? '#d7dce1', '#fff9', .4)
+  drawCell(plot, 'transparent', '#ee8050', 1.8)
+  save(metric + '.webp', map.toBuffer('image/webp', 90))
+}

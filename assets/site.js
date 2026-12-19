@@ -38,6 +38,7 @@
   const address = document.getElementById('email-address');
   const copy = document.querySelector('.copy-email');
   const status = document.querySelector('.copy-status');
+  if (!copy) return;
   let reset;
   copy.hidden = false;
   copy.addEventListener('click', async () => {

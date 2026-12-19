@@ -55,8 +55,8 @@
   const entries = [...document.querySelectorAll('.menu-items a, .main-navigation > a')].map(link => {
     const title = (link.querySelector('strong') || link).textContent.trim();
     const description = link.querySelector('span')?.textContent || '';
-    const text = document.getElementById(link.hash.slice(1)).textContent;
-    return { title, description, href: link.hash, words: normalize([title, description, text].join(' ')) };
+    const text = document.getElementById(link.hash.slice(1))?.textContent || '';
+    return { title, description, href: link.getAttribute('href'), words: normalize([title, description, text].join(' ')) };
   });
 
   function renderSearch() {

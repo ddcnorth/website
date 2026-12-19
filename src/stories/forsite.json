@@ -1,0 +1,165 @@
+{
+  "title": {
+    "en": "What the canopy hides",
+    "fr": "Ce que cache la canopée"
+  },
+  "series": {
+    "en": "Forsite · Forest inventory",
+    "fr": "Forsite · Inventaire forestier"
+  },
+  "region": { "en": "Quesnel, BC", "fr": "Quesnel (C.-B.)" },
+  "summary": {
+    "en": "A laser survey picked out 1,821 treetops in nine hectares of forest. Where should a field crew look for trees the survey may have missed?",
+    "fr": "Un relevé laser a permis de repérer 1 821 cimes sur neuf hectares de forêt. Où l’équipe de terrain devrait-elle chercher les arbres qui ont pu passer inaperçus ?"
+  },
+  "cover": "forest.webp",
+  "sourceNote": {
+    "en": "This independent walkthrough uses the Quesnel example from the PGMaps Forsite workshop. The relief shows LidarBC tile 093B096 from May 2024 with simulated light and colour. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots.",
+    "fr": "Ce récit indépendant reprend l’exemple de Quesnel de l’atelier Forsite de PGMaps. Le relief représente la tuile 093B096 de LidarBC de mai 2024 avec un éclairage et des couleurs simulés. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes."
+  },
+  "links": [
+    {
+      "label": { "en": "Forsite workshop", "fr": "Atelier Forsite" },
+      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?site=quesnel"
+    },
+    {
+      "label": { "en": "Contains information licensed under the Open Government Licence – British Columbia", "fr": "Contient des renseignements visés par la Licence du gouvernement ouvert de la Colombie-Britannique" },
+      "href": "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "ground",
+      "label": { "en": "Ground", "fr": "Sol" },
+      "title": { "en": "Start at ground level", "fr": "Partir du sol" },
+      "text": {
+        "en": "This patch of forest measures 300 metres on each side. The ground rises more than 32 metres across it. A tree on the hill can reach higher than a taller tree at the bottom.",
+        "fr": "Cette parcelle mesure 300 mètres de côté. Le dénivelé dépasse 32 mètres. La cime d’un arbre au sommet de la pente peut donc dépasser celle d’un arbre plus grand situé en contrebas."
+      },
+      "paragraphs": [{
+        "en": "Some laser pulses reach the forest floor through gaps in the branches. Subtract the ground elevation from the canopy elevation at each metre and you get the height of the vegetation.",
+        "fr": "Certaines impulsions laser traversent les branches et atteignent le sol. En soustrayant l’altitude du sol de celle de la canopée, mètre par mètre, on obtient la hauteur de la végétation."
+      }],
+      "media": {
+        "image": "forest.webp",
+        "alt": { "en": "Oblique view of the nine-hectare survey with a dense canopy and several gaps.", "fr": "Vue oblique de neuf hectares de forêt dense parsemée de trouées." },
+        "compare": "bare.webp",
+        "left": { "en": "Canopy", "fr": "Canopée" },
+        "right": { "en": "Bare ground", "fr": "Sol nu" }
+      },
+      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?example=surfaces&site=quesnel",
+      "visibleLayerIds": ["survey"],
+      "camera": { "center": [-122.8047895, 52.9925048], "zoom": 15.4 }
+    },
+    {
+      "id": "crowns",
+      "label": { "en": "Treetops", "fr": "Cimes" },
+      "title": { "en": "Count the peaks", "fr": "Compter les cimes" },
+      "text": {
+        "en": "Each pale dot marks a local peak in the canopy. The highest rises 38.8 metres above the ground. Its crown covers an estimated 104 square metres.",
+        "fr": "Chaque point pâle marque un sommet local de la canopée. La plus haute cime s’élève à 38,8 mètres du sol. Son houppier couvre environ 104 mètres carrés."
+      },
+      "paragraphs": [{
+        "en": "The survey found 1,821 peaks. Two neighbouring crowns can blend into one, and a smaller tree can sit entirely under a larger one. Look at cell H024 along the western edge.",
+        "fr": "Le relevé a permis de repérer 1 821 sommets. Deux houppiers voisins peuvent se confondre et un grand arbre peut en cacher un plus petit. Regardez la cellule H024 en bordure ouest."
+      }],
+      "media": {
+        "image": "crowns.webp", "panel": "crowns",
+        "alt": { "en": "Treetops seen from above. Cell H024 is outlined near the western edge.", "fr": "Vue aérienne des cimes. La cellule H024 est délimitée près du bord ouest." }
+      },
+      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?example=trees&site=quesnel",
+      "visibleLayerIds": ["survey", "peaks"],
+      "placeIds": ["peak", "plot"],
+      "camera": { "center": [-122.8047895, 52.9925048], "zoom": 15.8 }
+    },
+    {
+      "id": "search",
+      "label": { "en": "Hidden trees", "fr": "Arbres cachés" },
+      "title": { "en": "A gap in the count", "fr": "Des arbres en moins ?" },
+      "text": {
+        "en": "In cell H024, we can see 19 peaks. Based on similar plots measured in the field, the model predicts about 28 live stems taller than 10 metres in these 400 square metres.",
+        "fr": "Dans la cellule H024, on distingue 19 cimes. D’après des placettes semblables mesurées sur le terrain, le modèle prévoit environ 28 tiges vivantes de plus de 10 mètres sur ces 400 mètres carrés."
+      },
+      "paragraphs": [{
+        "en": "A finer search flags eight places to check. A branch can also produce a peak, so these eight stay out of the inventory totals.",
+        "fr": "Une recherche plus fine signale huit endroits à vérifier. Comme une branche peut aussi former un sommet, ces huit indices restent exclus des totaux de l’inventaire."
+      }],
+      "media": {
+        "image": "search.webp", "panel": "search",
+        "alt": { "en": "H024 with 19 white peaks and eight possible additional locations in orange.", "fr": "Cellule H024 avec 19 cimes en blanc et huit emplacements à vérifier en orange." }
+      },
+      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?example=search&site=quesnel",
+      "visibleLayerIds": ["survey", "peaks", "candidates"],
+      "highlights": [{ "layerId": "survey", "property": "id", "values": ["H024"], "color": "#cd6448", "dimOpacity": 0.08, "label": "H024" }],
+      "camera": { "center": [-122.8068212, 52.9926832], "zoom": 18.3 }
+    },
+    {
+      "id": "timber",
+      "label": { "en": "Timber", "fr": "Bois" },
+      "title": { "en": "How much wood is here?", "fr": "Quel volume de bois ?" },
+      "text": {
+        "en": "H024 holds an estimated 264 cubic metres of net timber per hectare. The average across the modelled area is 174. Counting trees alone misses the difference in their size.",
+        "fr": "Le volume net estimé dans H024 atteint 264 mètres cubes par hectare, contre 174 en moyenne pour la zone modélisée. Un simple dénombrement des arbres ne tient pas compte de leur taille."
+      },
+      "paragraphs": [{
+        "en": "Multiply each cell’s rate by its area inside the survey, then add the results. That gives about 1,441 cubic metres across 8.265 of the nine hectares. Grey cells have no estimate.",
+        "fr": "On multiplie le volume par hectare de chaque cellule par sa superficie dans la parcelle. La somme donne environ 1 441 mètres cubes sur 8,265 des neuf hectares. Les cellules grises n’ont pas d’estimation."
+      }],
+      "media": {
+        "image": "timber.webp", "panel": "inventory",
+        "alt": { "en": "Net timber volume by cell. Yellow cells have the highest rates.", "fr": "Volume net de bois par cellule. Les taux les plus élevés sont en jaune." }
+      },
+      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?example=yield&site=quesnel",
+      "visibleLayerIds": ["timber"],
+      "camera": { "center": [-122.8047895, 52.9925048], "zoom": 15.6 }
+    },
+    {
+      "id": "carbon",
+      "label": { "en": "Carbon", "fr": "Carbone" },
+      "title": { "en": "Change one assumption", "fr": "Changer une hypothèse" },
+      "text": {
+        "en": "If carbon makes up 47% of dry aboveground biomass, the estimate is 477.7 tonnes of carbon. At 50%, it rises to 508.2 tonnes. The same trees stand in both maps.",
+        "fr": "Si le carbone représente 47 % de la biomasse aérienne sèche, on obtient 477,7 tonnes de carbone. À 50 %, on passe à 508,2 tonnes. Les deux cartes représentent les mêmes arbres."
+      },
+      "paragraphs": [{
+        "en": "These estimates exclude roots and soil. They describe carbon in the trees at the time of the flight. Measuring growth would take another survey.",
+        "fr": "Ces estimations excluent les racines et le sol. Elles décrivent le carbone des arbres au moment du survol. Il faudrait un autre relevé pour mesurer la croissance."
+      }],
+      "media": {
+        "image": "carbon.webp", "panel": "inventory",
+        "alt": { "en": "Aboveground carbon per hectare at the 47% assumption. Lighter cells store more carbon per hectare.", "fr": "Carbone aérien par hectare à 47 %. Les cellules claires en contiennent davantage par hectare." }
+      },
+      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?example=carbon&site=quesnel",
+      "visibleLayerIds": ["carbon"],
+      "camera": { "center": [-122.8047895, 52.9925048], "zoom": 15.6 }
+    }
+  ],
+  "conclusion": {
+    "en": "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and check the eight flagged locations. Those observations can tell us how much the canopy hid.",
+    "fr": "Commencer par H024. Compter les tiges vivantes de plus de 10 mètres, mesurer leur diamètre et vérifier les huit emplacements signalés. Ces observations permettront de savoir ce que cachait la canopée."
+  },
+  "project": {
+    "owner": "DDC North Inc.",
+    "updated": "2026-12-19",
+    "status": { "en": "Worked example", "fr": "Exemple pratique" },
+    "theme": "emerald",
+    "catalogMetrics": [
+      { "label": { "en": "Survey", "fr": "Relevé" }, "value": "9 ha" },
+      { "label": { "en": "Peaks", "fr": "Cimes" }, "value": "1821" }
+    ],
+    "map": { "center": [-122.8047895, 52.9925048], "zoom": 15.4, "minZoom": 5, "maxZoom": 21, "basemap": "auto" },
+    "places": [
+      { "id": "plot", "label": "H024", "coordinates": [-122.8068212, 52.9926832], "color": "#cd6448" },
+      { "id": "peak", "label": "T96673 · 38.8 m", "coordinates": [-122.8046478, 52.9917069], "color": "#0b2b4a" }
+    ],
+    "layers": [
+      { "id": "survey", "label": { "en": "Inventory cells", "fr": "Cellules d’inventaire" }, "data": "cells.geojson", "labelProperty": "id", "fillColor": "#288674" },
+      { "id": "peaks", "label": { "en": "Peak locations", "fr": "Position des cimes" }, "data": "peaks.geojson", "labelProperty": "name", "fillColor": "#FFFFFF", "fillOpacity": 1, "lineWidth": 0.45 },
+      { "id": "candidates", "label": { "en": "Locations to check", "fr": "Lieux à vérifier" }, "data": "candidates.geojson", "labelProperty": "name", "fillColor": "#FF8545", "fillOpacity": 1, "lineWidth": 0.6 },
+      { "id": "timber", "label": { "en": "Net timber (m³/ha)", "fr": "Volume net (m³/ha)" }, "data": "cells.geojson", "labelProperty": "timberLabel", "fillColor": "#389981",
+        "category": { "property": "timber", "colors": { "0": "#183950", "1": "#266763", "2": "#389981", "3": "#99d78f", "4": "#ffdb80" }, "fallback": "#d7dce1" } },
+      { "id": "carbon", "label": { "en": "Carbon at 47% (t C/ha)", "fr": "Carbone à 47 % (t C/ha)" }, "data": "cells.geojson", "labelProperty": "carbonLabel", "fillColor": "#4187b2",
+        "category": { "property": "carbon", "colors": { "0": "#202f55", "1": "#455593", "2": "#4187b2", "3": "#69c3cf", "4": "#c0f5dd" }, "fallback": "#d7dce1" } }
+    ]
+  }
+}
