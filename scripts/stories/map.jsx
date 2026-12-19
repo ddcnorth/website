@@ -28,11 +28,11 @@ const locale = fr ? {
 
 // The raster and all vector overlays share one camera. Project the survey's
 // metre grid onto the same three anchors on every frame, including resize.
-function createMap({ Map }, host, data, detail, onPick, onReady, camera) {
+function createMap({ Map }, host, data, detail, onPick, onReady, camera, planImage, flatPose) {
   const container = host.querySelector('.basemap')
   const scale = host.querySelector('.distance')
   const { size, corners } = data
-  const plan = new URL(data.plan, location.href)
+  const plan = new URL(planImage, location.href)
   const map = new Map({
     container, locale, center: corners[0], zoom: 16, maxZoom: 22, minZoom: 14,
     attributionControl: false, renderWorldCopies: false, cooperativeGestures: true,
@@ -60,6 +60,13 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera) {
     const [a,b,c] = [nw, ne, sw].map(p => map.project(p))
     matrix = new DOMMatrix([(b.x-a.x)/size,(b.y-a.y)/size,(c.x-a.x)/size,(c.y-a.y)/size,a.x,a.y])
     host.style.setProperty('--grid-transform', matrix.toString())
+    if (flatPose) {
+      const centre = matrix.inverse().transformPoint({x:container.clientWidth/2,y:container.clientHeight/2})
+      flatPose.current = {
+        centre: [centre.x, centre.y], angle: Math.atan2(matrix.b, matrix.a),
+        zoom: Math.hypot(matrix.a, matrix.b), moved: !!camera.current,
+      }
+    }
     const y = container.clientHeight / 2
     const bar = scaleBarFor(greatCircleMeters(map.unproject([0,y]), map.unproject([80,y])) / 80, 80)
     if (bar) {
@@ -73,7 +80,10 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera) {
     if (x >= 0 && x < size && y >= 0 && y < size) onPick.current?.(x,y)
   })
   map.on('moveend', () => {
-    if (!framing) camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom() }
+    if (!framing) {
+      camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom() }
+      if (flatPose?.current) flatPose.current.moved = true
+    }
   })
   map.on('load', () => {
     if (camera.current) map.jumpTo(camera.current)
@@ -131,7 +141,7 @@ export function useExpanded(ref) {
 }
 
 // The static SVG remains usable before the module loads and on non-WebGL devices.
-export function SurveyMap({ data, detail = false, view = 'ground', pick, children, tools, expansion }) {
+export function SurveyMap({ data, detail = false, view = 'ground', pick, children, tools, expansion, planImage = data.plan, flatPose }) {
   const ref = useRef(null)
   const onPick = useRef(pick)
   onPick.current = pick
@@ -154,7 +164,7 @@ export function SurveyMap({ data, detail = false, view = 'ground', pick, childre
       near = entry.isIntersecting
       if (!near) return dispose()
       loadMap().then(lib => {
-        if (near && !instance.current) instance.current = createMap(lib, host, data, detail, onPick, setReady, camera)
+        if (near && !instance.current) instance.current = createMap(lib, host, data, detail, onPick, setReady, camera, planImage, flatPose)
       }).catch(() => observer.disconnect())
     }, { rootMargin: '40% 0px' })
     observer.observe(host)
@@ -163,7 +173,7 @@ export function SurveyMap({ data, detail = false, view = 'ground', pick, childre
       observer.disconnect()
       dispose()
     }
-  }, [data, detail])
+  }, [data, detail, planImage])
   useEffect(() => {
     const map = instance.current?.map
     if (!map) return

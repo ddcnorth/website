@@ -5,6 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import proj4 from 'proj4'
+import { surfaces, surfaceGrid, sampleAt, examples, projectSample, stackSpacing, stackWidth } from './surface-grid.mjs'
 import { drawRelief } from './relief.mjs'
 import { rate, band, bandLabel, scales } from './metrics.mjs'
 
@@ -30,7 +31,7 @@ assert.deepEqual([area.toFixed(3), volume.toFixed(1), (biomass * fraction).toFix
 const albers = proj4('+proj=aea +lat_1=50 +lat_2=58.5 +lat_0=45 +lon_0=-126 +x_0=1000000 +y_0=0 +datum=NAD83 +units=m +no_defs', 'EPSG:4326')
 const project = ([x, y]) => albers.forward([1213812 + x, 892169 - y]).map(n => +n.toFixed(7))
 const corners = [[0, 0], [size, 0], [size, size], [0, size]].map(project)
-save('survey.json', JSON.stringify({ size, trees, cells, candidates, focus, fraction, biomass, corners }))
+save('survey.json', JSON.stringify({ size, trees, cells, candidates, focus, fraction, biomass, corners, samples: examples.map(([x,z])=>sampleAt(data.ground,data.canopy,z*size+x)) }))
 console.log('Centre, H024, highest peak:', project([150, 150]), project([13.142, 136.2625]), project(highest.xy))
 const features = cells.map(cell => {
   const properties = { id: cell.id, extrapolated: cell.outside }
@@ -108,6 +109,37 @@ for (const mode of ['bare', 'peaks', 'forest', 'plan']) {
     }
   }
   save(mode + '.webp', canvas.toBuffer('image/webp', 90))
+}
+
+// Derive all three layers from the same registered survey. The image set
+// keeps the comparison usable on phones without a WebGL context.
+const heights = Buffer.alloc(size*size*2)
+data.canopy.forEach((cm,i) => heights.writeUInt16LE(cm,2*i))
+save('height.bin', heights)
+const bare = readFileSync('../../assets/stories/forest-inventory/bare.rgb')
+for (const name of surfaces) {
+  const { y, colors } = surfaceGrid(name, data.ground, data.canopy, size, bare)
+  const flat = createCanvas(size,size)
+  const image = flat.getContext('2d').createImageData(size,size)
+  const side = createCanvas(stackWidth*3, stackSpacing*3)
+  const context = side.getContext('2d')
+  const oblique = context.createImageData(side.width,side.height)
+  for (let i=0; i<y.length; i++) {
+    const x = i%size+.5-size/2, z = Math.floor(i/size)+.5-size/2
+    const [dx,dy] = projectSample(x,y[i],z)
+    const u = Math.round(side.width/2 + 3*dx)
+    const v = Math.round(side.height/2 + 3*dy)
+    const pixel = [colors[i*3],colors[i*3+1],colors[i*3+2],255]
+    image.data.set(pixel, i*4)
+    for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++) {
+      const offset = 4*((v+a)*side.width + u+b)
+      if(offset>=0 && offset<oblique.data.length) oblique.data.set(pixel, offset)
+    }
+  }
+  flat.getContext('2d').putImageData(image,0,0)
+  context.putImageData(oblique,0,0)
+  save(name+'-map.webp', flat.toBuffer('image/webp',94))
+  save(name+'-layer.webp',side.toBuffer('image/webp',94))
 }
 
 // Static maps remain readable without scripts, with the same geometry and palette.

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { Layers, names } from './layers'
+import { examples } from './surface-grid.mjs'
 import { Expand, SurveyMap, useExpanded } from './map'
 import { MapSwipe } from '@pgmaps/geo-toolkit/ui/map-swipe'
 import { RendererChoiceField, useStoredEnginePreference } from '@pgmaps/geo-toolkit/ui/renderer-choice'
@@ -30,15 +32,33 @@ export function Compare({ left, right, leftLabel, rightLabel, square = false, sc
 export function Relief({ data, image, left, right, compare, alternate, alternateLabel }) {
   const [switched, toggle] = useState(false)
   const label = switched ? alternateLabel : right
-  const [map, show] = useState(false)
+  const [mode, show] = useState('forest')
+  const [point, select] = useState(examples[0])
+  const flatPose = useRef(null)
+  const fromMap = useRef(null)
+  const layers = mode === 'layers'
+  const map = mode !== 'forest' && !layers
+  function change(next) {
+    if (next === mode) return
+    fromMap.current = map ? flatPose.current : null
+    const url = new URL(location.href)
+    if (next === 'forest') url.searchParams.delete('view')
+    else url.searchParams.set('view', next === 'layers' ? 'layers' : 'map')
+    history.replaceState(history.state, '', url)
+    setViewer(null)
+    show(next)
+  }
   useEffect(() => {
     if (!data) return
-    show(data.reading.map ?? false)
+    const requested = new URL(location.href).searchParams.get('view')
+    const initial = ['map', 'layers'].includes(requested) ? requested : 'forest'
+    show(data.reading.mode ?? initial)
+    select(data.reading.point ?? examples[0])
     toggle(data.reading.switched ?? false)
   }, [data])
   useEffect(() => {
-    if (data) Object.assign(data.reading, { map, switched })
-  }, [data, map, switched])
+    if (data) Object.assign(data.reading, { mode, point, switched })
+  }, [data, mode, point, switched])
   const ref = useRef(null)
   const expand = useExpanded(ref)
   const host = useRef(null)
@@ -50,12 +70,12 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
           setNear(true)
           observer.disconnect()
         }
       },
-      { rootMargin: '15% 0px' }
+      { threshold: 0.25 },
     )
     observer.observe(ref.current)
     return () => observer.disconnect()
@@ -77,7 +97,14 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
       import(module.href)
         .then((lib) => {
           if (abort.signal.aborted) return
-          return lib.createForest(host.current, data, image.alt, fail, abort.signal)
+          const build = layers ? lib.createSurfaces : lib.createForest
+          const label = layers
+            ? t(
+                'Surface elevation, canopy height and bare ground',
+                'Altitude de la surface, hauteur de la canopée et altitude du sol',
+              )
+            : image.alt
+          return build(host.current, data, label, fail, abort.signal, fromMap.current, select)
         })
         .then((view) => {
           if (!abort.signal.aborted) setViewer(view)
@@ -89,34 +116,76 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
       setViewer(null)
       setFailed(false)
     }
-  }, [live, data])
+  }, [live, data, layers])
   useEffect(
-    () => viewer?.compare(position, switched, expand.expanded),
-    [viewer, position, switched, expand.expanded]
+    () => viewer?.compare?.(position, switched, expand.expanded),
+    [viewer, position, switched, expand.expanded],
   )
-  const mode = data && (
-    <button class="map-mode" onClick={() => show(!map)}>
-      {map ? (fr ? 'Vue en relief' : 'Relief view') : fr ? 'Carte' : 'Map view'}
+  const planImage = data && names[mode] ? data.root + mode + '-map.webp' : data?.plan
+  const replay = viewer && !matchMedia('(prefers-reduced-motion: reduce)').matches && (
+    <button
+      class="lift-replay"
+      onClick={viewer.replay}
+      aria-label={t('Replay from above', 'Revoir depuis le dessus')}
+      title={t('Replay from above', 'Revoir depuis le dessus')}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5.2 6.5A9 9 0 1 1 3 14M5 2v5h5" />
+        <path class="play" d="m10 8 6 4-6 4z" />
+      </svg>
     </button>
   )
   return (
-    <div ref={ref} class={map ? 'relief-map' : live && viewer ? 'relief live-3d' : 'relief'}>
+    <div
+      ref={ref}
+      class={map ? 'relief-map' : 'relief' + (live && viewer ? ' live-3d' : '') + (layers ? ' stacked' : '')}
+    >
+      {data && (
+        <div class="map-mode" role="group" aria-label={t('Survey view', 'Vue du relevé')}>
+          <button aria-pressed={map} onClick={() => change('map')}>
+            {t('Map', 'Carte')}
+          </button>
+          <button aria-pressed={mode === 'forest'} onClick={() => change('forest')}>
+            3D
+          </button>
+          <button aria-pressed={layers} onClick={() => change('layers')}>
+            {t('Layers', 'Couches')}
+          </button>
+        </div>
+      )}
       {map ? (
-        <SurveyMap data={data} tools={mode} expansion={expand}>
-          {(live) =>
-            live ? null : (
-              <div class="plot">
-                <img src={data.plan} alt={left} />
+        <SurveyMap
+          key={mode}
+          data={data}
+          expansion={expand}
+          planImage={planImage}
+          flatPose={flatPose}
+          pick={(x, y) => {
+            select([Math.floor(x), Math.floor(y)])
+            change('layers')
+          }}
+        >
+          {(ready) => (
+            <>
+              {!ready && (
+                <div class="plot">
+                  <img src={planImage} alt={names[mode] || left} />
+                </div>
+              )}
+              <div class="map-caption">
+                <strong>{names[mode] || left}</strong>
+                {ready && (
+                  <span>{t('Pick a point to see its layers', 'Choisir un point pour voir ses couches')}</span>
+                )}
               </div>
-            )
-          }
+            </>
+          )}
         </SurveyMap>
       ) : (
         <>
-          {mode}
           <div class="map-tools">
             <Expand {...expand} />
-            {viewer && (
+            {viewer && !layers && (
               <>
                 <button aria-label={t('Zoom in', 'Zoom avant')} onClick={() => viewer.zoom(1.4)}>
                   +
@@ -130,14 +199,18 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
               </>
             )}
           </div>
-          <Compare
-            left={<img src={image.src} alt={image.alt} />}
-            right={<img src={switched ? alternate : compare} alt={label} />}
-            scene={<div ref={host} class="forest-scene" />}
-            onPositionChange={setPosition}
-            leftLabel={left}
-            rightLabel={label}
-          />
+          {layers ? (
+            <Layers {...{ data, host, point, select, viewer, replay, pending: live && !failed }} open={change} />
+          ) : (
+            <Compare
+              left={<img src={image.src} alt={image.alt} />}
+              right={<img src={switched ? alternate : compare} alt={label} />}
+              scene={<div ref={host} class="forest-scene" />}
+              onPositionChange={setPosition}
+              leftLabel={left}
+              rightLabel={label}
+            />
+          )}
           {data && (
             <RendererChoiceField
               className="forest-engine"
@@ -152,7 +225,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
               }
             />
           )}
-          {alternate && (
+          {!layers && alternate && (
             <div class="art-bar relief-options" role="group" aria-label={fr ? 'Vue de droite' : 'Right view'}>
               <span>{fr ? 'Comparer avec' : 'Compare with'}</span>
               <span class="cycle">
@@ -162,6 +235,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
                 <button aria-pressed={switched} onClick={() => toggle(true)}>
                   {alternateLabel}
                 </button>
+                {replay}
               </span>
             </div>
           )}
