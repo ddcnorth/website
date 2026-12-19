@@ -22,6 +22,9 @@ if (dialog.showModal) {
 }
 
 const chapters = [...article.querySelectorAll('.chapter')]
+// Chart insertion and web fonts can move the initial fragment by a full
+// paragraph on small screens. Ground manages its own three scroll positions.
+const linkedPanel = chapters.find(c => '#' + c.id === location.hash && c.querySelector('[data-panel]'))
 const languageLinks = [...document.querySelectorAll('.chapter-language, .language-options a')]
 const reading = {}
 try {
@@ -81,9 +84,24 @@ for (const figure of article.querySelectorAll('[data-compare]')) {
 }
 
 if (article.querySelector('[data-panel]')) {
-  enhanceSurvey(article, scenes, reading, cameras).then(data => {
+  const enhanced = enhanceSurvey(article, scenes, reading, cameras).then(data => {
     if (data) reliefs.forEach(draw => draw(data))
   }).catch(() => {
     // The article and static maps are complete even if the data request fails.
   })
+  if (linkedPanel && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+    // Respect any navigation or reading gesture while the survey loads.
+    const pending = new AbortController()
+    for (const event of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange']) {
+      addEventListener(event, () => pending.abort(), { signal: pending.signal, passive: true })
+    }
+    const loaded = document.readyState === 'complete' ? null :
+      new Promise(resolve => addEventListener('load', resolve, { once: true }))
+    Promise.all([loaded, enhanced, document.fonts.ready]).then(() => requestAnimationFrame(() => {
+      if (pending.signal.aborted) return
+      pending.abort()
+      linkedPanel.scrollIntoView({ block: 'start', behavior: 'instant' })
+      follow()
+    }))
+  }
 }
