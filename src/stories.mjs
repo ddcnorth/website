@@ -75,7 +75,8 @@ ${[text, ...paragraphs].map(p => `            <p>${p}</p>`).join('\n')}${href ? 
 ${story.project ? `          <div class="project-import">
             <h3>${ui.projects}</h3>
             <p>${ui.import}</p>
-            <a class="text-link" download href="${slug}-${lang}.json">${ui.download} (.json)</a>
+            <a class="text-link" download href="${root}stories/${slug}/${slug}.json">${ui.download} (EN + FR, .json)</a>
+            <a class="text-link" download href="${slug}-${lang}.json">${lang === 'fr' ? 'Français seulement' : 'English only'} (.json)</a>
           </div>` : ''}
         </div>
         <details class="wrap info-fallback">
@@ -108,13 +109,13 @@ ${story.links.map(link => `            <p><a href="${link.href}">${link.label}</
 export function projectPackage(story, lang, origin = 'https://ddcnorth.com') {
   const { slug, title, summary, sourceNote, region, links, conclusion, project } = story;
   const { layers, places = [], map, ...metadata } = project;
-  const scenes = story.scenes.map(({ media, id, href, ...scene }, i) => ({
+  const scenes = story.scenes.map(({ media, href, ...scene }, i) => ({
     ...scene, kicker: number(i) + ' · ' + scene.label, focus: scene.label, placeIds: scene.placeIds ?? [],
   }));
   const last = scenes[scenes.length - 1];
   last.paragraphs = [...(last.paragraphs || []), conclusion];
   return {
-    version: 1, slug: `ddcnorth-${slug}-${lang}`, kind: 'map-story', title, region, summary,
+    version: 1, defaultLocale: lang, slug: `ddcnorth-${slug}-${lang}`, kind: 'map-story', title, region, summary,
     sourceNote, ...metadata, links, details: [conclusion],
     layers: layers.map(({ id, label }) => ({ id, label, type: 'boundary', checked: scenes[0].visibleLayerIds.includes(id) })),
     scenes, files: [{ label: title, detail: 'story-map-v1' }],

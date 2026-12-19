@@ -142,6 +142,7 @@ article:last-child > .story-card { border-bottom: 0; }
 .story-close { background: var(--field); border-top: 1px solid var(--line); }
 .story-close p { margin-top: var(--ddc-space-12); }
 
+.project-import .text-link { display: flex; width: fit-content; margin-top: 8px; }
 .project-import p { margin-block: var(--ddc-space-16) var(--ddc-space-8); }
 
 @media (max-width: 800px) {
@@ -351,7 +352,7 @@ body:has(#story-info[open]) { overflow: hidden; }
 .mapped svg image { display: none; }
 .mapped .reveal svg path, .mapped .reveal svg circle, .mapped .reveal svg polygon,
 .mapped .plot svg[viewBox="0 0 300 300"] polygon { vector-effect: non-scaling-stroke; }
-.map-tools, .map-mode, .map-frame .reveal-key, .distance {
+.map-tools, .map-mode, .map-frame .reveal-key {
   position: absolute;
   z-index: 2;
   background: var(--canvas);
@@ -371,7 +372,30 @@ body:has(#story-info[open]) { overflow: hidden; }
 .map-frame .reveal-key { pointer-events: none; right: 14px; bottom: 14px; padding: 7px 10px; gap: 10px; }
 .map-frame .reveal-key span { display: none; }
 .map-frame .reveal-key strong + span + strong::before { content: '↔'; padding-right: 10px; }
-.distance { display: none; left: 14px; bottom: 14px; padding: 4px 0; font-size: 12px; text-align: center; border-bottom: 3px solid currentColor; }
+/* The calibrated width belongs to the straight scale, independent of its label. */
+.distance {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  bottom: 14px;
+  padding: 2px 5px 4px;
+  color: var(--ink);
+  background: var(--canvas);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.distance > span { display: block; }
+.distance > span:last-child {
+  margin-inline: auto;
+  display: block;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 2px 2px;
+}
 .mapped .distance { display: block; }
 @media (min-width: 801px) {
   .chapter-list [data-side="right"] .chapter-art { grid-area: 1 / 2; }
@@ -422,4 +446,34 @@ body:has(.chapter.expanded) { overflow: hidden; }
   .chapter-list .chapter-art { height: 420px; position: static; }
   .chapter-list .chapter-copy { min-height: 0; }
   .map-tools, .map-mode { display: none; }
+}
+
+.relief .reveal > .forest-scene { position: absolute; inset: 0; }
+.forest-scene canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.forest-scene canvas:active { cursor: grabbing; }
+.live-3d [data-testid="map-swipe"] { pointer-events: none; }
+.live-3d [role="slider"] { pointer-events: auto; }
+.live-3d .reveal img { visibility: hidden; }
+.live-3d .reveal [data-testid="map-swipe-right"] { background: transparent; }
+.forest-engine {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  top: 65px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px;
+  max-width: min(52%, 230px);
+  font-size: .8125rem;
+  color: var(--ink);
+  background: var(--canvas);
+  border-radius: var(--ddc-radius-control);
+  box-shadow: 0 1px 7px #00183324;
+}
+.forest-engine select { font: inherit; color: inherit; background: var(--canvas); border: 0; min-height: 30px; }
+.forest-engine span { flex-basis: 100%; }
+@media (pointer: coarse) {
+  .chapter:not(.expanded) .forest-scene canvas { pointer-events: none; }
 }

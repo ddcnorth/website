@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "defaultLocale": "en",
   "slug": "ddcnorth-forest-inventory-en",
   "kind": "map-story",
   "title": "What the canopy hides",
@@ -63,6 +64,7 @@
   ],
   "scenes": [
     {
+      "id": "ground",
       "label": "Ground",
       "title": "Start at ground level",
       "text": "This patch of forest measures 300 metres on each side. The ground rises more than 32 metres across it. A tree on the hill can reach higher than a taller tree at the bottom.",
@@ -85,6 +87,7 @@
       "placeIds": []
     },
     {
+      "id": "crowns",
       "label": "Treetops",
       "title": "Count the peaks",
       "text": "Each pale dot marks a canopy peak over 10 metres above the ground. The highest rises 38.8 metres above the ground. Its crown covers an estimated 104 square metres.",
@@ -110,6 +113,7 @@
       "focus": "Treetops"
     },
     {
+      "id": "search",
       "label": "Hidden trees",
       "title": "A gap in the count",
       "text": "In cell H024, we can see 19 peaks. Based on similar plots measured in the field, the model predicts about 28 live stems taller than 10 metres in these 400 square metres.",
@@ -145,6 +149,7 @@
       "placeIds": []
     },
     {
+      "id": "timber",
       "label": "Timber",
       "title": "How much wood is here?",
       "text": "H024 holds an estimated 264 cubic metres of net timber per hectare. The average across the modelled area is 174. Counting trees alone misses the difference in their size.",
@@ -166,6 +171,7 @@
       "placeIds": []
     },
     {
+      "id": "carbon",
       "label": "Carbon",
       "title": "Change one assumption",
       "text": "If carbon makes up 47% of dry aboveground biomass, the estimate is 477.7 tonnes of carbon. At 50%, it rises to 508.2 tonnes. The same trees stand in both maps.",

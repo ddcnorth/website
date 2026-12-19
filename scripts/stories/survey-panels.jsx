@@ -26,7 +26,8 @@ function Cycle({ index, items, choose, name }) {
 
 function Crowns({ data, plan, chart }) {
   const { size, trees, plot } = data
-  const [tree, select] = useState(() => trees.reduce((a, b) => a.height > b.height ? a : b))
+  const [tree, select] = useState(() => trees.find(item => item.id === data.reading.peak) ?? trees.reduce((a, b) => a.height > b.height ? a : b))
+  data.reading.peak = tree.id
   // Keep one path for the whole forest, then pick the nearest peak to a tap.
   const dots = useMemo(() => trees.map(({ xy: [x,y] }) => `M${x} ${y}h.01`).join(''), [trees])
   function pick(x, y) {
@@ -46,7 +47,7 @@ function Crowns({ data, plan, chart }) {
       { label: tree.id, amount: tree.height, display: value(tree.height) + ' m' },
       { label: t('Mean peak height', 'Hauteur moyenne des cimes'), amount: data.meanHeight, display: value(data.meanHeight) + ' m' },
     ]} />, chart)}
-    <SurveyMap data={data} pick={pick}>{() =>
+    <SurveyMap view="crowns" data={data} pick={pick}>{() =>
       <Compare square left={map(false)} right={map(true)} leftLabel={t('Canopy', 'Canopée')} rightLabel={t('Treetops', 'Cimes')} />
     }</SurveyMap>
     <div class="art-bar">
@@ -58,14 +59,15 @@ function Crowns({ data, plan, chart }) {
 }
 
 function Search({ data, plan, chart }) {
-  const [show, toggle] = useState(false)
+  const [show, toggle] = useState(data.reading.show ?? false)
+  data.reading.show = show
   const peaks = data.trees.filter(tree => tree.cell === data.focus)
   return <>
     {createPortal(<Bars rows={[
       { label: t('Visible peaks', 'Cimes visibles'), amount: peaks.length, display: peaks.length },
       { label: t('Estimated stems over 10 m', 'Tiges estimées de plus de 10 m'), amount: data.plot.stems, display: value(data.plot.stems) },
     ]} caption={'H024 · 400 m²'} />, chart)}
-    <SurveyMap data={data} detail>{live => <div class="plot">
+    <SurveyMap view="search" data={data} detail>{live => <div class="plot">
       <svg viewBox={live ? '0 0 300 300' : '-1.85 121.26 30 30'} role="img" aria-label={t('Visible peaks and locations to check', 'Cimes visibles et lieux à vérifier')}>
         {!live && <rect x="-2" y="121" width="31" height="31" fill="#183950" />}
         <image href={plan} width={data.size} height={data.size} />
@@ -86,8 +88,10 @@ function Search({ data, plan, chart }) {
 }
 
 function Inventory({ data, metric, selected, choose, plan, chart }) {
-  const [compare, toggle] = useState(false)
-  const [fraction, setFraction] = useState(data.fraction)
+  const [compare, toggle] = useState(data.reading.compare ?? false)
+  data.reading.compare = compare
+  const [fraction, setFraction] = useState(data.reading.fraction ?? data.fraction)
+  data.reading.fraction = fraction
   const scale = scales[metric]
   const result = rate(selected, metric, fraction)
   const cellColor = cell => scale.colors[band(rate(cell, metric, fraction), metric)] ?? '#d7dce1'
@@ -124,7 +128,7 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
   )
   return <>
     {createPortal(<Bars rows={rows} caption={caption} />, chart)}
-    <SurveyMap data={data} pick={pick}>{() => compare ? <Compare square left={map(true)} right={map()}
+    <SurveyMap view={metric} data={data} pick={pick}>{() => compare ? <Compare square left={map(true)} right={map()}
       leftLabel={t('Canopy', 'Canopée')} rightLabel={t('Timber', 'Bois')} /> : <div class="plot">{map()}</div>}</SurveyMap>
     <div class="scale">
       {scale.colors.map((color, i) => <span key={color} style={{ borderColor: color }}>{i * scale.step}{i === 4 && '+'}</span>)}
@@ -148,11 +152,12 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
   </>
 }
 
-export async function enhanceSurvey(article, scenes) {
+export async function enhanceSurvey(article, scenes, reading, cameras) {
   const root = article.dataset.assets
   const response = await fetch(root + 'survey.json')
   if (!response.ok) return
   const data = await response.json()
+  Object.assign(data, {root,reading,cameras})
   data.plot = data.cells.find(cell => cell.id === data.focus)
   const plan = root + 'plan.webp'
   data.plan = plan
@@ -163,6 +168,7 @@ export async function enhanceSurvey(article, scenes) {
   const inventory = []
   // Both inventory views share the selection. Each retains its own controls.
   function choose(selected) {
+    reading.cell = selected.id
     for (const { host, metric, chart } of inventory) {
       render(<Inventory {...{ data, metric, selected, choose, plan, chart }} />, host)
     }
@@ -178,7 +184,7 @@ export async function enhanceSurvey(article, scenes) {
     if (panel === 'search') render(<Search data={data} plan={plan} chart={chart} />, host)
     if (panel === 'inventory') {
       inventory.push({ host, metric: scenes[index].visibleLayerIds[0], chart })
-      choose(data.plot)
+      choose(data.cells.find(cell=>cell.id === reading.cell) ?? data.plot)
     }
     if (host.childElementCount) figure.replaceChildren(host)
   })

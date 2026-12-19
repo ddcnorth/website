@@ -1,0 +1,3 @@
+[submodule "scripts/stories/geo-toolkit"]
+	path = scripts/stories/geo-toolkit
+	url = https://github.com/ahzs645/geo-toolkit.git
