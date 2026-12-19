@@ -69,6 +69,10 @@ async function loadStory(name, lang) {
     ids.add(scene.id);
     await checkAsset(scene.media.image);
     if (scene.media.compare) await checkAsset(scene.media.compare);
+    const titles = scene.media.stepTitles;
+    if (titles && (!scene.media.compare || titles.length !== 2 || scene.paragraphs?.length !== 2)) {
+      throw new Error(`Expected two titled comparison paragraphs in ${slug}/${scene.id}`);
+    }
     if (scene.media.alternate) {
       if (!scene.media.compare || !scene.media.alternateLabel) throw new Error('Incomplete comparison in ' + slug);
       await checkAsset(scene.media.alternate);

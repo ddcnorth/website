@@ -73,7 +73,8 @@ const reliefs = []
 for (const figure of article.querySelectorAll('[data-compare]')) {
   const image = figure.querySelector('img')
   const host = document.createElement('div')
-  const draw = data => render(<Relief image={image} data={data} {...figure.dataset} />, host)
+  const steps = !!figure.closest('.chapter').querySelector('.story-beat')
+  const draw = data => render(<Relief steps={steps} image={image} data={data} {...figure.dataset} />, host)
   reliefs.push(draw)
   draw()
   figure.replaceChildren(host)

@@ -2,6 +2,7 @@ import {storyText, readStoryLanguages} from './stories/language.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { progressAt, viewAt } from './stories/ground-scroll.mjs';
 import { rate, band, bandLabel, scales } from './stories/metrics.mjs';
 
 const read = file => readFileSync(file, 'utf8');
@@ -57,6 +58,7 @@ for (const lang of ['en', 'fr']) {
   assert.match(article, /<nav class="chapters"[\s\S]*?class="info-open"[\s\S]*?<\/nav>/);
   assert.match(article, /data-alternate="[^"]+peaks\.webp"/);
   assert(article.includes('class="chapter-language"'));
+  assert.equal(article.match(/class="story-beat"/g).length, 2);
   for (const layer of pkg.workspace.layers) {
     const features = json(folder + layer.data.split('/').pop()).features;
     assert(features.every(f => f.properties[layer.labelProperty]));
@@ -102,6 +104,19 @@ data.trees.forEach(({xy:[x,y],height,area}, i) => {
   }
 });
 
+// Scrolling can pause or reverse anywhere. Use uneven spacing to represent
+// translated text and the smaller reading area below the mobile map.
+for (const stops of [[10, 350, 860], [570, 1092, 1407]]) {
+  const [start, middle, end] = stops;
+  const at = y => progressAt(y, stops);
+  assert.deepEqual([start - 100, start, middle - 10, middle, middle + 10, end, end + 100].map(at), [0, 0, 1, 1, 1, 2, 2]);
+  assert.deepEqual(stops.map(at).map(viewAt), ['map', 'forest', 'layers']);
+  const samples = Array.from({length: end - start + 1}, (_, i) => start + i);
+  const forward = samples.map(at);
+  assert(forward.every((value, i) => !i || (value >= forward[i - 1] && value - forward[i - 1] < .01)));
+  assert.deepEqual(samples.reverse().map(at).reverse(), forward);
+}
+
 // The stack, single-layer maps and first narrative example share one survey.
 const { examples, sampleAt, surfaces } = await import('./stories/surface-grid.mjs');
 const heights = readFileSync(folder+'height.bin');
@@ -115,6 +130,6 @@ for (const name of surfaces) {
   assert.equal(readFileSync(folder+name+'-layer.webp').toString('ascii',8,12),'WEBP');
   assert.equal(readFileSync(folder+name+'-map.webp').toString('ascii',8,12),'WEBP');
   const label = (data.samples[0][name]/100).toFixed(2);
-  assert(english.scenes[0].paragraphs[0].includes(label));
-  assert(french.scenes[0].paragraphs[0].includes(label.replace('.',',')));
+  assert(english.scenes[0].paragraphs[1].includes(label));
+  assert(french.scenes[0].paragraphs[1].includes(label.replace('.',',')));
 }

@@ -69,8 +69,8 @@
       "title": "Start at ground level",
       "text": "This patch of forest measures 300 metres on each side. The ground rises more than 32 metres across it. A tree on the hill can reach higher than a taller tree at the bottom.",
       "paragraphs": [
-        "Some laser pulses reach the forest floor through gaps in the branches. At one spot, the canopy reaches 982.51 metres above sea level and the ground sits at 955.39 metres. The difference gives us the height of the canopy here, 27.12 metres.",
-        "In the 50 by 50 metre square at the southeast corner, only five peaks rise above 10 metres. Yet foliage between 3 and 10 metres high covers 1,450 square metres."
+        "In the 50 by 50 metre square at the southeast corner, only five peaks rise above 10 metres. Yet foliage between 3 and 10 metres high covers 1,450 square metres.",
+        "Some laser pulses reach the forest floor through gaps in the branches. At one spot, the canopy reaches 982.51 metres above sea level and the ground sits at 955.39 metres. The difference gives us the height of the canopy here, 27.12 metres."
       ],
       "visibleLayerIds": [
         "survey"
@@ -340,8 +340,8 @@
       "scenes/ground/label": "Sol",
       "scenes/ground/title": "Partir du sol",
       "scenes/ground/text": "Cette parcelle mesure 300 mètres de côté. Le dénivelé dépasse 32 mètres. La cime d’un arbre au sommet de la pente peut donc dépasser celle d’un arbre plus grand situé en contrebas.",
-      "scenes/ground/paragraphs/0": "Certaines impulsions laser traversent les branches et atteignent le sol. À un endroit, la canopée atteint 982,51 mètres d’altitude et le sol se situe à 955,39 mètres. La différence donne la hauteur de la canopée à cet endroit, soit 27,12 mètres.",
-      "scenes/ground/paragraphs/1": "Dans le carré de 50 mètres de côté au coin sud-est, seules cinq cimes dépassent 10 mètres. Le feuillage de 3 à 10 mètres de haut y couvre pourtant 1 450 mètres carrés.",
+      "scenes/ground/paragraphs/0": "Dans le carré de 50 mètres de côté au coin sud-est, seules cinq cimes dépassent 10 mètres. Le feuillage de 3 à 10 mètres de haut y couvre pourtant 1 450 mètres carrés.",
+      "scenes/ground/paragraphs/1": "Certaines impulsions laser traversent les branches et atteignent le sol. À un endroit, la canopée atteint 982,51 mètres d’altitude et le sol se situe à 955,39 mètres. La différence donne la hauteur de la canopée à cet endroit, soit 27,12 mètres.",
       "scenes/ground/kicker": "01 · Sol",
       "scenes/ground/focus": "Sol",
       "scenes/crowns/label": "Cimes",

@@ -21,7 +21,7 @@ function marker(name, point, value, n) {
   return { left: 50 + (100 * u) / stackWidth + '%', top: 50 + (100 * v) / stackSpacing + '%' }
 }
 
-export function Layers({ data, viewer, host, open, point, select, replay, pending }) {
+export function Layers({ data, viewer, open, point, select, pending }) {
   const index = examples.findIndex(([x, y]) => point[0] === x && point[1] === y)
   const [result, update] = useState(null)
   useEffect(() => {
@@ -58,14 +58,12 @@ export function Layers({ data, viewer, host, open, point, select, replay, pendin
         <div class="surface-labels" aria-live="polite" aria-atomic="true">
           {surfaces.map((name) => (
             <button key={name} onClick={() => open(name)} title={t('Open map', 'Ouvrir la carte')}>
-              <span>
-                {names[name]} <span aria-hidden="true">↗</span>
-              </span>
+              <span>{names[name]}</span>
               <strong>{reading(name)}</strong>
             </button>
           ))}
         </div>
-        <div ref={host} class="surface-canvas">
+        <div class="surface-canvas">
           {surfaces.map((name) => (
             <i class="sample-marker" key={name} hidden aria-hidden="true" />
           ))}
@@ -98,7 +96,6 @@ export function Layers({ data, viewer, host, open, point, select, replay, pendin
         <button onClick={() => select(examples[(index + 1) % examples.length])}>
           {t('Next point', 'Point suivant')}
         </button>
-        {replay}
       </div>
     </>
   )
