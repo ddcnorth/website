@@ -1,0 +1,15 @@
+{
+  "name": "ddcnorth-stories",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "survey": "node survey.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.1.1",
+    "esbuild": "0.28.2",
+    "preact": "10.29.8",
+    "proj4": "2.20.9"
+  }
+}

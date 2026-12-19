@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "slug": "ddcnorth-forsite-fr",
+  "kind": "map-story",
+  "title": "Ce que cache la canopée",
+  "region": "Quesnel (C.-B.)",
+  "summary": "Un relevé laser a permis de repérer 1 821 cimes sur neuf hectares de forêt. Où l’équipe de terrain devrait-elle chercher les arbres qui ont pu passer inaperçus ?",
+  "sourceNote": "Ce récit indépendant reprend l’exemple de Quesnel de l’atelier Forsite de PGMaps. Le relief représente la tuile 093B096 de LidarBC de mai 2024 avec un éclairage et des couleurs simulés. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes.",
+  "owner": "DDC North Inc.",
+  "updated": "2026-12-19",
+  "status": "Exemple pratique",
+  "theme": "emerald",
+  "catalogMetrics": [
+    {
+      "label": "Relevé",
+      "value": "9 ha"
+    },
+    {
+      "label": "Cimes",
+      "value": "1821"
+    }
+  ],
+  "links": [
+    {
+      "label": "Atelier Forsite",
+      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?site=quesnel"
+    },
+    {
+      "label": "Contient des renseignements visés par la Licence du gouvernement ouvert de la Colombie-Britannique",
+      "href": "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
+    }
+  ],
+  "details": [
+    "Commencer par H024. Compter les tiges vivantes de plus de 10 mètres, mesurer leur diamètre et vérifier les huit emplacements signalés. Ces observations permettront de savoir ce que cachait la canopée."
+  ],
+  "layers": [
+    {
+      "id": "survey",
+      "label": "Cellules d’inventaire",
+      "type": "boundary",
+      "checked": true
+    },
+    {
+      "id": "peaks",
+      "label": "Position des cimes",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "candidates",
+      "label": "Lieux à vérifier",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "timber",
+      "label": "Volume net (m³/ha)",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "carbon",
+      "label": "Carbone à 47 % (t C/ha)",
+      "type": "boundary",
+      "checked": false
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Sol",
+      "title": "Partir du sol",
+      "text": "Cette parcelle mesure 300 mètres de côté. Le dénivelé dépasse 32 mètres. La cime d’un arbre au sommet de la pente peut donc dépasser celle d’un arbre plus grand situé en contrebas.",
+      "paragraphs": [
+        "Certaines impulsions laser traversent les branches et atteignent le sol. En soustrayant l’altitude du sol de celle de la canopée, mètre par mètre, on obtient la hauteur de la végétation."
+      ],
+      "visibleLayerIds": [
+        "survey"
+      ],
+      "camera": {
+        "center": [
+          -122.8047895,
+          52.9925048
+        ],
+        "zoom": 15.4
+      },
+      "kicker": "01 · Sol",
+      "focus": "Sol",
+      "placeIds": []
+    },
+    {
+      "label": "Cimes",
+      "title": "Compter les cimes",
+      "text": "Chaque point pâle marque un sommet local de la canopée. La plus haute cime s’élève à 38,8 mètres du sol. Son houppier couvre environ 104 mètres carrés.",
+      "paragraphs": [
+        "Le relevé a permis de repérer 1 821 sommets. Deux houppiers voisins peuvent se confondre et un grand arbre peut en cacher un plus petit. Regardez la cellule H024 en bordure ouest."
+      ],
+      "visibleLayerIds": [
+        "survey",
+        "peaks"
+      ],
+      "placeIds": [
+        "peak",
+        "plot"
+      ],
+      "camera": {
+        "center": [
+          -122.8047895,
+          52.9925048
+        ],
+        "zoom": 15.8
+      },
+      "kicker": "02 · Cimes",
+      "focus": "Cimes"
+    },
+    {
+      "label": "Arbres cachés",
+      "title": "Des arbres en moins ?",
+      "text": "Dans la cellule H024, on distingue 19 cimes. D’après des placettes semblables mesurées sur le terrain, le modèle prévoit environ 28 tiges vivantes de plus de 10 mètres sur ces 400 mètres carrés.",
+      "paragraphs": [
+        "Une recherche plus fine signale huit endroits à vérifier. Comme une branche peut aussi former un sommet, ces huit indices restent exclus des totaux de l’inventaire."
+      ],
+      "visibleLayerIds": [
+        "survey",
+        "peaks",
+        "candidates"
+      ],
+      "highlights": [
+        {
+          "layerId": "survey",
+          "property": "id",
+          "values": [
+            "H024"
+          ],
+          "color": "#cd6448",
+          "dimOpacity": 0.08,
+          "label": "H024"
+        }
+      ],
+      "camera": {
+        "center": [
+          -122.8068212,
+          52.9926832
+        ],
+        "zoom": 18.3
+      },
+      "kicker": "03 · Arbres cachés",
+      "focus": "Arbres cachés",
+      "placeIds": []
+    },
+    {
+      "label": "Bois",
+      "title": "Quel volume de bois ?",
+      "text": "Le volume net estimé dans H024 atteint 264 mètres cubes par hectare, contre 174 en moyenne pour la zone modélisée. Un simple dénombrement des arbres ne tient pas compte de leur taille.",
+      "paragraphs": [
+        "On multiplie le volume par hectare de chaque cellule par sa superficie dans la parcelle. La somme donne environ 1 441 mètres cubes sur 8,265 des neuf hectares. Les cellules grises n’ont pas d’estimation."
+      ],
+      "visibleLayerIds": [
+        "timber"
+      ],
+      "camera": {
+        "center": [
+          -122.8047895,
+          52.9925048
+        ],
+        "zoom": 15.6
+      },
+      "kicker": "04 · Bois",
+      "focus": "Bois",
+      "placeIds": []
+    },
+    {
+      "label": "Carbone",
+      "title": "Changer une hypothèse",
+      "text": "Si le carbone représente 47 % de la biomasse aérienne sèche, on obtient 477,7 tonnes de carbone. À 50 %, on passe à 508,2 tonnes. Les deux cartes représentent les mêmes arbres.",
+      "paragraphs": [
+        "Ces estimations excluent les racines et le sol. Elles décrivent le carbone des arbres au moment du survol. Il faudrait un autre relevé pour mesurer la croissance.",
+        "Commencer par H024. Compter les tiges vivantes de plus de 10 mètres, mesurer leur diamètre et vérifier les huit emplacements signalés. Ces observations permettront de savoir ce que cachait la canopée."
+      ],
+      "visibleLayerIds": [
+        "carbon"
+      ],
+      "camera": {
+        "center": [
+          -122.8047895,
+          52.9925048
+        ],
+        "zoom": 15.6
+      },
+      "kicker": "05 · Carbone",
+      "focus": "Carbone",
+      "placeIds": []
+    }
+  ],
+  "files": [
+    {
+      "label": "Ce que cache la canopée",
+      "detail": "PGMaps · story-map-v1"
+    }
+  ],
+  "workspace": {
+    "type": "story-map",
+    "schema": "story-map-v1",
+    "accent": "#0b2b4a",
+    "map": {
+      "center": [
+        -122.8047895,
+        52.9925048
+      ],
+      "zoom": 15.4,
+      "minZoom": 5,
+      "maxZoom": 21,
+      "basemap": "auto"
+    },
+    "places": [
+      {
+        "id": "plot",
+        "label": "H024",
+        "coordinates": [
+          -122.8068212,
+          52.9926832
+        ],
+        "color": "#cd6448"
+      },
+      {
+        "id": "peak",
+        "label": "T96673 · 38.8 m",
+        "coordinates": [
+          -122.8046478,
+          52.9917069
+        ],
+        "color": "#0b2b4a"
+      }
+    ],
+    "options": {
+      "layout": "sidecar",
+      "sidecarVariant": "docked",
+      "storyCover": false,
+      "chapterNavigation": true,
+      "sectionUrl": true
+    },
+    "layers": [
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.36,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "survey",
+        "labelProperty": "id",
+        "fillColor": "#288674",
+        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 1,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.45,
+        "id": "peaks",
+        "labelProperty": "name",
+        "fillColor": "#FFFFFF",
+        "data": "https://ddcnorth.com/assets/stories/forsite/peaks.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 1,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.6,
+        "id": "candidates",
+        "labelProperty": "name",
+        "fillColor": "#FF8545",
+        "data": "https://ddcnorth.com/assets/stories/forsite/candidates.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.88,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "timber",
+        "labelProperty": "timberLabel",
+        "fillColor": "#389981",
+        "category": {
+          "property": "timber",
+          "colors": {
+            "0 – <90": "#183950",
+            "90 – <180": "#266763",
+            "180 – <270": "#389981",
+            "270 – <360": "#99d78f",
+            "≥ 360": "#ffdb80"
+          },
+          "fallback": "#d7dce1"
+        },
+        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.88,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "carbon",
+        "labelProperty": "carbonLabel",
+        "fillColor": "#4187b2",
+        "category": {
+          "property": "carbon",
+          "colors": {
+            "0 – <28": "#202f55",
+            "28 – <56": "#455593",
+            "56 – <84": "#4187b2",
+            "84 – <112": "#69c3cf",
+            "≥ 112": "#c0f5dd"
+          },
+          "fallback": "#d7dce1"
+        },
+        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+      }
+    ]
+  }
+}

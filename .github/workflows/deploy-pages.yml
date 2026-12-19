@@ -9,6 +9,7 @@ on:
       - services/**
       - approach/**
       - about/**
+      - stories/**
       - fr/**
       - assets/**
       - licenses/**

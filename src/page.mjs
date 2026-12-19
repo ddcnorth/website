@@ -3,10 +3,13 @@ const email = 'info@ddcnorth.com';
 const serviceKeys = ['data', 'planning', 'digital', 'ai', 'support'];
 const stepIcons = ['understand', 'build', 'hand-over'];
 
-export function renderPage(lang, copy, headerLogo, assets) {
+export function renderPage(lang, copy, headerLogo, assets, page = {}) {
   const alternate = lang === 'en' ? 'fr' : 'en';
-  const root = lang === 'en' ? '' : '../';
-  const canonical = 'https://ddcnorth.com/' + (lang === 'en' ? '' : 'fr/');
+  const { route = '', title = copy.title, description = copy.description } = page;
+  const locale = lang === 'fr' ? 'fr/' : '';
+  const root = '../'.repeat((locale + route).split('/').length - 1);
+  const home = route ? root + locale : '';
+  const canonical = 'https://ddcnorth.com/' + locale + route;
   const current = code => lang === code ? ' aria-current="page"' : '';
   const services = serviceKeys.map(key => ({ id: 'service-' + key, ...copy.services[key] }));
   const steps = stepIcons.map(icon => ({ icon, ...copy.steps[icon] }));
@@ -20,19 +23,19 @@ export function renderPage(lang, copy, headerLogo, assets) {
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#FAFBFD">
   <script src="${root}assets/theme.js"></script>
-  <title>${copy.title}</title>
-  <meta name="description" content="${copy.description}">
-  <meta property="og:title" content="${copy.title}">
-  <meta property="og:description" content="${copy.description}">
-  <meta property="og:type" content="website">
+  <title>${title}</title>
+  <meta name="description" content="${description}">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:type" content="${page.article ? 'article' : 'website'}">
   <meta property="og:site_name" content="DDCNorth">
   <meta property="og:locale" content="${lang}_CA">
   <meta property="og:locale:alternate" content="${alternate}_CA">
   <meta property="og:url" content="${canonical}">
   <link rel="canonical" href="${canonical}">
-  <link rel="alternate" hreflang="en" href="https://ddcnorth.com/">
-  <link rel="alternate" hreflang="fr" href="https://ddcnorth.com/fr/">
-  <link rel="alternate" hreflang="x-default" href="https://ddcnorth.com/">
+  <link rel="alternate" hreflang="en" href="https://ddcnorth.com/${route}">
+  <link rel="alternate" hreflang="fr" href="https://ddcnorth.com/fr/${route}">
+  <link rel="alternate" hreflang="x-default" href="https://ddcnorth.com/${route}">
   <link rel="icon" href="${root}assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="${root}assets/fonts/InterDisplay-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${root}assets/foundations.css">
@@ -40,15 +43,16 @@ export function renderPage(lang, copy, headerLogo, assets) {
   <link rel="stylesheet" href="${root}assets/header.css">
   <link rel="stylesheet" href="${root}assets/footer.css">
   <script src="${root}assets/config.js" defer></script>
-  <script src="${root}assets/header.js" defer></script>
-  <script src="${root}assets/site.js" defer></script>
-  <script src="${root}${assets.globe}" defer></script>
+  <script src="${root}${assets.header}" defer></script>
+  <script src="${root}${assets.behavior}" defer></script>
+${route ? `  <link rel="stylesheet" href="${root}${assets.storiesCss}">` : `  <script src="${root}${assets.globe}" defer></script>`}${page.article ? `
+  <script src="${root}${assets.storiesJs}" defer></script>` : ''}
 </head>
 <body id="top">
   <a class="skip-link" href="#main">${copy.skip}</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="site-brand" href="./" aria-label="${copy.home}">${headerLogo}</a>
+      <a class="site-brand" href="${home || './'}" aria-label="${copy.home}">${headerLogo}</a>
       <button class="mobile-menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Menu" hidden>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
       </button>
@@ -58,15 +62,16 @@ export function renderPage(lang, copy, headerLogo, assets) {
           <div class="dropdown">
             <div class="wrap">
               <div class="menu-items">
-${services.map(({ id, name, menu }) => `                <a href="#${id}"><strong>${name}</strong><span>${menu}</span></a>`).join('\n')}
+${services.map(({ id, name, menu }) => `                <a href="${home}#${id}"><strong>${name}</strong><span>${menu}</span></a>`).join('\n')}
               </div>
-              <a class="text-link" href="#services">${copy.allServices} <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+              <a class="text-link" href="${home}#services">${copy.allServices} <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
             </div>
           </div>
         </details>
-        <a href="#approach">${copy.approach}</a>
-        <a href="#about">${copy.about}</a>
-        <a class="button mobile-contact" href="#contact">${copy.contact}</a>
+        <a href="${home}#approach">${copy.approach}</a>
+        <a href="${home}stories/"${route ? ` aria-current="${page.article ? 'location' : 'page'}"` : ''}>${copy.stories.title}</a>
+        <a href="${home}#about">${copy.about}</a>
+        <a class="button mobile-contact" href="${home}#contact">${copy.contact}</a>
       </nav>
       <div class="utilities">
         <form class="site-search" role="search" hidden inert>
@@ -91,21 +96,21 @@ ${services.map(({ id, name, menu }) => `                <a href="#${id}"><strong
               </svg>
             </summary>
             <div class="language-options">
-              <a href="${lang === 'en' ? './' : '../'}" lang="en" hreflang="en"${current('en')}>English</a>
-              <a href="${lang === 'fr' ? './' : 'fr/'}" lang="fr" hreflang="fr"${current('fr')}>Français</a>
+              <a href="${lang === 'en' ? './' : root + route}" lang="en" hreflang="en"${current('en')}>English</a>
+              <a href="${lang === 'fr' ? './' : root + 'fr/' + route}" lang="fr" hreflang="fr"${current('fr')}>Français</a>
             </div>
           </details>
         </nav>
-        <a class="button desktop-contact" href="#contact">${copy.contact}</a>
+        <a class="button desktop-contact" href="${home}#contact">${copy.contact}</a>
       </div>
     </div>
   </header>
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
+${page.content ?? `    <section class="hero" aria-labelledby="hero-title">
       <div class="wrap">
         <h1 id="hero-title">${copy.headline}<br>${copy.headlineEnd}<span class="period">.</span></h1>
         <p>${copy.intro}</p>
-        <a class="button" href="#services">${copy.servicesLink}</a>
+        <a class="button" href="${home}#services">${copy.servicesLink}</a>
         <div class="hero-art">
           <button type="button" class="map-toggle" data-globe="${copy.globe}" data-location="${copy.location}" aria-label="${copy.map}" hidden>
             <span class="map-stage" aria-hidden="true">
@@ -124,7 +129,7 @@ ${services.map(({ id, name, menu }) => `                <a href="#${id}"><strong
     <section class="wrap directory section" id="services" aria-labelledby="services-title">
       <div class="directory-intro">
         <h2 id="services-title">${copy.servicesTitle}</h2>
-        <a class="text-link" href="#contact">${copy.project}</a>
+        <a class="text-link" href="${home}#contact">${copy.project}</a>
       </div>
       <div class="item-list">
 ${services.map(({ id, name, description, body }) => `        <details id="${id}" name="service">
@@ -170,11 +175,11 @@ ${steps.map(({ icon, title, body }) => `          <article>
           <div class="copy-status sr-only" data-copied="${copy.copied}" data-manual="${copy.manualCopy}" role="status"></div>
         </div>
       </div>
-    </section>
+    </section>`}
   </main>
   <footer class="site-footer">
     <div class="wrap footer-bar">
-      <a class="footer-brand" href="#top" aria-label="${copy.home}"><img src="${root}assets/brand/ddcnorth-horizontal-white.svg" width="220" height="42" alt="DDCNorth"></a>
+      <a class="footer-brand" href="${home || '#top'}" aria-label="${copy.home}"><img src="${root}assets/brand/ddcnorth-horizontal-white.svg" width="220" height="42" alt="DDCNorth"></a>
       <p>© <span id="year">2026</span> DDC North Inc.</p>
       <p class="footer-location">${copy.location}</p>
       <a class="text-link" href="https://ddcnorth.com/access/">${copy.access}</a>

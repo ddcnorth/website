@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "slug": "ddcnorth-forsite-en",
+  "kind": "map-story",
+  "title": "What the canopy hides",
+  "region": "Quesnel, BC",
+  "summary": "A laser survey picked out 1,821 treetops in nine hectares of forest. Where should a field crew look for trees the survey may have missed?",
+  "sourceNote": "This independent walkthrough uses the Quesnel example from the PGMaps Forsite workshop. The relief shows LidarBC tile 093B096 from May 2024 with simulated light and colour. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots.",
+  "owner": "DDC North Inc.",
+  "updated": "2026-12-19",
+  "status": "Worked example",
+  "theme": "emerald",
+  "catalogMetrics": [
+    {
+      "label": "Survey",
+      "value": "9 ha"
+    },
+    {
+      "label": "Peaks",
+      "value": "1821"
+    }
+  ],
+  "links": [
+    {
+      "label": "Forsite workshop",
+      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?site=quesnel"
+    },
+    {
+      "label": "Contains information licensed under the Open Government Licence – British Columbia",
+      "href": "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
+    }
+  ],
+  "details": [
+    "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and check the eight flagged locations. Those observations can tell us how much the canopy hid."
+  ],
+  "layers": [
+    {
+      "id": "survey",
+      "label": "Inventory cells",
+      "type": "boundary",
+      "checked": true
+    },
+    {
+      "id": "peaks",
+      "label": "Peak locations",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "candidates",
+      "label": "Locations to check",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "timber",
+      "label": "Net timber (m³/ha)",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "carbon",
+      "label": "Carbon at 47% (t C/ha)",
+      "type": "boundary",
+      "checked": false
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Ground",
+      "title": "Start at ground level",
+      "text": "This patch of forest measures 300 metres on each side. The ground rises more than 32 metres across it. A tree on the hill can reach higher than a taller tree at the bottom.",
+      "paragraphs": [
+        "Some laser pulses reach the forest floor through gaps in the branches. Subtract the ground elevation from the canopy elevation at each metre and you get the height of the vegetation."
+      ],
+      "visibleLayerIds": [
+        "survey"
+      ],
+      "camera": {
+        "center": [
+          -122.8047895,
+          52.9925048
+        ],
+        "zoom": 15.4
+      },
+      "kicker": "01 · Ground",
+      "focus": "Ground",
+      "placeIds": []
+    },
+    {
+      "label": "Treetops",
+      "title": "Count the peaks",
+      "text": "Each pale dot marks a local peak in the canopy. The highest rises 38.8 metres above the ground. Its crown covers an estimated 104 square metres.",
+      "paragraphs": [
+        "The survey found 1,821 peaks. Two neighbouring crowns can blend into one, and a smaller tree can sit entirely under a larger one. Look at cell H024 along the western edge."
+      ],
+      "visibleLayerIds": [
+        "survey",
+        "peaks"
+      ],
+      "placeIds": [
+        "peak",
+        "plot"
+      ],
+      "camera": {
+        "center": [
+          -122.8047895,
+          52.9925048
+        ],
+        "zoom": 15.8
+      },
+      "kicker": "02 · Treetops",
+      "focus": "Treetops"
+    },
+    {
+      "label": "Hidden trees",
+      "title": "A gap in the count",
+      "text": "In cell H024, we can see 19 peaks. Based on similar plots measured in the field, the model predicts about 28 live stems taller than 10 metres in these 400 square metres.",
+      "paragraphs": [
+        "A finer search flags eight places to check. A branch can also produce a peak, so these eight stay out of the inventory totals."
+      ],
+      "visibleLayerIds": [
+        "survey",
+        "peaks",
+        "candidates"
+      ],
+      "highlights": [
+        {
+          "layerId": "survey",
+          "property": "id",
+          "values": [
+            "H024"
+          ],
+          "color": "#cd6448",
+          "dimOpacity": 0.08,
+          "label": "H024"
+        }
+      ],
+      "camera": {
+        "center": [
+          -122.8068212,
+          52.9926832
+        ],
+        "zoom": 18.3
+      },
+      "kicker": "03 · Hidden trees",
+      "focus": "Hidden trees",
+      "placeIds": []
+    },
+    {
+      "label": "Timber",
+      "title": "How much wood is here?",
+      "text": "H024 holds an estimated 264 cubic metres of net timber per hectare. The average across the modelled area is 174. Counting trees alone misses the difference in their size.",
+      "paragraphs": [
+        "Multiply each cell’s rate by its area inside the survey, then add the results. That gives about 1,441 cubic metres across 8.265 of the nine hectares. Grey cells have no estimate."
+      ],
+      "visibleLayerIds": [
+        "timber"
+      ],
+      "camera": {
+        "center": [
+          -122.8047895,
+          52.9925048
+        ],
+        "zoom": 15.6
+      },
+      "kicker": "04 · Timber",
+      "focus": "Timber",
+      "placeIds": []
+    },
+    {
+      "label": "Carbon",
+      "title": "Change one assumption",
+      "text": "If carbon makes up 47% of dry aboveground biomass, the estimate is 477.7 tonnes of carbon. At 50%, it rises to 508.2 tonnes. The same trees stand in both maps.",
+      "paragraphs": [
+        "These estimates exclude roots and soil. They describe carbon in the trees at the time of the flight. Measuring growth would take another survey.",
+        "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and check the eight flagged locations. Those observations can tell us how much the canopy hid."
+      ],
+      "visibleLayerIds": [
+        "carbon"
+      ],
+      "camera": {
+        "center": [
+          -122.8047895,
+          52.9925048
+        ],
+        "zoom": 15.6
+      },
+      "kicker": "05 · Carbon",
+      "focus": "Carbon",
+      "placeIds": []
+    }
+  ],
+  "files": [
+    {
+      "label": "What the canopy hides",
+      "detail": "PGMaps · story-map-v1"
+    }
+  ],
+  "workspace": {
+    "type": "story-map",
+    "schema": "story-map-v1",
+    "accent": "#0b2b4a",
+    "map": {
+      "center": [
+        -122.8047895,
+        52.9925048
+      ],
+      "zoom": 15.4,
+      "minZoom": 5,
+      "maxZoom": 21,
+      "basemap": "auto"
+    },
+    "places": [
+      {
+        "id": "plot",
+        "label": "H024",
+        "coordinates": [
+          -122.8068212,
+          52.9926832
+        ],
+        "color": "#cd6448"
+      },
+      {
+        "id": "peak",
+        "label": "T96673 · 38.8 m",
+        "coordinates": [
+          -122.8046478,
+          52.9917069
+        ],
+        "color": "#0b2b4a"
+      }
+    ],
+    "options": {
+      "layout": "sidecar",
+      "sidecarVariant": "docked",
+      "storyCover": false,
+      "chapterNavigation": true,
+      "sectionUrl": true
+    },
+    "layers": [
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.36,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "survey",
+        "labelProperty": "id",
+        "fillColor": "#288674",
+        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 1,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.45,
+        "id": "peaks",
+        "labelProperty": "name",
+        "fillColor": "#FFFFFF",
+        "data": "https://ddcnorth.com/assets/stories/forsite/peaks.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 1,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.6,
+        "id": "candidates",
+        "labelProperty": "name",
+        "fillColor": "#FF8545",
+        "data": "https://ddcnorth.com/assets/stories/forsite/candidates.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.88,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "timber",
+        "labelProperty": "timberLabel",
+        "fillColor": "#389981",
+        "category": {
+          "property": "timber",
+          "colors": {
+            "0 – <90": "#183950",
+            "90 – <180": "#266763",
+            "180 – <270": "#389981",
+            "270 – <360": "#99d78f",
+            "≥ 360": "#ffdb80"
+          },
+          "fallback": "#d7dce1"
+        },
+        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.88,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "carbon",
+        "labelProperty": "carbonLabel",
+        "fillColor": "#4187b2",
+        "category": {
+          "property": "carbon",
+          "colors": {
+            "0 – <28": "#202f55",
+            "28 – <56": "#455593",
+            "56 – <84": "#4187b2",
+            "84 – <112": "#69c3cf",
+            "≥ 112": "#c0f5dd"
+          },
+          "fallback": "#d7dce1"
+        },
+        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+      }
+    ]
+  }
+}

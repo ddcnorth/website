@@ -46,6 +46,13 @@ Run `npm run build` to regenerate `index.html` and `fr/index.html` and assemble
 `_site/`. Keep both generated pages in Git for direct static use. Run `npm test`
 to check they match the template and translations. No template code runs in the browser.
 
+## Stories
+
+The main menu opens `/stories/` or `/fr/stories/`. Add an entry in `src/stories/`
+and place its images under `assets/stories/`. See [Publishing a story](docs/stories.md)
+for a bilingual example, optional GeoToolkit comparisons, PGMaps project exports
+and the forest inventory data sources.
+
 ## Identity
 
 The website uses a self-contained subset of the DDCNorth v2.4 design system.
@@ -128,7 +135,7 @@ Cloudflare project settings:
 - Custom domains: `ddcnorth.com` and `www.ddcnorth.com`
 
 The build publishes only `index.html`, `404.html`, `services/`, `approach/`,
-`about/`, `fr/`, `assets/`, and `licenses/` (plus `.nojekyll`).
+`about/`, `stories/`, `fr/`, `assets/`, and `licenses/` (plus `.nojekyll`).
 Repository documentation and configuration are excluded. No deployment token is
 stored in GitHub; Cloudflare's GitHub App handles the native build pipeline.
 
