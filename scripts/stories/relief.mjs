@@ -1,14 +1,15 @@
+import { vegetationInstances } from './geo-toolkit/src/vegetation.ts'
 // The plan uses the surveyed canopy grid. All oblique views use the same
 // orthographic camera and terrain. Crown silhouettes illustrate measured peaks.
 import { createCanvas } from '@napi-rs/canvas'
 
-const lowerCover = cm => cm > 300 && cm <= 1000
+const lowerCover = (cm) => cm > 300 && cm <= 1000
 
 const blend = (a, b, t) => a.map((v, i) => v + t * (b[i] - v))
 const sample = (a, n, x, y) => a[Math.max(0, Math.min(n - 1, y)) * n + Math.max(0, Math.min(n - 1, x))]
 const project = (x, y, z) => [
-  Math.round((x * .866 - y * .5 + 155) * 4),
-  Math.round((57 + (x * .5 + y * .866) * .575 - (z - 940) * .82) * 4),
+  Math.round((x * 0.866 - y * 0.5 + 155) * 4),
+  Math.round((57 + (x * 0.5 + y * 0.866) * 0.575 - (z - 940) * 0.82) * 4),
 ]
 
 function surface(ground, height, bare) {
@@ -35,6 +36,7 @@ export function drawRelief(canvas, data, mode, sprites) {
   const ctx = canvas.getContext('2d')
   const image = ctx.createImageData(w, h)
   const pixels = image.data
+  const colors = new Uint8ClampedArray(n * n * 3)
   const random = texture()
   function paint(x, y, colour, light, opacity = 1) {
     if (x < 0 || x >= w || y < 0 || y >= h) return
@@ -60,10 +62,10 @@ export function drawRelief(canvas, data, mode, sprites) {
       const height = canopy[i] / 100
       const dx = elevation(x + 1, y) - elevation(x - 1, y)
       const dy = elevation(x, y + 1) - elevation(x, y - 1)
-      const normal = bare ? .55 : 2
-      const sun = (normal + .72 * dx + .62 * dy) / Math.hypot(dx, dy, normal)
-      let light = .5 + Math.max(-.25, sun) * .62
-      if (!bare && shaded(x, y, z[i] * 100)) light *= plan ? .62 : .52
+      const normal = bare ? 0.55 : 2
+      const sun = (normal + 0.72 * dx + 0.62 * dy) / Math.hypot(dx, dy, normal)
+      let light = 0.5 + Math.max(-0.25, sun) * 0.62
+      if (!bare && shaded(x, y, z[i] * 100)) light *= plan ? 0.62 : 0.52
       if (plan) {
         paint(x, y, surface(ground[i] / 100, height, false), light)
         continue
@@ -73,10 +75,14 @@ export function drawRelief(canvas, data, mode, sprites) {
       const edge = Math.min(1, (Math.min(x, y, n - x - 1, n - y - 1) + random()) / 10)
       const opacity = edge * edge * (3 - 2 * edge)
       const colour = bare ? surface(z[i], 0, true) : blend([176, 166, 112], [44, 80, 52], Math.min(1, height / 4))
-      if (bare && ground[i] % 500 < 12) light *= .78
+      if (bare && ground[i] % 500 < 12) light *= 0.78
+      colors.set(
+        colour.map((c) => c * light),
+        i * 3
+      )
       for (let row = -3; row <= 3; row++) {
         for (let col = -3; col <= 3; col++) {
-          const grain = bare ? 1 : .8 + random() * .4
+          const grain = bare ? 1 : 0.8 + random() * 0.4
           paint(u + col, v + row, colour, light * grain, opacity)
         }
       }
@@ -84,9 +90,9 @@ export function drawRelief(canvas, data, mode, sprites) {
   }
 
   ctx.putImageData(image, 0, 0)
-  if (plan || bare) return
+  if (plan || bare) return { colors }
   // A shaded copy avoids applying a compositing filter to thousands of draws.
-  const shadow = sprites.map(sprite => {
+  const shadow = sprites.map((sprite) => {
     const copy = createCanvas(sprite.width, sprite.height)
     const dark = copy.getContext('2d')
     dark.drawImage(sprite, 0, 0)
@@ -95,39 +101,48 @@ export function drawRelief(canvas, data, mode, sprites) {
     dark.fillRect(0, 0, copy.width, copy.height)
     return copy
   })
-  function choose(x, y, cm) {
-    const level = sample(ground, n, x, y) + cm
-    const variants = shaded(x, y, level) ? shadow : sprites
-    return variants[Math.floor(random() * variants.length)]
-  }
-  // Choose the same variant for each peak in both views before adding lower cover.
-  const foliage = trees.map(({ xy, height, area }) => ({
-    xy, height, width: Math.sqrt(area / Math.PI) * 8,
-    sprite: choose(Math.floor(xy[0]), Math.floor(xy[1]), height * 100),
-  }))
-  if (mode === 'forest') {
-    // Each metre of lower cover contributes a patch of branch texture at
-    // the measured height. It is a surface sample, never an inferred stem.
+  // Surface samples are lower cover, never additions to the tree inventory.
+  const cover = []
+  if (mode === 'forest')
     canopy.forEach((cm, i) => {
-      if (!lowerCover(cm)) return
-      foliage.push({
-        xy: [i % n + .5, Math.floor(i / n) + .5], height: cm / 100,
-        width: 4.25 + random() * 2.8, sprite: choose(i % n, Math.floor(i / n), cm),
-        patch: true,
-      })
+      if (lowerCover(cm)) cover.push({ x: (i % n) + 0.5, z: Math.floor(i / n) + 0.5, height: cm / 100 })
     })
-  }
-  const depth = t => t.xy[0] * .5 + t.xy[1] * .866
-  for (const { xy: [x, y], height, width, sprite, patch } of foliage.sort((a, b) => depth(a) - depth(b))) {
-    const base = sample(ground, n, Math.floor(x), Math.floor(y)) / 100
+  const vegetation = vegetationInstances(
+    trees.map(({ xy: [x, z], height, area }) => ({ x, z, height, area })),
+    cover,
+    {
+      variants: sprites.length,
+      random,
+      terrain: (x, z) => elevation(Math.floor(x), Math.floor(z)),
+      inShadow: (x, z, top) => shaded(Math.floor(x), Math.floor(z), top * 100),
+      coverWidth: () => (4.25 + random() * 2.8) / 4,
+    }
+  )
+  const depth = (point) => point.x * 0.5 + point.z * 0.866
+  const foliage = [...vegetation.peaks, ...vegetation.cover].sort((a, b) => depth(a) - depth(b))
+  for (const point of foliage) {
+    const { x, y: base, z: y, height, variant } = point
+    const patch = point.area == null
+    const sprite = (point.shaded ? shadow : sprites)[variant]
+    const width = point.width * 4
     const [u, root] = project(x, y, base)
     const [, top] = project(x, y, base + height)
     if (patch) {
       // Use only the leafy middle of a crown, with no tip or trunk.
-      ctx.drawImage(sprite, 0, sprite.height * .07, sprite.width, sprite.height * .7,
-        u - width / 2, top, width, root - top)
+      ctx.drawImage(
+        sprite,
+        0,
+        sprite.height * 0.07,
+        sprite.width,
+        sprite.height * 0.7,
+        u - width / 2,
+        top,
+        width,
+        root - top
+      )
     } else {
       ctx.drawImage(sprite, u - width / 2, top, width, root - top)
     }
   }
+  return { colors, vegetation }
 }

@@ -1,5 +1,5 @@
 import { render } from 'preact'
-import { createSceneStoryState, reduceSceneStory } from './vendor/sceneController'
+import { createSceneStoryState, reduceSceneStory } from '@pgmaps/geo-toolkit/stories/sceneController'
 import { Relief } from './compare'
 import { enhanceSurvey } from './survey-panels'
 
@@ -22,7 +22,21 @@ if (dialog.showModal) {
 }
 
 const chapters = [...article.querySelectorAll('.chapter')]
-const languageLink = article.querySelector('.chapter-language')
+const languageLinks = [...document.querySelectorAll('.chapter-language, .language-options a')]
+const reading = {}
+try {
+  const saved = JSON.parse(sessionStorage.getItem('ddc-reading'))
+  sessionStorage.removeItem('ddc-reading')
+  if (saved?.path === location.pathname && saved.hash === location.hash) Object.assign(reading, saved.reading)
+} catch { /* Reading links still work without storage. */ }
+const cameras = {}
+for (const link of languageLinks) link.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  for (const [key, camera] of Object.entries(cameras)) reading[key + 'Camera'] = camera.current
+  try {
+    sessionStorage.setItem('ddc-reading', JSON.stringify({path:link.pathname, hash:link.hash, reading}))
+  } catch { /* Use the chapter URL alone. */ }
+})
 const nav = article.querySelector('.chapters')
 new ResizeObserver(() => {
   article.style.setProperty('--story-bar', nav.offsetHeight + 'px')
@@ -37,12 +51,15 @@ function follow() {
   const boundary = Math.max(90, innerHeight * .4)
   let index = 0
   while (index + 1 < chapters.length && chapters[index + 1].getBoundingClientRect().top <= boundary) index++
-  if (index === state.activeSceneIndex && links[index].hasAttribute('aria-current')) return
+  if (index === state.activeSceneIndex && links[index].hasAttribute('aria-current') && languageLinks.every(link => link.hash === links[index].hash)) return
   links[state.activeSceneIndex].removeAttribute('aria-current')
   state = reduceSceneStory(state, { type: 'scene', index }, scenes)
   const current = links[state.activeSceneIndex]
   current.setAttribute('aria-current', 'location')
-  languageLink.hash = current.hash
+  for (const link of languageLinks) link.hash = current.hash
+  if (chapters[0].getBoundingClientRect().top <= boundary && location.hash !== current.hash) {
+    history.replaceState(history.state, '', current.hash)
+  }
   const bar = current.parentElement
   if (bar.scrollWidth > bar.clientWidth) {
     bar.scrollLeft = current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2
@@ -63,7 +80,7 @@ for (const figure of article.querySelectorAll('[data-compare]')) {
 }
 
 if (article.querySelector('[data-panel]')) {
-  enhanceSurvey(article, scenes).then(data => {
+  enhanceSurvey(article, scenes, reading, cameras).then(data => {
     if (data) reliefs.forEach(draw => draw(data))
   }).catch(() => {
     // The article and static maps are complete even if the data request fails.

@@ -1,6 +1,8 @@
+import { render } from 'preact'
+import { ScaleMark } from '@pgmaps/geo-toolkit/map/ScaleMark'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { fitMapToPoints } from './vendor/map-fit'
-import { greatCircleMeters, scaleBarFor } from './vendor/map-scale'
+import { fitMapToPoints } from '@pgmaps/geo-toolkit/map/map-fit'
+import { greatCircleMeters, scaleBarFor } from '@pgmaps/geo-toolkit/map/map-scale'
 
 const fr = document.documentElement.lang === 'fr'
 const t = (en, french) => fr ? french : en
@@ -61,8 +63,7 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera) {
     const y = container.clientHeight / 2
     const bar = scaleBarFor(greatCircleMeters(map.unproject([0,y]), map.unproject([80,y])) / 80, 80)
     if (bar) {
-      scale.textContent = bar.label
-      scale.style.width = bar.pixels + 'px'
+      render(<ScaleMark bar={bar} />, scale)
     }
   }
   map.on('move', draw)
@@ -72,7 +73,7 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera) {
     if (x >= 0 && x < size && y >= 0 && y < size) onPick.current?.(x,y)
   })
   map.on('moveend', () => {
-    if (!framing) camera.current = { center: map.getCenter(), zoom: map.getZoom() }
+    if (!framing) camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom() }
   })
   map.on('load', () => {
     if (camera.current) map.jumpTo(camera.current)
@@ -130,7 +131,7 @@ export function useExpanded(ref) {
 }
 
 // The static SVG remains usable before the module loads and on non-WebGL devices.
-export function SurveyMap({ data, detail = false, pick, children, tools, expansion }) {
+export function SurveyMap({ data, detail = false, view = 'ground', pick, children, tools, expansion }) {
   const ref = useRef(null)
   const onPick = useRef(pick)
   onPick.current = pick
@@ -138,10 +139,11 @@ export function SurveyMap({ data, detail = false, pick, children, tools, expansi
   const [ready, setReady] = useState(false)
   const localExpansion = useExpanded(ref)
   const expand = expansion || localExpansion
-  const camera = useRef(null)
+  const camera = useRef(data.reading[view + 'Camera'] ?? null)
   useEffect(() => {
     const host = ref.current
     let near = false
+    data.cameras[view] = camera
     function dispose() {
       instance.current?.remove()
       instance.current = null

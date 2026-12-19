@@ -85,7 +85,28 @@ const sprites = Array.from({ length: sheet.width / tile }, (_, i) => {
 })
 const canvas = createCanvas(1, 1)
 for (const mode of ['bare', 'peaks', 'forest', 'plan']) {
-  drawRelief(canvas, data, mode, sprites)
+  const { colors, vegetation } = drawRelief(canvas, data, mode, sprites)
+  if (mode === 'bare' || mode === 'forest') save(mode+'.rgb', colors)
+  if (vegetation) {
+    // Little-endian centimetres. The live and static views share one placement pass.
+    const points = [...vegetation.peaks, ...vegetation.cover]
+    const terrain = Buffer.alloc(size*size*2 + points.length*10)
+    data.ground.forEach((cm, i) => terrain.writeUInt16LE(cm - 90000, i*2))
+    points.forEach(({x,z,height,width,variant,shaded}, i) => {
+      const start = size*size*2 + i*10
+      ;[x,z,height,width].forEach((m,j)=>terrain.writeUInt16LE(Math.round(m*100), start+2*j))
+      terrain.writeUInt16LE(variant+(shaded ? sprites.length : 0), start+8)
+    })
+    save('terrain.bin',terrain)
+    for (const patch of [true,false]) {
+      const atlas = createCanvas(sprites.length*96,192)
+      const context = atlas.getContext('2d')
+      sprites.forEach((sprite, i) => context.drawImage(sprite,
+        0, patch ? sprite.height*.07 : 0, sprite.width, sprite.height*(patch ? .7 : 1),
+        i*96+1,0,94,192))
+      save(patch ? 'cover.webp' : 'trees.webp', atlas.toBuffer('image/webp',94))
+    }
+  }
   save(mode + '.webp', canvas.toBuffer('image/webp', 90))
 }
 

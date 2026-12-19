@@ -44,15 +44,17 @@ Repeat the scene for each chapter. Keep IDs unique and stable for bookmarks. A s
 
 ## Connect PGMaps Projects
 
-For a geographic story, copy the `project` structure in [forest-inventory.json](../src/stories/forest-inventory.json). Supply the story owner, revision date, status, PGMaps theme, metrics, map, places and styled layers. Each layer names a local GeoJSON asset. Add `visibleLayerIds`, a camera with longitude first and optional `placeIds` and highlights to each scene. The build creates two importable `story-map-v1` files from the same chapter text. The exported map uses geographic layers in place of the website’s custom controls.
+For a geographic story, copy the `project` structure in [forest-inventory.json](../src/stories/forest-inventory.json). Supply the story owner, revision date, status, PGMaps theme, metrics, map, places and styled layers. Each layer names a local GeoJSON asset. Add `visibleLayerIds`, a camera with longitude first and optional `placeIds` and highlights to each scene. The build creates one bilingual `story-map-v1` file and preserves the two standalone editions. The bilingual file contains a single set of layers and camera positions. Keep each chapter’s `id` stable. GeoToolkit generates translation keys from it and checks that every translated field has a matching English source. The exported map uses geographic layers in place of the website’s custom controls.
 
-Use **Download map project** at the end of the page. In [PGMaps Projects](https://pgmaps.ahmadjalil.com/projects), choose **Import project package**, select the JSON and choose **Enter Project**. This adds a local project in that browser. Publication in PGMaps’ public catalogue is separate. Project layers require HTTPS and cross-origin access. Exports use ddcnorth.com in production and the deployment URL on Cloudflare preview builds. The website reader itself uses local files.
+Choose the EN + FR download at the end of the story. Use a standalone edition for an older reader. In [PGMaps Projects](https://pgmaps.ahmadjalil.com/projects), choose **Import project package**, select the JSON and choose **Enter Project**. This adds a local project in that browser. Publication in PGMaps’ public catalogue is separate. Project layers require HTTPS and cross-origin access. Exports use ddcnorth.com in production and the deployment URL on Cloudflare preview builds. The website reader itself uses local files.
 
 With a configured PGMaps checkout, audit each export using its [project builder](https://github.com/ahzs645/PGMaps/tree/62a8de0604cbe3d6ea727f79534f0d4086e93ee6/.agents/skills/pgmaps-project-builder). Verify the map and each chapter in the imported project.
 
 ## Maintain the reader and survey
 
-The site uses [GeoToolkit](https://github.com/ahzs645/geo-toolkit/tree/424cf72ef48aa883a7c3a4d720edacf096e10fa8) at the same revision as the PGMaps example. The unmodified MIT sources in `scripts/stories/vendor/` are `src/stories/sceneController.ts`, `src/ui/map-swipe.tsx`, `src/map/map-fit.ts` and `src/map/map-scale.ts`. The local esbuild setup uses Preact compatibility, as the homepage globe does. Keep the generated bundle, map runtime and license notice in Git.
+The site pins [GeoToolkit](https://github.com/ahzs645/geo-toolkit) in `scripts/stories/geo-toolkit`. The reader imports the scene controller, map framing, scale, comparison slider, renderer picker and 3D layers directly. To update, check out a tested toolkit commit in that submodule and stage the pointer with the regenerated files. `scripts/stories/language.mjs` is generated for dependency-free static builds. Do not edit it or the browser bundles by hand.
+
+The renderer list in `compare.jsx` uses the shared `RendererChoiceField`, `useStoredEnginePreference` and `rendererOrder`. Automatic tries interactive 3D when available. Static uses matching images and skips loading Three.js. A failed WebGL context leaves the slider and static images available. In the live view drag to orbit, right-drag to pan and use the zoom controls. Expand on a touch screen for one-finger rotation and two-finger pan and zoom. The two sides use a single camera. `forest-3d.js` decodes the fixed-width survey assets and supplies them to `createLocalMesh` and `createVegetationLayer`. Change the measurement filters only in `relief.mjs` and regenerate both outputs together.
 
 The map loads MapLibre GL JS on demand from `assets/story-map/`. The georeferenced canopy uses the four survey corners in clockwise order from the northwest. The overlays project the metre grid using the northwest, northeast and southwest corners for this small area. GeoToolkit fits the survey or selected plot and calculates the scale at the current latitude. The reader only needs the local survey and canopy image. When WebGL is unavailable it keeps the SVG panels and selection controls. Test the map on both sides of a comparison and verify the scale, reset and expanded mode. Use two fingers to move the embedded map on touchscreens, or expand it to pan with one finger.
 
@@ -63,6 +65,8 @@ The forest comparison uses the same camera in all three views. There is one Smar
 Only changes to the interactive reader or survey need the following extra steps. The committed `scripts/stories/crowns.png` contains eight pre-rendered views, so refreshing the survey works without a GPU or another repository.
 
 ```sh
+git submodule update --init scripts/stories/geo-toolkit
+# Use Node 24 for the survey generator.
 npm ci --prefix scripts/stories
 npm run survey --prefix scripts/stories
 npm run build --prefix scripts/stories

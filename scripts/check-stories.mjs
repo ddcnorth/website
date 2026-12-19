@@ -1,3 +1,4 @@
+import {storyText, readStoryLanguages} from './stories/language.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -79,3 +80,24 @@ for (const lang of ['en', 'fr']) {
     });
   }
 }
+
+const bilingual = json('stories/forest-inventory/forest-inventory.json');
+const french = json('fr/stories/forest-inventory/forest-inventory-fr.json');
+const english = json('stories/forest-inventory/forest-inventory-en.json');
+assert.deepEqual(bilingual.scenes, english.scenes);
+assert.deepEqual(bilingual.workspace, english.workspace);
+const {translations} = readStoryLanguages(bilingual, bilingual);
+assert.deepEqual({...storyText(bilingual), ...translations.fr}, storyText(french));
+assert.equal(translations.fr['scenes/timber/label'], 'Bois');
+assert.equal(translations.fr['workspace/layers/timber/labelProperty'], 'timberLabelFr');
+
+const terrain = readFileSync(folder+'terrain.bin');
+const lower = canopy.filter(cm => cm > 300 && cm <= 1000).length;
+assert.equal(terrain.length, 2*size*size + 10*(data.trees.length + lower));
+for (const name of ['bare','forest']) assert.equal(readFileSync(folder+name+'.rgb').length, size*size*3);
+data.trees.forEach(({xy:[x,y],height,area}, i) => {
+  const offset = 2*size*size + 10*i;
+  for (const [j,metres] of [x,y,height,2*Math.sqrt(area/Math.PI)].entries()) {
+    assert.equal(terrain.readUInt16LE(offset + j*2), Math.round(metres*100));
+  }
+});

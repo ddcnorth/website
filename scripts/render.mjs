@@ -1,3 +1,4 @@
+import {storyText, readStoryLanguages} from './stories/language.mjs';
 import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
@@ -104,6 +105,13 @@ for (const lang of ['en', 'fr']) {
     const { slug } = story;
     if (story.project) {
       const pkg = projectPackage(story, lang, preview);
+      if (lang === 'en') {
+        const french = projectPackage(await loadStory(name, 'fr'), 'fr', preview);
+        const english = storyText(pkg);
+        const fr = Object.fromEntries(Object.entries(storyText(french)).filter(([key, value]) => english[key] !== value));
+        const combined = { ...pkg, slug: `ddcnorth-${slug}`, ...readStoryLanguages(pkg, {defaultLocale:'en', translations:{fr}}) };
+        await emit(`stories/${slug}/${slug}.json`, JSON.stringify(combined, null, 2) + '\n');
+      }
       await emit(`${locale}stories/${slug}/${slug}-${lang}.json`, JSON.stringify(pkg, null, 2) + '\n');
     }
     const escaped = JSON.parse(JSON.stringify(story), escapeText);
