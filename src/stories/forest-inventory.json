@@ -44,7 +44,7 @@
         "alt": { "en": "Oblique view of the nine-hectare survey with a dense canopy and several gaps.", "fr": "Vue oblique de neuf hectares de forêt dense parsemée de trouées." },
         "compare": "bare.webp",
         "alternate": "peaks.webp",
-        "alternateLabel": { "en": "Peaks over 10 m", "fr": "Cimes de plus de 10 m" },
+        "alternateLabel": { "en": "Peaks over 10 m", "fr": "Cimes de plus de 10 m" },
         "left": { "en": "Canopy", "fr": "Canopée" },
         "right": { "en": "Bare ground", "fr": "Sol nu" }
       },
