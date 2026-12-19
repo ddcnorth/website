@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Layers, names } from './layers'
-import { followGround, viewAt } from './ground-scroll.mjs'
+import { ScaleMark } from '@pgmaps/geo-toolkit/map/ScaleMark'
+import { scaleBarFor } from '@pgmaps/geo-toolkit/map/map-scale'
+import { bindStoryScroll } from '@pgmaps/geo-toolkit/stories/scrollTrack'
+import { groundTrack, viewAt } from './ground-scroll.mjs'
 import { examples } from './surface-grid.mjs'
 import { Expand, SurveyMap, useExpanded } from './map'
 import { MapSwipe } from '@pgmaps/geo-toolkit/ui/map-swipe'
@@ -36,7 +39,8 @@ const revision = new URL(document.currentScript?.src || location.href).search
 export function Relief({ data, image, left, right, compare, alternate, alternateLabel, steps }) {
   const ref = useRef(null)
   const host = useRef(null)
-  const flatPose = useRef(null)
+  const [zoom, setZoom] = useState(0)
+  const bar = zoom ? scaleBarFor(1 / zoom, 80) : null
   const track = useRef(null)
   const wasGuided = useRef(false)
   const progress = useRef(1)
@@ -129,10 +133,10 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
       // When compact controls replace the scroll sequence, keep this chapter on screen.
       if (leaving && location.hash === '#' + chapter.id)
         chapter.scrollIntoView({ block: 'start', behavior: 'instant' })
-      seek(index < 0 ? 1 : index)
+      seek(index < 0 ? (steps ? 0 : 1) : index)
       return
     }
-    const path = followGround(ref.current, seek)
+    const path = bindStoryScroll(groundTrack(ref.current, seek))
     track.current = path
     function restore() {
       if (location.hash === '#' + chapter.id && index >= 0) path.go(index, 'instant')
@@ -163,7 +167,14 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
     import(module.href)
       .then((lib) => {
         abort.signal.throwIfAborted()
-        return lib.createForest(host.current, data, image.alt, fail, abort.signal, flatPose, select)
+        return lib.createForest(host.current, data, image.alt, fail, abort.signal, {
+          select,
+          onScale: setZoom,
+          inspect(point) {
+            select(point)
+            change('layers')
+          },
+        })
       })
       .then((view) => {
         if (abort.signal.aborted) return
@@ -179,6 +190,12 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
       setFailed(false)
     }
   }, [live, data])
+  useLayoutEffect(() => {
+    viewer?.setMap(
+      mapLayer,
+      map ? names[mapLayer] || left : layers ? t('Survey layers', 'Couches du relevé') : image.alt,
+    )
+  }, [viewer, mapLayer, mode])
   useEffect(() => {
     viewer?.compare(position, switched, expand.expanded)
   }, [viewer, position, switched, expand.expanded])
@@ -198,13 +215,17 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
           </button>
         </div>
       )}
-      {data && (map || guided) && (
+      {data && map && !viewer && webgl && !failed && (
+        <div class="plan-placeholder">
+          <img src={planImage} alt={names[mapLayer] || left} />
+        </div>
+      )}
+      {data && map && !viewer && (!webgl || failed) && (
         <div class="ground-plan" inert={!map}>
           <SurveyMap
             data={data}
             expansion={expand}
             planImage={planImage}
-            flatPose={flatPose}
             pick={(x, y) => {
               select([Math.floor(x), Math.floor(y)])
               change('layers')
@@ -231,7 +252,20 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
         </div>
       )}
       <div class="forest-scene" ref={host} />
-      {!map && (
+      {map && viewer && (
+        <>
+          {bar && (
+            <span class="distance" aria-hidden="true">
+              <ScaleMark bar={bar} />
+            </span>
+          )}
+          <div class="map-caption">
+            <strong>{names[mapLayer] || left}</strong>
+            <span>{t('Pick a point to see its layers', 'Choisir un point pour voir ses couches')}</span>
+          </div>
+        </>
+      )}
+      {(!map || viewer) && (
         <div class="map-tools">
           <Expand {...expand} />
           {viewer && !layers && (

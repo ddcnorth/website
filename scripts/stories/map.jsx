@@ -28,18 +28,18 @@ const locale = fr ? {
 
 // The raster and all vector overlays share one camera. Project the survey's
 // metre grid onto the same three anchors on every frame, including resize.
-function createMap({ Map }, host, data, detail, onPick, onReady, camera, planImage, flatPose) {
+function createMap({ Map }, host, data, detail, onPick, onReady, camera, planImage) {
   const container = host.querySelector('.basemap')
   const scale = host.querySelector('.distance')
   const { size, corners } = data
-  const plan = new URL(planImage, location.href)
   const map = new Map({
     container, locale, center: corners[0], zoom: 16, maxZoom: 22, minZoom: 14,
     attributionControl: false, renderWorldCopies: false, cooperativeGestures: true,
     dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0,
-    style: {
+    bearingSnap: 0,
+    style: detail ? { version: 8, sources: {}, layers: [] } : {
       version: 8,
-      sources: { canopy: { type: 'image', url: plan.href, coordinates: corners } },
+      sources: { canopy: { type: 'image', url: new URL(planImage, location.href).href, coordinates: corners } },
       layers: [{ id: 'canopy', type: 'raster', source: 'canopy', paint: { 'raster-fade-duration': 0 } }],
     },
   })
@@ -53,6 +53,9 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
     framing = true
     camera.current = null
     fitMapToPoints(map, target, { minSpan: 0, pad: detail ? .17 : .015, padding: 12, maxZoom: 21, duration: 0 })
+    // Keep the survey axes horizontal, including after a reset or resize.
+    const a = map.project(nw), b = map.project(ne)
+    map.setBearing(map.getBearing() + Math.atan2(b.y-a.y, b.x-a.x) * 180 / Math.PI)
     framing = false
   }
   let matrix
@@ -60,13 +63,6 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
     const [a,b,c] = [nw, ne, sw].map(p => map.project(p))
     matrix = new DOMMatrix([(b.x-a.x)/size,(b.y-a.y)/size,(c.x-a.x)/size,(c.y-a.y)/size,a.x,a.y])
     host.style.setProperty('--grid-transform', matrix.toString())
-    if (flatPose) {
-      const centre = matrix.inverse().transformPoint({x:container.clientWidth/2,y:container.clientHeight/2})
-      flatPose.current = {
-        centre: [centre.x, centre.y], angle: Math.atan2(matrix.b, matrix.a),
-        zoom: Math.hypot(matrix.a, matrix.b), moved: !!camera.current,
-      }
-    }
     const y = container.clientHeight / 2
     const bar = scaleBarFor(greatCircleMeters(map.unproject([0,y]), map.unproject([80,y])) / 80, 80)
     if (bar) {
@@ -81,8 +77,7 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
   })
   map.on('moveend', () => {
     if (!framing) {
-      camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom() }
-      if (flatPose?.current) flatPose.current.moved = true
+      camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom(), bearing: map.getBearing() }
     }
   })
   map.on('load', () => {
@@ -141,7 +136,7 @@ export function useExpanded(ref) {
 }
 
 // The static SVG remains usable before the module loads and on non-WebGL devices.
-export function SurveyMap({ data, detail = false, view = 'ground', pick, children, tools, expansion, planImage = data.plan, flatPose }) {
+export function SurveyMap({ data, detail = false, view = 'ground', pick, children, tools, expansion, planImage = data.plan }) {
   const ref = useRef(null)
   const onPick = useRef(pick)
   onPick.current = pick
@@ -164,7 +159,7 @@ export function SurveyMap({ data, detail = false, view = 'ground', pick, childre
       near = entry.isIntersecting
       if (!near) return dispose()
       loadMap().then(lib => {
-        if (near && !instance.current) instance.current = createMap(lib, host, data, detail, onPick, setReady, camera, planImage, flatPose)
+        if (near && !instance.current) instance.current = createMap(lib, host, data, detail, onPick, setReady, camera, planImage)
       }).catch(() => observer.disconnect())
     }, { rootMargin: '40% 0px' })
     observer.observe(host)
