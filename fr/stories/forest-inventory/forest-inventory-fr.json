@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "slug": "ddcnorth-forsite-fr",
+  "slug": "ddcnorth-forest-inventory-fr",
   "kind": "map-story",
   "title": "Ce que cache la canopée",
   "region": "Quesnel (C.-B.)",
-  "summary": "Un relevé laser a permis de repérer 1 821 cimes sur neuf hectares de forêt. Où l’équipe de terrain devrait-elle chercher les arbres qui ont pu passer inaperçus ?",
-  "sourceNote": "Ce récit indépendant reprend l’exemple de Quesnel de l’atelier Forsite de PGMaps. Le relief représente la tuile 093B096 de LidarBC de mai 2024 avec un éclairage et des couleurs simulés. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes.",
+  "summary": "Un relevé laser a permis de repérer 1 821 cimes à plus de 10 mètres du sol sur neuf hectares de forêt. Où l’équipe de terrain devrait-elle chercher les arbres qui ont pu passer inaperçus ?",
+  "sourceNote": "Le relevé couvre neuf hectares près de Quesnel sur la tuile 093B096 de LidarBC, acquise en mai 2024. Le relief utilise des mesures de hauteur espacées d’un mètre. Les arbres illustrés reprennent la position, la hauteur et la superficie estimée du houppier de chaque cime détectée au-dessus de 10 mètres. Le feuillage plus bas suit les hauteurs mesurées de plus de 3 mètres à 10 mètres inclusivement. Il peut s’agir de jeunes arbres, d’arbustes ou de branches. Les formes et les couleurs ne permettent pas de distinguer les essences. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes.",
   "owner": "DDC North Inc.",
   "updated": "2026-12-19",
   "status": "Exemple pratique",
@@ -21,10 +21,6 @@
     }
   ],
   "links": [
-    {
-      "label": "Atelier Forsite",
-      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?site=quesnel"
-    },
     {
       "label": "Contient des renseignements visés par la Licence du gouvernement ouvert de la Colombie-Britannique",
       "href": "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
@@ -71,7 +67,8 @@
       "title": "Partir du sol",
       "text": "Cette parcelle mesure 300 mètres de côté. Le dénivelé dépasse 32 mètres. La cime d’un arbre au sommet de la pente peut donc dépasser celle d’un arbre plus grand situé en contrebas.",
       "paragraphs": [
-        "Certaines impulsions laser traversent les branches et atteignent le sol. En soustrayant l’altitude du sol de celle de la canopée, mètre par mètre, on obtient la hauteur de la végétation."
+        "Certaines impulsions laser traversent les branches et atteignent le sol. En soustrayant l’altitude du sol de celle de la canopée, mètre par mètre, on obtient la hauteur de la végétation.",
+        "Regardez le coin le plus proche de vous. Dans ce carré de 50 mètres de côté, seules cinq cimes dépassent 10 mètres. Le feuillage de 3 à 10 mètres de haut y couvre pourtant 1 450 mètres carrés."
       ],
       "visibleLayerIds": [
         "survey"
@@ -90,7 +87,7 @@
     {
       "label": "Cimes",
       "title": "Compter les cimes",
-      "text": "Chaque point pâle marque un sommet local de la canopée. La plus haute cime s’élève à 38,8 mètres du sol. Son houppier couvre environ 104 mètres carrés.",
+      "text": "Chaque point pâle indique une cime à plus de 10 mètres du sol. La plus haute cime s’élève à 38,8 mètres du sol. Son houppier couvre environ 104 mètres carrés.",
       "paragraphs": [
         "Le relevé a permis de repérer 1 821 sommets. Deux houppiers voisins peuvent se confondre et un grand arbre peut en cacher un plus petit. Regardez la cellule H024 en bordure ouest."
       ],
@@ -194,7 +191,7 @@
   "files": [
     {
       "label": "Ce que cache la canopée",
-      "detail": "PGMaps · story-map-v1"
+      "detail": "story-map-v1"
     }
   ],
   "workspace": {
@@ -223,7 +220,7 @@
       },
       {
         "id": "peak",
-        "label": "T96673 · 38.8 m",
+        "label": "T96673 · 38,8 m",
         "coordinates": [
           -122.8046478,
           52.9917069
@@ -248,7 +245,7 @@
         "id": "survey",
         "labelProperty": "id",
         "fillColor": "#288674",
-        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/cells.geojson"
       },
       {
         "idProperty": "id",
@@ -257,9 +254,9 @@
         "lineOpacity": 0.65,
         "lineWidth": 0.45,
         "id": "peaks",
-        "labelProperty": "name",
+        "labelProperty": "nameFr",
         "fillColor": "#FFFFFF",
-        "data": "https://ddcnorth.com/assets/stories/forsite/peaks.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/peaks.geojson"
       },
       {
         "idProperty": "id",
@@ -270,7 +267,7 @@
         "id": "candidates",
         "labelProperty": "name",
         "fillColor": "#FF8545",
-        "data": "https://ddcnorth.com/assets/stories/forsite/candidates.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/candidates.geojson"
       },
       {
         "idProperty": "id",
@@ -279,7 +276,7 @@
         "lineOpacity": 0.65,
         "lineWidth": 0.7,
         "id": "timber",
-        "labelProperty": "timberLabel",
+        "labelProperty": "timberLabelFr",
         "fillColor": "#389981",
         "category": {
           "property": "timber",
@@ -292,7 +289,7 @@
           },
           "fallback": "#d7dce1"
         },
-        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/cells.geojson"
       },
       {
         "idProperty": "id",
@@ -301,7 +298,7 @@
         "lineOpacity": 0.65,
         "lineWidth": 0.7,
         "id": "carbon",
-        "labelProperty": "carbonLabel",
+        "labelProperty": "carbonLabelFr",
         "fillColor": "#4187b2",
         "category": {
           "property": "carbon",
@@ -314,7 +311,7 @@
           },
           "fallback": "#d7dce1"
         },
-        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/cells.geojson"
       }
     ]
   }

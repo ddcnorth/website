@@ -1,4 +1,3 @@
-const projects = 'https://pgmaps.ahmadjalil.com/projects';
 const arrow = '<svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>';
 const number = index => String(index + 1).padStart(2, '0');
 
@@ -24,7 +23,6 @@ ${stories.map(story => `      <article>
           </div>
         </a>
       </article>`).join('\n')}
-      <div class="collection-end"><a class="text-link" href="${projects}">${ui.projects} ${arrow}</a></div>
     </div>`,
   };
 }
@@ -37,34 +35,34 @@ export function article(story, ui, root, lang) {
     content: `    <article class="story" data-assets="${folder}">
       <div class="story-heading">
         <div class="wrap">
-          <div class="story-title">
-            <h1>${title}<span class="period">.</span></h1>
-            <button class="info-open" type="button" aria-label="${ui.info}" title="${ui.info}" aria-haspopup="dialog" aria-controls="story-info" hidden>
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M11 11h1v5h1M12 7.5v.2"/></svg>
-            </button>
-          </div>
+          <h1>${title}<span class="period">.</span></h1>
           <p>${summary}</p>
         </div>
       </div>
       <nav class="chapters" aria-label="${ui.chapters}">
         <div class="wrap">
+          <div class="chapter-links">
 ${scenes.map((s, i) => `          <a href="#${s.id}"><span aria-hidden="true">${number(i)}</span> <span>${s.label}</span></a>`).join('\n')}
+          </div>
+          <button class="info-open" type="button" aria-label="${ui.info}" title="${ui.info}" aria-haspopup="dialog" aria-controls="story-info" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M11 11h1v5h1M12 7.5v.2"/></svg>
+          </button>
         </div>
       </nav>
-      <div class="wrap">
-${scenes.map(({ id, title, text, paragraphs = [], media, href, visibleLayerIds = [] }, i) => `        <section class="chapter section" id="${id}" aria-labelledby="${id}-title" data-layers="${visibleLayerIds.join(' ')}">
+      <div class="chapter-list">
+${scenes.map(({ id, title, text, paragraphs = [], media, href, visibleLayerIds = [] }, i) => `        <section class="chapter section" data-side="${media.side === 'left' ? 'left' : 'right'}" id="${id}" aria-labelledby="${id}-title" data-layers="${visibleLayerIds.join(' ')}">
+          <figure class="chapter-art"${media.panel ? ` data-panel="${media.panel}"` : ''}${media.compare ? ` data-compare="${folder}${media.compare}" data-left="${media.left}" data-right="${media.right}"` : ''}${media.alternate ? ` data-alternate="${folder}${media.alternate}" data-alternate-label="${media.alternateLabel}"` : ''}>
+            <div class="story-image">
+              <img src="${folder}${media.image}" alt="${media.alt}"${i ? ' loading="lazy"' : ''}>${media.compare ? `
+              <img src="${folder}${media.compare}" alt="${media.right}">` : ''}
+            </div>
+          </figure>
           <div class="chapter-copy">
             <p class="story-label">${number(i)} / ${scenes[i].label}</p>
             <h2 id="${id}-title">${title}</h2>
 ${[text, ...paragraphs].map(p => `            <p>${p}</p>`).join('\n')}${href ? `
             <a class="text-link exercise" href="${href}" target="_blank" rel="noopener">${ui.exercise} ${arrow}</a>` : ''}
           </div>
-          <figure class="chapter-art"${media.panel ? ` data-panel="${media.panel}"` : ''}${media.compare ? ` data-compare="${folder}${media.compare}" data-left="${media.left}" data-right="${media.right}"` : ''}>
-            <div class="story-image">
-              <img src="${folder}${media.image}" alt="${media.alt}"${i ? ' loading="lazy"' : ''}>${media.compare ? `
-              <img src="${folder}${media.compare}" alt="${media.right}">` : ''}
-            </div>
-          </figure>
         </section>`).join('\n')}
       </div>
       <section class="story-close section">
@@ -75,7 +73,7 @@ ${[text, ...paragraphs].map(p => `            <p>${p}</p>`).join('\n')}${href ? 
             <a class="text-link" href="../">${ui.return} ${arrow}</a>
           </div>
 ${story.project ? `          <div class="project-import">
-            <a class="text-link" href="${projects}">${ui.projects} ${arrow}</a>
+            <h3>${ui.projects}</h3>
             <p>${ui.import}</p>
             <a class="text-link" download href="${slug}-${lang}.json">${ui.download} (.json)</a>
           </div>` : ''}
@@ -84,6 +82,9 @@ ${story.project ? `          <div class="project-import">
           <summary class="text-link">${ui.info}</summary>
           <div class="info-body">
             <p><strong>${story.series}</strong><br>${story.region}</p>
+            <p>${lang === 'en'
+              ? `<a class="chapter-language" lang="fr" hreflang="fr" href="${root}fr/stories/${slug}/">Lire ce chapitre en français</a>`
+              : `<a class="chapter-language" lang="en" hreflang="en" href="${root}stories/${slug}/">Read this chapter in English</a>`}</p>
             <h3>${ui.sources}</h3>
             <p>${story.sourceNote}</p>
 ${story.links.map(link => `            <p><a href="${link.href}">${link.label}</a></p>`).join('\n')}
@@ -116,7 +117,7 @@ export function projectPackage(story, lang, origin = 'https://ddcnorth.com') {
     version: 1, slug: `ddcnorth-${slug}-${lang}`, kind: 'map-story', title, region, summary,
     sourceNote, ...metadata, links, details: [conclusion],
     layers: layers.map(({ id, label }) => ({ id, label, type: 'boundary', checked: scenes[0].visibleLayerIds.includes(id) })),
-    scenes, files: [{ label: title, detail: 'PGMaps · story-map-v1' }],
+    scenes, files: [{ label: title, detail: 'story-map-v1' }],
     workspace: {
       type: 'story-map', schema: 'story-map-v1', accent: '#0b2b4a', map, places,
       options: { layout: 'sidecar', sidecarVariant: 'docked', storyCover: false, chapterNavigation: true, sectionUrl: true },

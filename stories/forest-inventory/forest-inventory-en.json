@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "slug": "ddcnorth-forsite-en",
+  "slug": "ddcnorth-forest-inventory-en",
   "kind": "map-story",
   "title": "What the canopy hides",
   "region": "Quesnel, BC",
-  "summary": "A laser survey picked out 1,821 treetops in nine hectares of forest. Where should a field crew look for trees the survey may have missed?",
-  "sourceNote": "This independent walkthrough uses the Quesnel example from the PGMaps Forsite workshop. The relief shows LidarBC tile 093B096 from May 2024 with simulated light and colour. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots.",
+  "summary": "A laser survey picked out 1,821 treetops over 10 metres tall in nine hectares of forest. Where should a field crew look for trees the survey may have missed?",
+  "sourceNote": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots.",
   "owner": "DDC North Inc.",
   "updated": "2026-12-19",
   "status": "Worked example",
@@ -21,10 +21,6 @@
     }
   ],
   "links": [
-    {
-      "label": "Forsite workshop",
-      "href": "https://pgmaps.ahmadjalil.com/dev/lidar/forsite/?site=quesnel"
-    },
     {
       "label": "Contains information licensed under the Open Government Licence – British Columbia",
       "href": "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
@@ -71,7 +67,8 @@
       "title": "Start at ground level",
       "text": "This patch of forest measures 300 metres on each side. The ground rises more than 32 metres across it. A tree on the hill can reach higher than a taller tree at the bottom.",
       "paragraphs": [
-        "Some laser pulses reach the forest floor through gaps in the branches. Subtract the ground elevation from the canopy elevation at each metre and you get the height of the vegetation."
+        "Some laser pulses reach the forest floor through gaps in the branches. Subtract the ground elevation from the canopy elevation at each metre and you get the height of the vegetation.",
+        "Look at the corner closest to you. In that 50 by 50 metre square, only five peaks rise above 10 metres. Yet foliage between 3 and 10 metres high covers 1,450 square metres."
       ],
       "visibleLayerIds": [
         "survey"
@@ -90,7 +87,7 @@
     {
       "label": "Treetops",
       "title": "Count the peaks",
-      "text": "Each pale dot marks a local peak in the canopy. The highest rises 38.8 metres above the ground. Its crown covers an estimated 104 square metres.",
+      "text": "Each pale dot marks a canopy peak over 10 metres above the ground. The highest rises 38.8 metres above the ground. Its crown covers an estimated 104 square metres.",
       "paragraphs": [
         "The survey found 1,821 peaks. Two neighbouring crowns can blend into one, and a smaller tree can sit entirely under a larger one. Look at cell H024 along the western edge."
       ],
@@ -194,7 +191,7 @@
   "files": [
     {
       "label": "What the canopy hides",
-      "detail": "PGMaps · story-map-v1"
+      "detail": "story-map-v1"
     }
   ],
   "workspace": {
@@ -248,7 +245,7 @@
         "id": "survey",
         "labelProperty": "id",
         "fillColor": "#288674",
-        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/cells.geojson"
       },
       {
         "idProperty": "id",
@@ -259,7 +256,7 @@
         "id": "peaks",
         "labelProperty": "name",
         "fillColor": "#FFFFFF",
-        "data": "https://ddcnorth.com/assets/stories/forsite/peaks.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/peaks.geojson"
       },
       {
         "idProperty": "id",
@@ -270,7 +267,7 @@
         "id": "candidates",
         "labelProperty": "name",
         "fillColor": "#FF8545",
-        "data": "https://ddcnorth.com/assets/stories/forsite/candidates.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/candidates.geojson"
       },
       {
         "idProperty": "id",
@@ -292,7 +289,7 @@
           },
           "fallback": "#d7dce1"
         },
-        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/cells.geojson"
       },
       {
         "idProperty": "id",
@@ -314,7 +311,7 @@
           },
           "fallback": "#d7dce1"
         },
-        "data": "https://ddcnorth.com/assets/stories/forsite/cells.geojson"
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/cells.geojson"
       }
     ]
   }
