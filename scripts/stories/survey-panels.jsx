@@ -1,6 +1,7 @@
 import { render } from 'preact'
 import { useMemo, useState } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
+import { SurveyMap } from './map'
 import { Bars, Compare } from './compare'
 import { band, rate, scales } from './metrics.mjs'
 
@@ -9,6 +10,11 @@ const t = (en, french) => fr ? french : en
 const format = new Intl.NumberFormat(fr ? 'fr-CA' : 'en-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const value = n => format.format(n)
 const points = cell => cell.ring.join(' ')
+
+function selectPoint(event, pick) {
+  const { x, y } = event.currentTarget.getScreenCTM().inverse().transformPoint({x: event.clientX, y: event.clientY})
+  pick(x, y)
+}
 
 function Cycle({ index, items, choose, name }) {
   const move = by => choose(items[(index + by + items.length) % items.length])
@@ -23,14 +29,11 @@ function Crowns({ data, plan, chart }) {
   const [tree, select] = useState(() => trees.reduce((a, b) => a.height > b.height ? a : b))
   // Keep one path for the whole forest, then pick the nearest peak to a tap.
   const dots = useMemo(() => trees.map(({ xy: [x,y] }) => `M${x} ${y}h.01`).join(''), [trees])
-  function nearest(event) {
-    const { left, top, width } = event.currentTarget.getBoundingClientRect()
-    const x = (event.clientX - left) * size / width
-    const y = (event.clientY - top) * size / width
+  function pick(x, y) {
     const distance = peak => Math.hypot(peak.xy[0] - x, peak.xy[1] - y)
     select(trees.reduce((a, b) => distance(a) < distance(b) ? a : b))
   }
-  const map = show => <svg viewBox={`0 0 ${size} ${size}`} onClick={nearest} role="img"
+  const map = show => <svg viewBox={`0 0 ${size} ${size}`} onClick={event => selectPoint(event, pick)} role="img"
     aria-label={show ? t('Treetops', 'Cimes') : t('Canopy', 'Canopée')}>
     <image href={plan} width={size} height={size} />
     {show && <path d={dots} stroke="#f8ffda" stroke-width="2.2" stroke-linecap="round" />}
@@ -43,7 +46,9 @@ function Crowns({ data, plan, chart }) {
       { label: tree.id, amount: tree.height, display: value(tree.height) + ' m' },
       { label: t('Mean peak height', 'Hauteur moyenne des cimes'), amount: data.meanHeight, display: value(data.meanHeight) + ' m' },
     ]} />, chart)}
-    <Compare square left={map(false)} right={map(true)} leftLabel={t('Canopy', 'Canopée')} rightLabel={t('Treetops', 'Cimes')} />
+    <SurveyMap data={data} pick={pick}>{() =>
+      <Compare square left={map(false)} right={map(true)} leftLabel={t('Canopy', 'Canopée')} rightLabel={t('Treetops', 'Cimes')} />
+    }</SurveyMap>
     <div class="art-bar">
       <output><strong>{tree.id} · {value(tree.height)} m</strong><br />{t('Crown', 'Houppier')} · {tree.area} m²</output>
       <Cycle index={trees.indexOf(tree)} items={trees} choose={select} name={t('Treetop', 'Cime')} />
@@ -60,16 +65,16 @@ function Search({ data, plan, chart }) {
       { label: t('Visible peaks', 'Cimes visibles'), amount: peaks.length, display: peaks.length },
       { label: t('Estimated stems over 10 m', 'Tiges estimées de plus de 10 m'), amount: data.plot.stems, display: value(data.plot.stems) },
     ]} caption={'H024 · 400 m²'} />, chart)}
-    <div class="plot">
-      <svg viewBox="-1.85 121.26 30 30" role="img" aria-label={t('Visible peaks and locations to check', 'Cimes visibles et lieux à vérifier')}>
-        <rect x="-2" y="121" width="31" height="31" fill="#183950" />
+    <SurveyMap data={data} detail>{live => <div class="plot">
+      <svg viewBox={live ? '0 0 300 300' : '-1.85 121.26 30 30'} role="img" aria-label={t('Visible peaks and locations to check', 'Cimes visibles et lieux à vérifier')}>
+        {!live && <rect x="-2" y="121" width="31" height="31" fill="#183950" />}
         <image href={plan} width={data.size} height={data.size} />
         <polygon points={points(data.plot)} fill="#0b2b4a66" stroke="white" stroke-width=".15" />
         {peaks.map(tree => <circle key={tree.id} cx={tree.xy[0]} cy={tree.xy[1]} r=".4" fill="white" />)}
         {show && data.candidates.map(([x,y]) =>
           <path key={x + '-' + y} d={`M${x} ${y - .7}l.7 .7-.7 .7-.7-.7Z`} fill="#ff9454" stroke="#301b11" stroke-width=".1" />)}
       </svg>
-    </div>
+    </div>}</SurveyMap>
     <div class="art-bar">
       <output><strong>{peaks.length} {t('peaks', 'cimes')}</strong>{show && <><br />{data.candidates.length} {t('to check', 'à vérifier')}</>}</output>
       <button class="candidate-toggle" aria-pressed={show} onClick={() => toggle(!show)}>
@@ -97,19 +102,30 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
   }))
   const caption = timber ? null : t('Difference across the site', 'Écart pour le site') + ' · +' +
     value(data.biomass * (.5 - data.fraction)) + ' t C'
+  function pick(x, y) {
+    const cell = data.cells.find(({ ring }) => {
+      let inside = false
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [a,b] = ring[i], [c,d] = ring[j]
+        if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) inside = !inside
+      }
+      return inside
+    })
+    if (cell) choose(cell)
+  }
   const map = (canopy = false) => (
-      <svg viewBox="-1 -1 302 302" role="img" aria-label={canopy ? t('Canopy', 'Canopée') : t('Inventory cells', 'Cellules d’inventaire')}>
-        {data.cells.map(cell => <polygon key={cell.id} points={points(cell)} fill={cellColor(cell)}
-          stroke="#ffffff90" stroke-width=".45" onClick={() => choose(cell)} />)}
-        {canopy && <image href={plan} width="300" height="300" pointer-events="none" />}
+      <svg viewBox="0 0 300 300" onClick={event => selectPoint(event, pick)} role="img" aria-label={canopy ? t('Canopy', 'Canopée') : t('Inventory cells', 'Cellules d’inventaire')}>
+        {!canopy && data.cells.map(cell => <polygon key={cell.id} points={points(cell)} fill={cellColor(cell)}
+          stroke="#ffffff90" stroke-width=".45" />)}
+        {canopy && <image href={plan} width="300" height="300"  />}
         <polygon points={points(selected)} fill="none" stroke="#0b2030" stroke-width="3" pointer-events="none" />
         <polygon points={points(selected)} fill="none" stroke="#ff985f" stroke-width="1.8" pointer-events="none" />
       </svg>
   )
   return <>
     {createPortal(<Bars rows={rows} caption={caption} />, chart)}
-    {compare ? <Compare square left={map(true)} right={map()}
-      leftLabel={t('Canopy', 'Canopée')} rightLabel={t('Timber', 'Bois')} /> : <div class="plot">{map()}</div>}
+    <SurveyMap data={data} pick={pick}>{() => compare ? <Compare square left={map(true)} right={map()}
+      leftLabel={t('Canopy', 'Canopée')} rightLabel={t('Timber', 'Bois')} /> : <div class="plot">{map()}</div>}</SurveyMap>
     <div class="scale">
       {scale.colors.map((color, i) => <span key={color} style={{ borderColor: color }}>{i * scale.step}{i === 4 && '+'}</span>)}
       <span>{scale.unit}</span>
@@ -139,6 +155,7 @@ export async function enhanceSurvey(article, scenes) {
   const data = await response.json()
   data.plot = data.cells.find(cell => cell.id === data.focus)
   const plan = root + 'plan.webp'
+  data.plan = plan
   const modelled = data.cells.filter(c => c.ha && c.net != null && c.stems != null)
   data.meanVolume = modelled.reduce((sum, cell) => sum + cell.ha * cell.net, 0) /
     modelled.reduce((sum, cell) => sum + cell.ha, 0)
@@ -165,4 +182,5 @@ export async function enhanceSurvey(article, scenes) {
     }
     if (host.childElementCount) figure.replaceChildren(host)
   })
+  return data
 }

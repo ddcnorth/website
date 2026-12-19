@@ -29,8 +29,8 @@
   <script src="../../assets/config.js" defer></script>
   <script src="../../assets/header.js?v=9403aea5a136" defer></script>
   <script src="../../assets/site.js?v=db8113e0efdc" defer></script>
-  <link rel="stylesheet" href="../../assets/stories.css?v=eee3cce50388">
-  <script src="../../assets/stories.js?v=67c4e81f5bda" defer></script>
+  <link rel="stylesheet" href="../../assets/stories.css?v=ee86ecf89d44">
+  <script src="../../assets/stories.js?v=64ba66bb5f9d" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -115,8 +115,14 @@
           </button>
         </div>
       </nav>
-      <div class="wrap">
-        <section class="chapter section" id="ground" aria-labelledby="ground-title" data-layers="survey">
+      <div class="chapter-list">
+        <section class="chapter section" data-side="right" id="ground" aria-labelledby="ground-title" data-layers="survey">
+          <figure class="chapter-art" data-compare="../../assets/stories/forest-inventory/bare.webp" data-left="Canopy" data-right="Bare ground" data-alternate="../../assets/stories/forest-inventory/peaks.webp" data-alternate-label="Peaks over 10 m">
+            <div class="story-image">
+              <img src="../../assets/stories/forest-inventory/forest.webp" alt="Oblique view of the nine-hectare survey with a dense canopy and several gaps.">
+              <img src="../../assets/stories/forest-inventory/bare.webp" alt="Bare ground">
+            </div>
+          </figure>
           <div class="chapter-copy">
             <p class="story-label">01 / Ground</p>
             <h2 id="ground-title">Start at ground level</h2>
@@ -124,64 +130,58 @@
             <p>Some laser pulses reach the forest floor through gaps in the branches. Subtract the ground elevation from the canopy elevation at each metre and you get the height of the vegetation.</p>
             <p>Look at the corner closest to you. In that 50 by 50 metre square, only five peaks rise above 10 metres. Yet foliage between 3 and 10 metres high covers 1,450 square metres.</p>
           </div>
-          <figure class="chapter-art" data-compare="../../assets/stories/forest-inventory/bare.webp" data-left="Canopy" data-right="Bare ground" data-alternate="../../assets/stories/forest-inventory/peaks.webp" data-alternate-label="Peaks over 10 m">
+        </section>
+        <section class="chapter section" data-side="right" id="crowns" aria-labelledby="crowns-title" data-layers="survey peaks">
+          <figure class="chapter-art" data-panel="crowns">
             <div class="story-image">
-              <img src="../../assets/stories/forest-inventory/forest.webp" alt="Oblique view of the nine-hectare survey with a dense canopy and several gaps.">
-              <img src="../../assets/stories/forest-inventory/bare.webp" alt="Bare ground">
+              <img src="../../assets/stories/forest-inventory/crowns.webp" alt="Treetops seen from above. Cell H024 is outlined near the western edge." loading="lazy">
             </div>
           </figure>
-        </section>
-        <section class="chapter section" id="crowns" aria-labelledby="crowns-title" data-layers="survey peaks">
           <div class="chapter-copy">
             <p class="story-label">02 / Treetops</p>
             <h2 id="crowns-title">Count the peaks</h2>
             <p>Each pale dot marks a canopy peak over 10 metres above the ground. The highest rises 38.8 metres above the ground. Its crown covers an estimated 104 square metres.</p>
             <p>The survey found 1,821 peaks. Two neighbouring crowns can blend into one, and a smaller tree can sit entirely under a larger one. Look at cell H024 along the western edge.</p>
           </div>
-          <figure class="chapter-art" data-panel="crowns">
+        </section>
+        <section class="chapter section" data-side="right" id="search" aria-labelledby="search-title" data-layers="survey peaks candidates">
+          <figure class="chapter-art" data-panel="search">
             <div class="story-image">
-              <img src="../../assets/stories/forest-inventory/crowns.webp" alt="Treetops seen from above. Cell H024 is outlined near the western edge." loading="lazy">
+              <img src="../../assets/stories/forest-inventory/search.webp" alt="H024 with 19 white peaks and eight possible additional locations in orange." loading="lazy">
             </div>
           </figure>
-        </section>
-        <section class="chapter section" id="search" aria-labelledby="search-title" data-layers="survey peaks candidates">
           <div class="chapter-copy">
             <p class="story-label">03 / Hidden trees</p>
             <h2 id="search-title">A gap in the count</h2>
             <p>In cell H024, we can see 19 peaks. Based on similar plots measured in the field, the model predicts about 28 live stems taller than 10 metres in these 400 square metres.</p>
             <p>A finer search flags eight places to check. A branch can also produce a peak, so these eight stay out of the inventory totals.</p>
           </div>
-          <figure class="chapter-art" data-panel="search">
+        </section>
+        <section class="chapter section" data-side="right" id="timber" aria-labelledby="timber-title" data-layers="timber">
+          <figure class="chapter-art" data-panel="inventory">
             <div class="story-image">
-              <img src="../../assets/stories/forest-inventory/search.webp" alt="H024 with 19 white peaks and eight possible additional locations in orange." loading="lazy">
+              <img src="../../assets/stories/forest-inventory/timber.webp" alt="Net timber volume by cell. Yellow cells have the highest rates." loading="lazy">
             </div>
           </figure>
-        </section>
-        <section class="chapter section" id="timber" aria-labelledby="timber-title" data-layers="timber">
           <div class="chapter-copy">
             <p class="story-label">04 / Timber</p>
             <h2 id="timber-title">How much wood is here?</h2>
             <p>H024 holds an estimated 264 cubic metres of net timber per hectare. The average across the modelled area is 174. Counting trees alone misses the difference in their size.</p>
             <p>Multiply each cell’s rate by its area inside the survey, then add the results. That gives about 1,441 cubic metres across 8.265 of the nine hectares. Grey cells have no estimate.</p>
           </div>
+        </section>
+        <section class="chapter section" data-side="right" id="carbon" aria-labelledby="carbon-title" data-layers="carbon">
           <figure class="chapter-art" data-panel="inventory">
             <div class="story-image">
-              <img src="../../assets/stories/forest-inventory/timber.webp" alt="Net timber volume by cell. Yellow cells have the highest rates." loading="lazy">
+              <img src="../../assets/stories/forest-inventory/carbon.webp" alt="Aboveground carbon per hectare at the 47% assumption. Lighter cells store more carbon per hectare." loading="lazy">
             </div>
           </figure>
-        </section>
-        <section class="chapter section" id="carbon" aria-labelledby="carbon-title" data-layers="carbon">
           <div class="chapter-copy">
             <p class="story-label">05 / Carbon</p>
             <h2 id="carbon-title">Change one assumption</h2>
             <p>If carbon makes up 47% of dry aboveground biomass, the estimate is 477.7 tonnes of carbon. At 50%, it rises to 508.2 tonnes. The same trees stand in both maps.</p>
             <p>These estimates exclude roots and soil. They describe carbon in the trees at the time of the flight. Measuring growth would take another survey.</p>
           </div>
-          <figure class="chapter-art" data-panel="inventory">
-            <div class="story-image">
-              <img src="../../assets/stories/forest-inventory/carbon.webp" alt="Aboveground carbon per hectare at the 47% assumption. Lighter cells store more carbon per hectare." loading="lazy">
-            </div>
-          </figure>
         </section>
       </div>
       <section class="story-close section">

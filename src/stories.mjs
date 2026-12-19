@@ -49,20 +49,20 @@ ${scenes.map((s, i) => `          <a href="#${s.id}"><span aria-hidden="true">${
           </button>
         </div>
       </nav>
-      <div class="wrap">
-${scenes.map(({ id, title, text, paragraphs = [], media, href, visibleLayerIds = [] }, i) => `        <section class="chapter section" id="${id}" aria-labelledby="${id}-title" data-layers="${visibleLayerIds.join(' ')}">
-          <div class="chapter-copy">
-            <p class="story-label">${number(i)} / ${scenes[i].label}</p>
-            <h2 id="${id}-title">${title}</h2>
-${[text, ...paragraphs].map(p => `            <p>${p}</p>`).join('\n')}${href ? `
-            <a class="text-link exercise" href="${href}" target="_blank" rel="noopener">${ui.exercise} ${arrow}</a>` : ''}
-          </div>
+      <div class="chapter-list">
+${scenes.map(({ id, title, text, paragraphs = [], media, href, visibleLayerIds = [] }, i) => `        <section class="chapter section" data-side="${media.side === 'left' ? 'left' : 'right'}" id="${id}" aria-labelledby="${id}-title" data-layers="${visibleLayerIds.join(' ')}">
           <figure class="chapter-art"${media.panel ? ` data-panel="${media.panel}"` : ''}${media.compare ? ` data-compare="${folder}${media.compare}" data-left="${media.left}" data-right="${media.right}"` : ''}${media.alternate ? ` data-alternate="${folder}${media.alternate}" data-alternate-label="${media.alternateLabel}"` : ''}>
             <div class="story-image">
               <img src="${folder}${media.image}" alt="${media.alt}"${i ? ' loading="lazy"' : ''}>${media.compare ? `
               <img src="${folder}${media.compare}" alt="${media.right}">` : ''}
             </div>
           </figure>
+          <div class="chapter-copy">
+            <p class="story-label">${number(i)} / ${scenes[i].label}</p>
+            <h2 id="${id}-title">${title}</h2>
+${[text, ...paragraphs].map(p => `            <p>${p}</p>`).join('\n')}${href ? `
+            <a class="text-link exercise" href="${href}" target="_blank" rel="noopener">${ui.exercise} ${arrow}</a>` : ''}
+          </div>
         </section>`).join('\n')}
       </div>
       <section class="story-close section">

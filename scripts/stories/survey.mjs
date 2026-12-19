@@ -23,12 +23,14 @@ assert.deepEqual([size, trees.length, highest.id, peaks.length, candidates.lengt
   [300, 1821, 'T96673', 19, 8, 249])
 assert.deepEqual([area.toFixed(3), volume.toFixed(1), (biomass * fraction).toFixed(1), (biomass * .5).toFixed(1)],
   ['8.265', '1441.4', '477.7', '508.2'])
-save('survey.json', JSON.stringify({ size, trees, cells, candidates, focus, fraction, biomass }))
+
 
 // The workshop crops a 300 m square centred on (1213962, 892019) in BC Albers.
 // Local y increases southward from the upper left. GeoJSON uses longitude first.
 const albers = proj4('+proj=aea +lat_1=50 +lat_2=58.5 +lat_0=45 +lon_0=-126 +x_0=1000000 +y_0=0 +datum=NAD83 +units=m +no_defs', 'EPSG:4326')
 const project = ([x, y]) => albers.forward([1213812 + x, 892169 - y]).map(n => +n.toFixed(7))
+const corners = [[0, 0], [size, 0], [size, size], [0, size]].map(project)
+save('survey.json', JSON.stringify({ size, trees, cells, candidates, focus, fraction, biomass, corners }))
 console.log('Centre, H024, highest peak:', project([150, 150]), project([13.142, 136.2625]), project(highest.xy))
 const features = cells.map(cell => {
   const properties = { id: cell.id, extrapolated: cell.outside }

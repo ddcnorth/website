@@ -38,6 +38,8 @@ Start with this structure for an illustrated article. Replace the sample content
 
 Keep identifying details in `series`, `region`, `sourceNote` and `links`. These appear in the information dialog. With scripting disabled the same content is in a closed disclosure at the end. The card, main title, summary and chapter prose should be understandable without these details.
 
+Each chapter fills the viewport below the sticky chapter bar. On desktop the map stays on the right while the copy scrolls. Set `"side": "left"` inside a scene’s `media` object to reverse the columns. Phones show the map above the text. The expand control opens it directly below the chapter bar. Escape or a chapter link returns to the article.
+
 Repeat the scene for each chapter. Keep IDs unique and stable for bookmarks. A scene may add `paragraphs` (an array), `href` (an HTTPS exercise), or a second aligned image in `media.compare` with `left` and `right` labels. To switch between two comparison layers on the right, add an aligned image in `media.alternate` and its `alternateLabel`. These use the shared reader without a new bundle. The optional `media.panel` values in the forest story are specific to the Quesnel dataset.
 
 ## Connect PGMaps Projects
@@ -50,7 +52,9 @@ With a configured PGMaps checkout, audit each export using its [project builder]
 
 ## Maintain the reader and survey
 
-The site uses [GeoToolkit](https://github.com/ahzs645/geo-toolkit/tree/424cf72ef48aa883a7c3a4d720edacf096e10fa8) at the same revision as the PGMaps example. The unmodified MIT sources in `scripts/stories/vendor/` are `src/stories/sceneController.ts` and `src/ui/map-swipe.tsx`. The local esbuild setup uses Preact compatibility, as the homepage globe does. Keep the generated bundle and license notice in Git.
+The site uses [GeoToolkit](https://github.com/ahzs645/geo-toolkit/tree/424cf72ef48aa883a7c3a4d720edacf096e10fa8) at the same revision as the PGMaps example. The unmodified MIT sources in `scripts/stories/vendor/` are `src/stories/sceneController.ts`, `src/ui/map-swipe.tsx`, `src/map/map-fit.ts` and `src/map/map-scale.ts`. The local esbuild setup uses Preact compatibility, as the homepage globe does. Keep the generated bundle, map runtime and license notice in Git.
+
+The map loads MapLibre GL JS on demand from `assets/story-map/`. The georeferenced canopy uses the four survey corners in clockwise order from the northwest. The overlays project the metre grid using the northwest, northeast and southwest corners for this small area. GeoToolkit fits the survey or selected plot and calculates the scale at the current latitude. The reader only needs the local survey and canopy image. When WebGL is unavailable it keeps the SVG panels and selection controls. Test the map on both sides of a comparison and verify the scale, reset and expanded mode. Use two fingers to move the embedded map on touchscreens, or expand it to pan with one finger.
 
 The forest data is the [Quesnel export from the tech demo](https://github.com/ddcnorth/tech-demo/blob/554a592363e42bb01baa0246ec8e015f8919f60e/src/showcase/README.md#refresh-the-survey). Its compressed source records the original LidarBC URLs and the PGMaps workshop results. See [the licence](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc). After refreshing that export, copy it to `scripts/stories/quesnel.gz`. Reconcile the checks, text, map centres and colours with the new data. Survey coordinates are metres from the northwest corner in BC Albers. The diamond polygons in the PGMaps layers mark positions only. Their areas have no forestry meaning.
 

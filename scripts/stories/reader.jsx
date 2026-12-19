@@ -23,6 +23,10 @@ if (dialog.showModal) {
 
 const chapters = [...article.querySelectorAll('.chapter')]
 const languageLink = article.querySelector('.chapter-language')
+const nav = article.querySelector('.chapters')
+new ResizeObserver(() => {
+  article.style.setProperty('--story-bar', nav.offsetHeight + 'px')
+}).observe(nav)
 const links = [...article.querySelectorAll('.chapters a')]
 const scenes = chapters.map(chapter => ({ visibleLayerIds: chapter.dataset.layers.split(' ').filter(Boolean) }))
 let state = createSceneStoryState(scenes)
@@ -48,15 +52,20 @@ follow()
 addEventListener('scroll', follow, { passive: true })
 addEventListener('resize', follow)
 
+const reliefs = []
 for (const figure of article.querySelectorAll('[data-compare]')) {
   const image = figure.querySelector('img')
   const host = document.createElement('div')
-  render(<Relief image={image} {...figure.dataset} />, host)
+  const draw = data => render(<Relief image={image} data={data} {...figure.dataset} />, host)
+  reliefs.push(draw)
+  draw()
   figure.replaceChildren(host)
 }
 
 if (article.querySelector('[data-panel]')) {
-  enhanceSurvey(article, scenes).catch(() => {
+  enhanceSurvey(article, scenes).then(data => {
+    if (data) reliefs.forEach(draw => draw(data))
+  }).catch(() => {
     // The article and static maps are complete even if the data request fails.
   })
 }

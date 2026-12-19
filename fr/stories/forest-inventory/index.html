@@ -29,8 +29,8 @@
   <script src="../../../assets/config.js" defer></script>
   <script src="../../../assets/header.js?v=9403aea5a136" defer></script>
   <script src="../../../assets/site.js?v=db8113e0efdc" defer></script>
-  <link rel="stylesheet" href="../../../assets/stories.css?v=eee3cce50388">
-  <script src="../../../assets/stories.js?v=67c4e81f5bda" defer></script>
+  <link rel="stylesheet" href="../../../assets/stories.css?v=ee86ecf89d44">
+  <script src="../../../assets/stories.js?v=64ba66bb5f9d" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -115,8 +115,14 @@
           </button>
         </div>
       </nav>
-      <div class="wrap">
-        <section class="chapter section" id="ground" aria-labelledby="ground-title" data-layers="survey">
+      <div class="chapter-list">
+        <section class="chapter section" data-side="right" id="ground" aria-labelledby="ground-title" data-layers="survey">
+          <figure class="chapter-art" data-compare="../../../assets/stories/forest-inventory/bare.webp" data-left="Canopée" data-right="Sol nu" data-alternate="../../../assets/stories/forest-inventory/peaks.webp" data-alternate-label="Cimes de plus de 10 m">
+            <div class="story-image">
+              <img src="../../../assets/stories/forest-inventory/forest.webp" alt="Vue oblique de neuf hectares de forêt dense parsemée de trouées.">
+              <img src="../../../assets/stories/forest-inventory/bare.webp" alt="Sol nu">
+            </div>
+          </figure>
           <div class="chapter-copy">
             <p class="story-label">01 / Sol</p>
             <h2 id="ground-title">Partir du sol</h2>
@@ -124,64 +130,58 @@
             <p>Certaines impulsions laser traversent les branches et atteignent le sol. En soustrayant l’altitude du sol de celle de la canopée, mètre par mètre, on obtient la hauteur de la végétation.</p>
             <p>Regardez le coin le plus proche de vous. Dans ce carré de 50 mètres de côté, seules cinq cimes dépassent 10 mètres. Le feuillage de 3 à 10 mètres de haut y couvre pourtant 1 450 mètres carrés.</p>
           </div>
-          <figure class="chapter-art" data-compare="../../../assets/stories/forest-inventory/bare.webp" data-left="Canopée" data-right="Sol nu" data-alternate="../../../assets/stories/forest-inventory/peaks.webp" data-alternate-label="Cimes de plus de 10 m">
+        </section>
+        <section class="chapter section" data-side="right" id="crowns" aria-labelledby="crowns-title" data-layers="survey peaks">
+          <figure class="chapter-art" data-panel="crowns">
             <div class="story-image">
-              <img src="../../../assets/stories/forest-inventory/forest.webp" alt="Vue oblique de neuf hectares de forêt dense parsemée de trouées.">
-              <img src="../../../assets/stories/forest-inventory/bare.webp" alt="Sol nu">
+              <img src="../../../assets/stories/forest-inventory/crowns.webp" alt="Vue aérienne des cimes. La cellule H024 est délimitée près du bord ouest." loading="lazy">
             </div>
           </figure>
-        </section>
-        <section class="chapter section" id="crowns" aria-labelledby="crowns-title" data-layers="survey peaks">
           <div class="chapter-copy">
             <p class="story-label">02 / Cimes</p>
             <h2 id="crowns-title">Compter les cimes</h2>
             <p>Chaque point pâle indique une cime à plus de 10 mètres du sol. La plus haute cime s’élève à 38,8 mètres du sol. Son houppier couvre environ 104 mètres carrés.</p>
             <p>Le relevé a permis de repérer 1 821 sommets. Deux houppiers voisins peuvent se confondre et un grand arbre peut en cacher un plus petit. Regardez la cellule H024 en bordure ouest.</p>
           </div>
-          <figure class="chapter-art" data-panel="crowns">
+        </section>
+        <section class="chapter section" data-side="right" id="search" aria-labelledby="search-title" data-layers="survey peaks candidates">
+          <figure class="chapter-art" data-panel="search">
             <div class="story-image">
-              <img src="../../../assets/stories/forest-inventory/crowns.webp" alt="Vue aérienne des cimes. La cellule H024 est délimitée près du bord ouest." loading="lazy">
+              <img src="../../../assets/stories/forest-inventory/search.webp" alt="Cellule H024 avec 19 cimes en blanc et huit emplacements à vérifier en orange." loading="lazy">
             </div>
           </figure>
-        </section>
-        <section class="chapter section" id="search" aria-labelledby="search-title" data-layers="survey peaks candidates">
           <div class="chapter-copy">
             <p class="story-label">03 / Arbres cachés</p>
             <h2 id="search-title">Des arbres en moins ?</h2>
             <p>Dans la cellule H024, on distingue 19 cimes. D’après des placettes semblables mesurées sur le terrain, le modèle prévoit environ 28 tiges vivantes de plus de 10 mètres sur ces 400 mètres carrés.</p>
             <p>Une recherche plus fine signale huit endroits à vérifier. Comme une branche peut aussi former un sommet, ces huit indices restent exclus des totaux de l’inventaire.</p>
           </div>
-          <figure class="chapter-art" data-panel="search">
+        </section>
+        <section class="chapter section" data-side="right" id="timber" aria-labelledby="timber-title" data-layers="timber">
+          <figure class="chapter-art" data-panel="inventory">
             <div class="story-image">
-              <img src="../../../assets/stories/forest-inventory/search.webp" alt="Cellule H024 avec 19 cimes en blanc et huit emplacements à vérifier en orange." loading="lazy">
+              <img src="../../../assets/stories/forest-inventory/timber.webp" alt="Volume net de bois par cellule. Les taux les plus élevés sont en jaune." loading="lazy">
             </div>
           </figure>
-        </section>
-        <section class="chapter section" id="timber" aria-labelledby="timber-title" data-layers="timber">
           <div class="chapter-copy">
             <p class="story-label">04 / Bois</p>
             <h2 id="timber-title">Quel volume de bois ?</h2>
             <p>Le volume net estimé dans H024 atteint 264 mètres cubes par hectare, contre 174 en moyenne pour la zone modélisée. Un simple dénombrement des arbres ne tient pas compte de leur taille.</p>
             <p>On multiplie le volume par hectare de chaque cellule par sa superficie dans la parcelle. La somme donne environ 1 441 mètres cubes sur 8,265 des neuf hectares. Les cellules grises n’ont pas d’estimation.</p>
           </div>
+        </section>
+        <section class="chapter section" data-side="right" id="carbon" aria-labelledby="carbon-title" data-layers="carbon">
           <figure class="chapter-art" data-panel="inventory">
             <div class="story-image">
-              <img src="../../../assets/stories/forest-inventory/timber.webp" alt="Volume net de bois par cellule. Les taux les plus élevés sont en jaune." loading="lazy">
+              <img src="../../../assets/stories/forest-inventory/carbon.webp" alt="Carbone aérien par hectare à 47 %. Les cellules claires en contiennent davantage par hectare." loading="lazy">
             </div>
           </figure>
-        </section>
-        <section class="chapter section" id="carbon" aria-labelledby="carbon-title" data-layers="carbon">
           <div class="chapter-copy">
             <p class="story-label">05 / Carbone</p>
             <h2 id="carbon-title">Changer une hypothèse</h2>
             <p>Si le carbone représente 47 % de la biomasse aérienne sèche, on obtient 477,7 tonnes de carbone. À 50 %, on passe à 508,2 tonnes. Les deux cartes représentent les mêmes arbres.</p>
             <p>Ces estimations excluent les racines et le sol. Elles décrivent le carbone des arbres au moment du survol. Il faudrait un autre relevé pour mesurer la croissance.</p>
           </div>
-          <figure class="chapter-art" data-panel="inventory">
-            <div class="story-image">
-              <img src="../../../assets/stories/forest-inventory/carbon.webp" alt="Carbone aérien par hectare à 47 %. Les cellules claires en contiennent davantage par hectare." loading="lazy">
-            </div>
-          </figure>
         </section>
       </div>
       <section class="story-close section">

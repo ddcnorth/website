@@ -9,6 +9,13 @@ const folder = 'assets/stories/forest-inventory/';
 const data = json(folder + 'survey.json');
 const cells = json(folder + 'cells.geojson').features;
 assert.equal(cells.length, data.cells.length);
+assert.equal(data.corners.length, 4);
+for (const [lng, lat] of data.corners) {
+  assert(Number.isFinite(lng) && Number.isFinite(lat));
+}
+for (const file of ['maplibre-gl.mjs', 'maplibre-gl-worker.mjs', 'maplibre-gl.css']) {
+  assert(readFileSync('assets/story-map/' + file).length);
+}
 assert.equal(json(folder + 'peaks.geojson').features.length, 1821);
 assert.equal(json(folder + 'candidates.geojson').features.length, 8);
 assert.equal(data.trees.filter(t => t.cell === data.focus).length, 19);
