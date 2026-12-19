@@ -122,10 +122,14 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
     [viewer, position, switched, expand.expanded],
   )
   const planImage = data && names[mode] ? data.root + mode + '-map.webp' : data?.plan
-  const replay = viewer && !matchMedia('(prefers-reduced-motion: reduce)').matches && (
+  // Reserve space before the camera starts moving. Adding this button later
+  // can wrap the translated controls, resize the scene and stop the tilt.
+  const replay = live && !failed && !matchMedia('(prefers-reduced-motion: reduce)').matches && (
     <button
       class="lift-replay"
-      onClick={viewer.replay}
+      disabled={!viewer}
+      style={{ visibility: viewer ? 'visible' : 'hidden' }}
+      onClick={viewer?.replay}
       aria-label={t('Replay from above', 'Revoir depuis le dessus')}
       title={t('Replay from above', 'Revoir depuis le dessus')}
     >
