@@ -2,7 +2,7 @@ import {storyText, readStoryLanguages} from './stories/language.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { progressAt, viewAt } from './stories/ground-scroll.mjs';
+import { viewAt } from './stories/ground-scroll.mjs';
 import { rate, band, bandLabel, scales } from './stories/metrics.mjs';
 
 const read = file => readFileSync(file, 'utf8');
@@ -104,17 +104,16 @@ data.trees.forEach(({xy:[x,y],height,area}, i) => {
   }
 });
 
-// Scrolling can pause or reverse anywhere. Use uneven spacing to represent
-// translated text and the smaller reading area below the mobile map.
-for (const stops of [[10, 350, 860], [570, 1092, 1407]]) {
-  const [start, middle, end] = stops;
-  const at = y => progressAt(y, stops);
-  assert.deepEqual([start - 100, start, middle - 10, middle, middle + 10, end, end + 100].map(at), [0, 0, 1, 1, 1, 2, 2]);
-  assert.deepEqual(stops.map(at).map(viewAt), ['map', 'forest', 'layers']);
-  const samples = Array.from({length: end - start + 1}, (_, i) => start + i);
-  const forward = samples.map(at);
-  assert(forward.every((value, i) => !i || (value >= forward[i - 1] && value - forward[i - 1] < .01)));
-  assert.deepEqual(samples.reverse().map(at).reverse(), forward);
+assert.deepEqual([0, 1, 2].map(viewAt), ['map', 'forest', 'layers']);
+assert(data.contours.length > 0 && data.contours.every(line => line.startsWith('M') && !line.includes('NaN')));
+const plan = readFileSync(folder + 'plan.rgb');
+assert.equal(plan.length, size * size * 3);
+assert(new Set(plan).size > 100, 'The plan must carry survey colours');
+for (const cell of data.cells) {
+  // A symbol needs a non-degenerate footprint for its centroid.
+  const twiceArea = cell.ring.slice(1).reduce((sum, [x, y], i) =>
+    sum + cell.ring[i][0] * y - x * cell.ring[i][1], 0);
+  assert(Math.abs(twiceArea) > 0, cell.id);
 }
 
 // The stack, single-layer maps and first narrative example share one survey.

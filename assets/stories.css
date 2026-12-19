@@ -136,8 +136,17 @@ article:last-child > .story-card { border-bottom: 0; }
 [data-panel="crowns"] .plot svg, [data-panel="inventory"] polygon { cursor: pointer; }
 [data-panel="inventory"] polygon:hover { stroke: #ff985f; stroke-width: 2; }
 .scale { gap: 1px; align-items: end; color: var(--muted); font-size: .8rem; }
-.scale span:not(:last-child) { border-top: 9px solid; padding-top: 3px; flex: 1; }
-.scale span:last-child { margin-left: 8px; }
+.scale > span:not(:last-child) { border-top: 9px solid; padding-top: 3px; flex: 1; }
+.scale > span:last-child { margin-left: 8px; }
+.ramp {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  padding-top: 12px;
+  background-repeat: no-repeat;
+  background-size: 100% 9px;
+  font-variant-numeric: tabular-nums;
+}
 .plot-note { font-size: var(--ddc-text-sm); margin-top: 8px; }
 .story-close { background: var(--field); border-top: 1px solid var(--line); }
 .story-close p { margin-top: var(--ddc-space-12); }
@@ -313,7 +322,7 @@ body:has(#story-info[open]) { overflow: hidden; }
   inset: 0;
   overflow: hidden;
 }
-.map-frame {
+.map-frame, .relief {
   background: radial-gradient(circle, var(--line) .85px, transparent 1px) center / 15px 15px var(--map-panel);
 }
 .map-frame .basemap { visibility: hidden; }
@@ -407,13 +416,14 @@ body:has(#story-info[open]) { overflow: hidden; }
 @media (max-width: 800px) {
   .chapter-list .chapter { display: block; }
   .chapter-list .chapter-copy { min-height: 0; padding: 32px var(--gutter) 52px; }
-  .chapter-list .chapter-art { height: min(54svh, var(--story-height)); z-index: 1; box-shadow: 0 1px var(--line); }
+  .chapter-list .chapter-art { height: min(var(--map-height, 54svh), var(--story-height)); z-index: 1; box-shadow: 0 1px var(--line); }
   .chapter-art > div > .art-bar, .chapter-art .scale, :is(.ground-forest, .ground-layers) > .art-bar { margin-top: 7px; }
   .chapter-art :is(.ground-forest, .ground-layers) { padding-bottom: 10px; }
   .chapter-art > div > :last-child:not(.map-frame, .relief, .survey-map) { margin-bottom: 8px; }
   .chapter-art .plot-note { display: none; }
+  .chapter-art .inventory-note { display: block; font-size: .75rem; margin-top: 0; }
   .chapter-art .art-bar button, .chapter-art .compare-toggle { min-height: 36px; }
-  .chapter-art .compare-toggle { margin-bottom: 4px; }
+
   .chapter-art .art-bar:not(.reveal-key) { margin-bottom: 6px; }
   .map-tools, .map-mode { top: 9px; }
   .map-tools { right: 9px; }
@@ -431,7 +441,8 @@ body:has(#story-info[open]) { overflow: hidden; }
 /* Keep the inline map's space while expanded, so the next chapter link
    resolves to the same position before and after the map closes. */
 @media (max-width: 800px) and (min-height: 571px) {
-  .chapter-list .expanded::before { content: ''; display: block; height: min(54svh, var(--story-height)); }
+  .chapter-list .chapter:has([data-panel="inventory"]) { --map-height: clamp(54svh, 420px, 64svh); }
+  .chapter-list .expanded::before { content: ''; display: block; height: min(var(--map-height, 54svh), var(--story-height)); }
 }
 body:has(.chapter.expanded) { overflow: hidden; }
 .chapter-list .expanded .chapter-art {
@@ -458,16 +469,17 @@ body:has(.chapter.expanded) { overflow: hidden; }
 .relief[data-view="map"] .ground-plan,
 .relief[data-view="forest"] .ground-forest,
 .relief[data-view="layers"] .ground-layers,
-.live-3d .ground-plan, .live-3d .forest-scene { visibility: visible; }
-.live-3d .ground-plan { opacity: var(--plan-alpha, 1); }
+.live-3d .forest-scene { visibility: visible; }
+.plan-placeholder { position: absolute; inset: 6%; }
+.plan-placeholder img { width: 100%; height: 100%; object-fit: contain; }
+.relief[data-plan] > .distance { display: block; }
+.relief:not([data-plan]) > .map-caption { display: none; }
 .live-3d:not([data-comparing]) .ground-forest,
 .live-3d:not([data-sampling]) .ground-layers { visibility: hidden; }
-.live-3d:not([data-comparing]) > .map-tools button:not(:first-child) { display: none; }
-.live-3d .forest-scene { opacity: var(--scene-alpha, 0); }
+.live-3d:not([data-comparing]):not([data-plan]) > .map-tools button:not(:first-child) { display: none; }
 .live-3d :is(.ground-forest, .ground-layers) { pointer-events: none; }
 .live-3d .reveal { background: transparent; }
 .live-3d .art-bar button, .live-3d .surface-labels button { pointer-events: auto; }
-.relief[data-view="map"] .forest-scene { pointer-events: none; }
 .relief[data-view="layers"] .forest-scene canvas { cursor: crosshair; }
 .chapter-copy .story-beat { margin-top: 32px; }
 .story-beat h3 { font-size: clamp(1.45rem, 2.3vw, 2rem); margin-bottom: 14px; }
@@ -504,9 +516,6 @@ body:has(.chapter.expanded) { overflow: hidden; }
 }
 .forest-engine select { font: inherit; color: inherit; background: var(--canvas); border: 0; min-height: 30px; }
 .forest-engine span { flex-basis: 100%; }
-@media (pointer: coarse) {
-  .chapter:not(.expanded) [data-view="forest"] .forest-scene canvas { pointer-events: none; }
-}
 
 /* Ground shares a single switch between the plan, comparison and heights. */
 .map-mode {
@@ -531,6 +540,27 @@ body:has(.chapter.expanded) { overflow: hidden; }
   pointer-events: none;
 }
 .map-caption span, .sample-actions > span { color: var(--muted); }
+.chapter-art .inventory-options .map-mode {
+  position: static;
+  box-shadow: none;
+  border: 1px solid var(--rule);
+  padding: 2px;
+}
+.inventory-options .map-mode button { border: none; min-height: 34px; }
+.chapter-art .inventory-options .compare-toggle { margin: 0; padding: 0; border: none; }
+[data-panel="search"] .map-frame { background: #edf2eb; }
+.peak-plot svg:focus-visible { outline-offset: -3px; }
+@media (max-width: 800px) {
+  .chapter-art .inventory-options { margin-top: 0; }
+  .inventory-options .map-mode button, .inventory-options .cycle button { padding-inline: 8px; }
+  .inventory-options .compare-toggle { font-size: .8125rem; }
+  .map-caption { padding: 4px 7px; font-size: .75rem; bottom: 8px; right: 8px; }
+  .map-caption span { line-height: 1.2; }
+}
+@media (max-width: 360px), (max-height: 570px) {
+  .map-caption span { display: none; }
+  .inventory-options .compare-toggle { max-width: 126px; }
+}
 .sample-actions > span { flex: 1; }
 .surface-stage {
   display: grid;

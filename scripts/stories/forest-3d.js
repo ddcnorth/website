@@ -1,6 +1,6 @@
 import { ease, liftStart, mapEnd } from './ground-scroll.mjs'
 import { MOUSE, TOUCH, TextureLoader, Vector3 } from 'three'
-import { createLocalMesh, createLocalScene } from '@pgmaps/geo-toolkit/local-scene'
+import { createLocalMesh, createLocalScene, createLocalSurface } from '@pgmaps/geo-toolkit/local-scene'
 import {
   surfaces,
   level,
@@ -59,15 +59,16 @@ async function load(root, name, signal) {
 // One toolkit scene stays mounted while the reader moves between the map,
 // the forest comparison and the three survey surfaces. Each pose is a pure
 // function of the scroll position and the reader's two editable cameras.
-export async function createForest(host, data, label, lost, signal, flatPose, select) {
+export async function createForest(host, data, label, lost, signal, { select, inspect, onScale }) {
   const root = data.root
   const binary = (name) => load(root, name, signal)
   const loader = new TextureLoader()
-  const [terrain, heights, bareColors, forestColors, trees, cover] = await Promise.all([
+  const [terrain, heights, bareColors, forestColors, planColors, trees, cover] = await Promise.all([
     binary('terrain.bin'),
     binary('height.bin'),
     binary('bare.rgb'),
     binary('forest.rgb'),
+    binary('plan.rgb'),
     loader.loadAsync(root + 'trees.webp'),
     loader.loadAsync(root + 'cover.webp'),
   ])
@@ -95,65 +96,86 @@ export async function createForest(host, data, label, lost, signal, flatPose, se
   }
   const bareRGB = new Uint8Array(bareColors)
   const bare = add(createLocalMesh({ positions, indices, colors: bareRGB }))
-  const floor = add(createLocalMesh({ positions, indices, colors: new Uint8Array(forestColors) }))
+  const planRGB = new Uint8Array(planColors)
+  const terrainLayer = createLocalSurface({ positions, indices, colors: new Uint8Array(forestColors) })
+  const floor = add(terrainLayer)
+  let palette = planRGB
   const crowns = add(createVegetationLayer(points.slice(0, data.trees.length), trees, variants))
   const lower = add(createVegetationLayer(points.slice(data.trees.length), cover, variants))
-  // All three meshes start on the same measured ground. Interpolate only
-  // the visual positions. Readouts always use the unmodified survey arrays.
-  const levels = surfaces.map((name) => {
-    const { y, colors } = surfaceGrid(name, ground, canopy, n, bareRGB)
-    const mesh = add(createLocalMesh({ positions: positions.slice(), indices, colors: colors.slice() }))
-    mesh.frustumCulled = false
-    return { mesh, y, colors }
-  })
-  // Terrain vertices use the same 900 m datum as terrain.bin.
+  // All three surfaces share the 900 m datum of terrain.bin. Only visual
+  // spacing changes with scroll. Readouts use the original survey samples.
   const base = -level('ground', 900)
-  let spread = -1
+  const levels = surfaces.map((name, i) => {
+    const { y, colors } = surfaceGrid(name, ground, canopy, n, bareRGB)
+    const layer = createLocalSurface(
+      { positions, indices, colors: bareRGB },
+      i === 2 ? undefined : y.map((v) => v + base),
+    )
+    const mesh = add(layer)
+    // Delay recomputing bounds until a point is picked.
+    mesh.frustumCulled = false
+    return { mesh, colors, seek: layer.seek }
+  })
   function separate(amount) {
-    if (spread === amount) return
-    const tint = ease(amount * 4)
-    for (const [i, { mesh, y, colors }] of levels.entries()) {
-      const { position, color } = mesh.geometry.attributes
+    for (const [i, { mesh, colors, seek }] of levels.entries()) {
       mesh.position.y = ((1 - i) * stackSpacing * amount) / Math.sin(stackTilt)
-      if (i < 2) {
-        for (let j = 0; j < y.length; j++) {
-          const k = 3 * j + 1
-          position.array[k] = positions[k] + (y[j] + base - positions[k]) * amount
-        }
-        position.needsUpdate = true
-      }
-      if (i === 0 && (tint < 1 || spread < 0.25)) {
-        for (let j = 0; j < colors.length; j++) color.array[j] = bareRGB[j] + (colors[j] - bareRGB[j]) * tint
-        color.needsUpdate = true
-      }
-      // Raycasting uses the mesh bounds at the selected stage.
-      mesh.geometry.boundingBox = null
-      mesh.geometry.boundingSphere = null
+      seek(amount, colors, ease(amount * 4))
     }
-    spread = amount
   }
   let frame = 0,
     width = 0,
-    height = 0,
     selected,
     progress = -1
-  let home,
+  let overhead,
+    plan,
+    expanded = false,
+    home,
     forest,
     stack,
     split = 50,
     peaksOnly = false
   const resize = new ResizeObserver(size)
-  controls.mouseButtons.LEFT = MOUSE.ROTATE
   controls.mouseButtons.RIGHT = MOUSE.PAN
-  controls.touches.ONE = TOUCH.ROTATE
   controls.touches.TWO = TOUCH.DOLLY_PAN
-  controls.enableZoom = false
+  function interactions() {
+    const flat = progress === 0
+    const comparing = progress > 0.5 && progress < 1.06
+    controls.enabled = flat || comparing
+    controls.mouseButtons.LEFT = flat ? MOUSE.PAN : MOUSE.ROTATE
+    controls.touches.ONE = expanded ? (flat ? TOUCH.PAN : TOUCH.ROTATE) : -1
+    controls.enableRotate = comparing
+    canvas.style.touchAction = controls.enabled && expanded ? 'none' : 'pan-y'
+    canvas.tabIndex = flat ? 0 : -1
+    relief.toggleAttribute('data-comparing', comparing)
+    relief.toggleAttribute('data-sampling', progress >= sampleStart)
+    relief.toggleAttribute('data-plan', flat)
+  }
+  // Let ordinary wheel and touch movement keep driving the story.
+  function wheel(event) {
+    if (!expanded && !event.ctrlKey && !event.metaKey) event.stopImmediatePropagation()
+  }
+  function key(event) {
+    if (progress !== 0) return
+    const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+    const step = steps[event.key]
+    if (!step) return
+    event.preventDefault()
+    view.focus(
+      controls.target.clone().add(new Vector3(step[0], 0, step[1]).multiplyScalar(36 / camera.zoom)),
+      camera.zoom,
+    )
+  }
   function queue() {
     if (!frame) frame = requestAnimationFrame(draw)
   }
   function draw() {
     frame = 0
-    if (!width || progress <= 0) return
+    if (!width || progress < 0) return
+    if (progress === 0) {
+      plan = { ...overhead, target: controls.target.clone(), zoom: camera.zoom }
+      data.reading.plan = { centre: plan.target.toArray(), scale: plan.zoom / overhead.zoom }
+      onScale(camera.zoom)
+    }
     const stacked = progress > liftStart
     if (progress === 1) {
       forest = {
@@ -177,6 +199,9 @@ export async function createForest(host, data, label, lost, signal, flatPose, se
       view.render()
     } else {
       // Sweep to bare ground before lifting the height grid from the terrain.
+      // Recolour the same vertices under the upright tree instances. There
+      // is no second camera, duplicate raster or translucent overlap.
+      terrainLayer.seek(0, palette, 1 - ease(progress / 0.48))
       const reveal = ease((progress - mapEnd) / (0.5 - mapEnd))
       const sweep = ease((progress - 1.06) / (liftStart - 1.06))
       // When comparing tall crowns, clear the right side before switching its material.
@@ -187,8 +212,9 @@ export async function createForest(host, data, label, lost, signal, flatPose, se
       view.renderComparison(percent, (side) => {
         const left = side === 'left'
         bare.visible = !(left || right)
-        floor.visible = crowns.visible = !bare.visible
-        lower.visible = left
+        floor.visible = !bare.visible
+        crowns.visible = floor.visible && progress > 0
+        lower.visible = left && progress > 0
       })
     }
     markers.forEach((dot, i) => {
@@ -207,54 +233,17 @@ export async function createForest(host, data, label, lost, signal, flatPose, se
     if (progress === value && !force) return
     progress = value
     if (!width || value < 0) return
-    relief.style.setProperty('--plan-alpha', 1 - ease(value / mapEnd))
-    relief.style.setProperty('--scene-alpha', ease(value / mapEnd))
-    controls.enabled = value > 0.5 && value < 1.06
-    relief.toggleAttribute('data-comparing', controls.enabled)
-    relief.toggleAttribute('data-sampling', value >= sampleStart)
-    canvas.style.touchAction = controls.enabled ? 'none' : 'pan-y'
-    if (!value) return
-    const plan = flatPose.current
-    const [x, z] = plan?.centre ?? [n / 2, n / 2]
-    const overhead = {
-      target: new Vector3(x, base, z),
-      tilt: 0,
-      azimuth: plan?.angle ?? 0,
-      zoom: plan?.zoom ?? Math.min(width, height) / n,
-      cx: width / 2,
-      cy: height / 2,
-    }
-    const a = value <= 1 ? overhead : forest
-    const b = value <= 1 ? forest : stack
-    const t = value <= 1 ? value : value - 1
-    const lerp = (from, to) => from + (to - from) * t
-    const turn = b.azimuth - a.azimuth
-    controls.minZoom = value === 1 ? home.zoom * 0.55 : 0
-    controls.maxZoom = value === 1 ? home.zoom * 12 : Infinity
-    camera.setViewOffset(
-      width,
-      height,
-      width / 2 - lerp(a.cx, b.cx),
-      height / 2 - lerp(a.cy, b.cy),
-      width,
-      height,
-    )
-    view.move(
-      {
-        target: a.target.clone().lerp(b.target, t),
-        zoom: a.zoom * (b.zoom / a.zoom) ** t,
-        tilt: lerp(a.tilt, b.tilt),
-        azimuth: a.azimuth + Math.atan2(Math.sin(turn), Math.cos(turn)) * t,
-      },
-      0,
-    )
+    interactions()
+    const fit = value === 0 ? overhead.zoom : value === 1 ? home.zoom : null
+    controls.minZoom = fit ? fit * 0.55 : 0
+    controls.maxZoom = fit ? fit * 12 : Infinity
+    view.seek([plan, forest, stack], value)
   }
   function size() {
     const w = host.clientWidth,
       h = host.clientHeight
     if (!w || !h) return
     width = w
-    height = h
     view.resize(w, h, Math.min(devicePixelRatio, 2))
     view.setPlan(false)
     const fit =
@@ -271,6 +260,18 @@ export async function createForest(host, data, label, lost, signal, flatPose, se
       cx: w / 2,
       cy: comparison.clientHeight / 2,
     }
+    overhead = {
+      target: new Vector3(n / 2, base, n / 2),
+      tilt: 0,
+      azimuth: 0,
+      zoom: Math.min(w * 0.88, Math.max(h - 120, h * 0.7)) / n,
+      cx: w / 2,
+      cy: h / 2,
+    }
+    const saved = data.reading.plan
+    plan = saved
+      ? { ...overhead, target: new Vector3().fromArray(saved.centre), zoom: saved.scale * overhead.zoom }
+      : overhead
     const pose = data.reading.pose
     forest = pose
       ? { ...home, ...pose, target: new Vector3().fromArray(pose.target), zoom: pose.scale * fit }
@@ -291,7 +292,17 @@ export async function createForest(host, data, label, lost, signal, flatPose, se
     }
     seek(progress, true)
   }
+  let down
+  function start(event) {
+    down = event.isPrimary ? [event.clientX, event.clientY] : null
+  }
   function pick(event) {
+    if (!down || Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 5) return
+    if (progress === 0) {
+      const hit = view.pick(floor, event.offsetX, event.offsetY)
+      if (hit) inspect([Math.floor(hit.x), Math.floor(hit.z)])
+      return
+    }
     if (progress < sampleStart) return
     for (const { mesh } of levels) {
       const hit = view.pick(mesh, event.offsetX, event.offsetY)
@@ -301,6 +312,9 @@ export async function createForest(host, data, label, lost, signal, flatPose, se
     }
   }
   host.append(canvas)
+  canvas.addEventListener('pointerdown', start)
+  canvas.addEventListener('wheel', wheel, { capture: true })
+  canvas.addEventListener('keydown', key)
   canvas.addEventListener('click', pick)
   canvas.addEventListener('webglcontextlost', lost)
   signal.addEventListener(
@@ -309,6 +323,9 @@ export async function createForest(host, data, label, lost, signal, flatPose, se
       resize.disconnect()
       for (const dot of markers) dot.hidden = true
       cancelAnimationFrame(frame)
+      canvas.removeEventListener('pointerdown', start)
+      canvas.removeEventListener('wheel', wheel, true)
+      canvas.removeEventListener('keydown', key)
       canvas.removeEventListener('click', pick)
       canvas.removeEventListener('webglcontextlost', lost)
       for (const part of parts) part.dispose()
@@ -322,18 +339,29 @@ export async function createForest(host, data, label, lost, signal, flatPose, se
   size()
   return {
     seek,
+    setMap(name, description) {
+      canvas.setAttribute('aria-label', description)
+      palette = levels[surfaces.indexOf(name)]?.colors ?? planRGB
+      queue()
+    },
     reset() {
-      forest = home
+      if (progress === 0) plan = overhead
+      else forest = home
       seek(progress, true)
     },
-    zoom: (factor) => view.focus(controls.target.clone(), camera.zoom * factor),
+    zoom: (factor) =>
+      view.focus(
+        controls.target.clone(),
+        Math.min(controls.maxZoom, Math.max(controls.minZoom, camera.zoom * factor)),
+      ),
     mark(point) {
       selected = point
       queue()
       return sampleAt(ground, canopy, point[1] * n + point[0])
     },
-    compare(percent, peaks, expanded) {
-      controls.enableZoom = expanded
+    compare(percent, peaks, full) {
+      expanded = full
+      interactions()
       if (split === percent && peaksOnly === peaks) return
       split = percent
       peaksOnly = peaks

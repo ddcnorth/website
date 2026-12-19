@@ -1,13 +1,15 @@
 // Optional asset preparation, separate from the dependency-free site build.
 // See docs/stories.md for the survey export and PGMaps revision.
-import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { contours, geoPath, polygonCentroid, piecewise, interpolateRgb } from 'd3'
+import { createCanvas, loadImage, Path2D } from '@napi-rs/canvas'
 import { gunzipSync } from 'node:zlib'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import proj4 from 'proj4'
 import { surfaces, surfaceGrid, sampleAt, examples, projectSample, stackSpacing, stackWidth } from './surface-grid.mjs'
 import { drawRelief } from './relief.mjs'
-import { rate, band, bandLabel, scales } from './metrics.mjs'
+import { areaRadiusScale } from './geo-toolkit/src/scales/proportionalSymbols.ts'
+import { rate, bandLabel, scales, heightColors, symbolSize } from './metrics.mjs'
 
 const save = (file, contents) => writeFileSync('../../assets/stories/forest-inventory/' + file, contents)
 const data = JSON.parse(gunzipSync(readFileSync('quesnel.gz')))
@@ -31,7 +33,13 @@ assert.deepEqual([area.toFixed(3), volume.toFixed(1), (biomass * fraction).toFix
 const albers = proj4('+proj=aea +lat_1=50 +lat_2=58.5 +lat_0=45 +lon_0=-126 +x_0=1000000 +y_0=0 +datum=NAD83 +units=m +no_defs', 'EPSG:4326')
 const project = ([x, y]) => albers.forward([1213812 + x, 892169 - y]).map(n => +n.toFixed(7))
 const corners = [[0, 0], [size, 0], [size, size], [0, size]].map(project)
-save('survey.json', JSON.stringify({ size, trees, cells, candidates, focus, fraction, biomass, corners, samples: examples.map(([x,z])=>sampleAt(data.ground,data.canopy,z*size+x)) }))
+// Preserve the metre grid. Draw one-metre terrain contours as vector lines
+// in the detail panel instead of magnifying the 300-pixel overview.
+const terrainLines = contours().size([size, size])
+  .thresholds(Array.from({ length: 33 }, (_, i) => (945 + i) * 100))(data.ground)
+  .map(geoPath().digits(2))
+  .filter(Boolean)
+save('survey.json', JSON.stringify({ size, trees, cells, candidates, focus, fraction, biomass, corners, contours: terrainLines, samples: examples.map(([x,z])=>sampleAt(data.ground,data.canopy,z*size+x)) }))
 console.log('Centre, H024, highest peak:', project([150, 150]), project([13.142, 136.2625]), project(highest.xy))
 const features = cells.map(cell => {
   const properties = { id: cell.id, extrapolated: cell.outside }
@@ -87,7 +95,7 @@ const sprites = Array.from({ length: sheet.width / tile }, (_, i) => {
 const canvas = createCanvas(1, 1)
 for (const mode of ['bare', 'peaks', 'forest', 'plan']) {
   const { colors, vegetation } = drawRelief(canvas, data, mode, sprites)
-  if (mode === 'bare' || mode === 'forest') save(mode+'.rgb', colors)
+  if (mode !== 'peaks') save(mode + '.rgb', colors)
   if (vegetation) {
     // Little-endian centimetres. The live and static views share one placement pass.
     const points = [...vegetation.peaks, ...vegetation.cover]
@@ -167,17 +175,49 @@ for (const tree of trees) dot(tree.xy, 1.15, '#faffda')
 drawCell(plot, 'transparent', '#ff9c72', 1.4)
 save('crowns.webp', map.toBuffer('image/webp', 90))
 ctx.save()
+ctx.fillStyle = '#edf2eb'
+ctx.fillRect(0, 0, size, size)
 ctx.scale(10, 10)
 ctx.translate(1.85, -121.26)
-ctx.drawImage(canvas, 0, 0)
-drawCell(plot, '#0b2b4a66', 'white', .16)
-for (const tree of peaks) dot(tree.xy, .42, 'white')
-for (const point of candidates) dot(point, .42, '#ff9454')
+ctx.strokeStyle = '#a5bcae'
+ctx.lineWidth = 0.05
+for (const line of terrainLines) ctx.stroke(new Path2D(line))
+drawCell(plot, '#ffffff80', '#215745', 0.11)
+const heightColor = piecewise(interpolateRgb, heightColors)
+for (const tree of peaks) dot(tree.xy, 0.62, heightColor((tree.height - 10) / 30))
+for (const [x, y] of candidates) {
+  drawCell(
+    {
+      ring: [
+        [x, y - 0.51],
+        [x + 0.51, y],
+        [x, y + 0.51],
+        [x - 0.51, y],
+      ],
+    },
+    '#fb8549',
+    '#652a11',
+    0.075,
+  )
+}
 ctx.restore()
 save('search.webp', map.toBuffer('image/webp', 90))
 for (const [metric, scale] of Object.entries(scales)) {
-  ctx.clearRect(0, 0, size, size)
-  for (const cell of cells) drawCell(cell, scale.colors[band(rate(cell, metric, fraction), metric)] ?? '#d7dce1', '#fff9', .4)
-  drawCell(plot, 'transparent', '#ee8050', 1.8)
+  ctx.drawImage(canvas, 0, 0)
+  ctx.fillStyle = '#f1f4efaa'
+  ctx.fillRect(0, 0, size, size)
+  const sizes = areaRadiusScale(
+    cells.map((c) => rate(c, metric, 0.5)),
+    symbolSize,
+  )
+  const color = piecewise(interpolateRgb, scale.colors)
+  for (const cell of cells) {
+    const amount = rate(cell, metric, fraction)
+    dot(
+      polygonCentroid(cell.ring),
+      sizes.radius(amount) || symbolSize.minRadius,
+      amount == null ? '#a8afb6' : color(Math.min(1, amount / (scale.step * 4))),
+    )
+  }
   save(metric + '.webp', map.toBuffer('image/webp', 90))
 }

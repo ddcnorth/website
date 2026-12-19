@@ -1,5 +1,7 @@
 // Both the static illustrations and the interactive maps use these breaks.
 // Net volume is a rate. The inventory already weights biomass by clipped area.
+export const symbolSize = { maxRadius: 7.8, minRadius: 2.6 }
+export const heightColors = ['#e5ae42', '#95c966', '#26977c', '#0e645e', '#09354d']
 export const scales = {
   timber: { step: 90, unit: 'm³/ha', colors: ['#183950', '#266763', '#389981', '#99d78f', '#ffdb80'] },
   carbon: { step: 28, unit: 't C/ha', colors: ['#202f55', '#455593', '#4187b2', '#69c3cf', '#c0f5dd'] },

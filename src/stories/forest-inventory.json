@@ -89,7 +89,7 @@
       }],
       "media": {
         "image": "search.webp", "panel": "search",
-        "alt": { "en": "H024 with 19 white peaks and eight possible additional locations in orange.", "fr": "Cellule H024 avec 19 cimes en blanc et huit emplacements à vérifier en orange." }
+        "alt": { "en": "H024 with 19 peaks coloured by height and eight possible additional locations in orange.", "fr": "Cellule H024 avec 19 cimes colorées selon leur hauteur et huit emplacements à vérifier en orange." }
       },
       "visibleLayerIds": ["survey", "peaks", "candidates"],
       "highlights": [{ "layerId": "survey", "property": "id", "values": ["H024"], "color": "#cd6448", "dimOpacity": 0.08, "label": "H024" }],
@@ -109,7 +109,7 @@
       }],
       "media": {
         "image": "timber.webp", "panel": "inventory",
-        "alt": { "en": "Net timber volume by cell. Yellow cells have the highest rates.", "fr": "Volume net de bois par cellule. Les taux les plus élevés sont en jaune." }
+        "alt": { "en": "Net timber volume by cell. Yellow circles show the highest rates.", "fr": "Volume net de bois par cellule. Les taux les plus élevés sont en jaune." }
       },
       "visibleLayerIds": ["timber"],
       "camera": { "center": [-122.8047895, 52.9925048], "zoom": 15.6 }
@@ -128,7 +128,7 @@
       }],
       "media": {
         "image": "carbon.webp", "panel": "inventory",
-        "alt": { "en": "Aboveground carbon per hectare at the 47% assumption. Lighter cells store more carbon per hectare.", "fr": "Carbone aérien par hectare à 47 %. Les cellules claires en contiennent davantage par hectare." }
+        "alt": { "en": "Aboveground carbon per hectare at the 47% assumption. Lighter circles show higher rates.", "fr": "Carbone aérien par hectare à 47 %. Les cercles clairs indiquent les taux les plus élevés." }
       },
       "visibleLayerIds": ["carbon"],
       "camera": { "center": [-122.8047895, 52.9925048], "zoom": 15.6 }

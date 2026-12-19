@@ -67,7 +67,9 @@ export function drawRelief(canvas, data, mode, sprites) {
       let light = 0.5 + Math.max(-0.25, sun) * 0.62
       if (!bare && shaded(x, y, z[i] * 100)) light *= plan ? 0.62 : 0.52
       if (plan) {
-        paint(x, y, surface(ground[i] / 100, height, false), light)
+        const colour = surface(ground[i] / 100, height, false)
+        colors.set(colour.map(c => c * light), i * 3)
+        paint(x, y, colour, light)
         continue
       }
       // A thin, softly feathered terrain surface with no extruded sides.
