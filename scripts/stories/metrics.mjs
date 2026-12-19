@@ -14,3 +14,11 @@ export function rate(cell, metric, fraction) {
 export function band(value, metric) {
   return value == null ? null : Math.min(4, Math.floor(value / scales[metric].step))
 }
+
+// A GeoToolkit category matches string keys exactly and uses them as legend labels.
+export function bandLabel(value, metric) {
+  const index = band(value, metric)
+  if (index == null) return null
+  const { step } = scales[metric]
+  return index === 4 ? '≥ ' + index * step : index * step + ' – <' + (index + 1) * step
+}

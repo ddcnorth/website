@@ -157,9 +157,9 @@
       { "id": "peaks", "label": { "en": "Peak locations", "fr": "Position des cimes" }, "data": "peaks.geojson", "labelProperty": "name", "fillColor": "#FFFFFF", "fillOpacity": 1, "lineWidth": 0.45 },
       { "id": "candidates", "label": { "en": "Locations to check", "fr": "Lieux à vérifier" }, "data": "candidates.geojson", "labelProperty": "name", "fillColor": "#FF8545", "fillOpacity": 1, "lineWidth": 0.6 },
       { "id": "timber", "label": { "en": "Net timber (m³/ha)", "fr": "Volume net (m³/ha)" }, "data": "cells.geojson", "labelProperty": "timberLabel", "fillColor": "#389981",
-        "category": { "property": "timber", "colors": { "0": "#183950", "1": "#266763", "2": "#389981", "3": "#99d78f", "4": "#ffdb80" }, "fallback": "#d7dce1" } },
+        "category": { "property": "timber", "colors": { "0 – <90": "#183950", "90 – <180": "#266763", "180 – <270": "#389981", "270 – <360": "#99d78f", "≥ 360": "#ffdb80" }, "fallback": "#d7dce1" } },
       { "id": "carbon", "label": { "en": "Carbon at 47% (t C/ha)", "fr": "Carbone à 47 % (t C/ha)" }, "data": "cells.geojson", "labelProperty": "carbonLabel", "fillColor": "#4187b2",
-        "category": { "property": "carbon", "colors": { "0": "#202f55", "1": "#455593", "2": "#4187b2", "3": "#69c3cf", "4": "#c0f5dd" }, "fallback": "#d7dce1" } }
+        "category": { "property": "carbon", "colors": { "0 – <28": "#202f55", "28 – <56": "#455593", "56 – <84": "#4187b2", "84 – <112": "#69c3cf", "≥ 112": "#c0f5dd" }, "fallback": "#d7dce1" } }
     ]
   }
 }

@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import proj4 from 'proj4'
 import { drawRelief } from './relief.mjs'
-import { rate, band, scales } from './metrics.mjs'
+import { rate, band, bandLabel, scales } from './metrics.mjs'
 
 const save = (file, contents) => writeFileSync('../../assets/stories/forsite/' + file, contents)
 const data = JSON.parse(gunzipSync(readFileSync('quesnel.gz')))
@@ -34,7 +34,7 @@ const features = cells.map(cell => {
   const properties = { id: cell.id, extrapolated: cell.outside }
   for (const metric of Object.keys(scales)) {
     const value = rate(cell, metric, fraction)
-    properties[metric] = band(value, metric)
+    properties[metric] = bandLabel(value, metric)
     properties[metric + 'Label'] = cell.id + (value == null ? ' · —' : ' · ' + value.toFixed(1) + ' ' + scales[metric].unit)
   }
   return { type: 'Feature', properties, geometry: { type: 'Polygon', coordinates: [cell.ring.map(project)] } }

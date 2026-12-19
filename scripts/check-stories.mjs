@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rate, band, scales } from './stories/metrics.mjs';
+import { rate, band, bandLabel, scales } from './stories/metrics.mjs';
 
 const read = file => readFileSync(file, 'utf8');
 const json = file => JSON.parse(read(file));
@@ -39,7 +39,9 @@ for (const lang of ['en', 'fr']) {
     cells.forEach(({ properties }, i) => {
       const cell = data.cells[i];
       assert.equal(properties.id, cell.id);
-      assert.equal(properties[metric], band(rate(cell, metric, data.fraction), metric));
+      const value = rate(cell, metric, data.fraction);
+      assert.equal(properties[metric], bandLabel(value, metric));
+      if (value != null) assert.equal(layer.category.colors[properties[metric]], scale.colors[band(value, metric)]);
     });
   }
 }
