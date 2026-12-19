@@ -60,7 +60,9 @@ ${scenes.map(({ id, title, text, paragraphs = [], media, href, visibleLayerIds =
           <div class="chapter-copy">
             <p class="story-label">${number(i)} / ${scenes[i].label}</p>
             <h2 id="${id}-title">${title}</h2>
-${[text, ...paragraphs].map(p => `            <p>${p}</p>`).join('\n')}${href ? `
+${[text, ...paragraphs].map((p, j) => media.stepTitles?.[j - 1]
+  ? `            <div class="story-beat"><h3>${media.stepTitles[j - 1]}</h3><p>${p}</p></div>`
+  : `            <p>${p}</p>`).join('\n')}${href ? `
             <a class="text-link exercise" href="${href}" target="_blank" rel="noopener">${ui.exercise} ${arrow}</a>` : ''}
           </div>
         </section>`).join('\n')}

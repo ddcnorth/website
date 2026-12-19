@@ -69,8 +69,8 @@
       "title": "Start at ground level",
       "text": "This patch of forest measures 300 metres on each side. The ground rises more than 32 metres across it. A tree on the hill can reach higher than a taller tree at the bottom.",
       "paragraphs": [
-        "Some laser pulses reach the forest floor through gaps in the branches. At one spot, the canopy reaches 982.51 metres above sea level and the ground sits at 955.39 metres. The difference gives us the height of the canopy here, 27.12 metres.",
-        "In the 50 by 50 metre square at the southeast corner, only five peaks rise above 10 metres. Yet foliage between 3 and 10 metres high covers 1,450 square metres."
+        "In the 50 by 50 metre square at the southeast corner, only five peaks rise above 10 metres. Yet foliage between 3 and 10 metres high covers 1,450 square metres.",
+        "Some laser pulses reach the forest floor through gaps in the branches. At one spot, the canopy reaches 982.51 metres above sea level and the ground sits at 955.39 metres. The difference gives us the height of the canopy here, 27.12 metres."
       ],
       "visibleLayerIds": [
         "survey"

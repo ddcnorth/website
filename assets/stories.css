@@ -286,7 +286,7 @@ body:has(#story-info[open]) { overflow: hidden; }
   overflow: hidden;
   background: var(--map-panel);
 }
-.chapter-art > div, .relief, .relief-map {
+.chapter-art > div, .relief, .ground-plan, .ground-forest, .ground-layers {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -295,13 +295,13 @@ body:has(#story-info[open]) { overflow: hidden; }
 }
 .chapter-art .story-image { flex-direction: row; align-items: center; justify-content: center; }
 .story-image img { object-fit: contain; max-height: 100%; }
-.chapter-art > div > .art-bar, .chapter-art .scale, .plot-note, .relief > .art-bar, .chapter-art .compare-toggle {
+.chapter-art > div > .art-bar, .chapter-art .scale, .plot-note, :is(.ground-forest, .ground-layers) > .art-bar, .chapter-art .compare-toggle {
   margin-inline: clamp(16px, 2.8vw, 44px);
 }
 .chapter-art .art-bar, .chapter-art .scale, .chapter-art .plot-note { flex: none; }
 .chapter-art > div > :last-child:not(.map-frame, .relief, .survey-map) { margin-bottom: 20px; }
 .chapter-art .compare-toggle { align-self: start; }
-.chapter-art .relief { padding-bottom: 20px; }
+.chapter-art :is(.ground-forest, .ground-layers) { padding-bottom: 20px; }
 .relief-options { margin-top: 14px; }
 .relief .reveal, .survey-map { min-height: 0; flex: 1; position: relative; }
 .relief .reveal, .relief .reveal > div { aspect-ratio: auto; border-radius: 0; overflow: hidden; }
@@ -408,8 +408,8 @@ body:has(#story-info[open]) { overflow: hidden; }
   .chapter-list .chapter { display: block; }
   .chapter-list .chapter-copy { min-height: 0; padding: 32px var(--gutter) 52px; }
   .chapter-list .chapter-art { height: min(54svh, var(--story-height)); z-index: 1; box-shadow: 0 1px var(--line); }
-  .chapter-art > div > .art-bar, .chapter-art .scale, .relief > .art-bar { margin-top: 7px; }
-  .chapter-art .relief { padding-bottom: 10px; }
+  .chapter-art > div > .art-bar, .chapter-art .scale, :is(.ground-forest, .ground-layers) > .art-bar { margin-top: 7px; }
+  .chapter-art :is(.ground-forest, .ground-layers) { padding-bottom: 10px; }
   .chapter-art > div > :last-child:not(.map-frame, .relief, .survey-map) { margin-bottom: 8px; }
   .chapter-art .plot-note { display: none; }
   .chapter-art .art-bar button, .chapter-art .compare-toggle { min-height: 36px; }
@@ -448,7 +448,37 @@ body:has(.chapter.expanded) { overflow: hidden; }
   .map-tools, .map-mode { display: none; }
 }
 
-.relief .reveal > .forest-scene { position: absolute; inset: 0; }
+/* The fixed canvas projects into either layout. Both panels stay measurable
+   and only the controls for the current reading position receive input. */
+.relief > :is(.ground-plan, .ground-forest, .ground-layers, .forest-scene) {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.relief[data-view="map"] .ground-plan,
+.relief[data-view="forest"] .ground-forest,
+.relief[data-view="layers"] .ground-layers,
+.live-3d .ground-plan, .live-3d .forest-scene { visibility: visible; }
+.live-3d .ground-plan { opacity: var(--plan-alpha, 1); }
+.live-3d:not([data-comparing]) .ground-forest,
+.live-3d:not([data-sampling]) .ground-layers { visibility: hidden; }
+.live-3d:not([data-comparing]) > .map-tools button:not(:first-child) { display: none; }
+.live-3d .forest-scene { opacity: var(--scene-alpha, 0); }
+.live-3d :is(.ground-forest, .ground-layers) { pointer-events: none; }
+.live-3d .reveal { background: transparent; }
+.live-3d .art-bar button, .live-3d .surface-labels button { pointer-events: auto; }
+.relief[data-view="map"] .forest-scene { pointer-events: none; }
+.relief[data-view="layers"] .forest-scene canvas { cursor: crosshair; }
+.chapter-copy .story-beat { margin-top: 32px; }
+.story-beat h3 { font-size: clamp(1.45rem, 2.3vw, 2rem); margin-bottom: 14px; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .chapter:has(.guided) .chapter-copy { padding-block: 24svh 32svh; }
+  .chapter:has(.guided) .story-beat { margin-top: 41svh; }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 800px) and (min-height: 571px) {
+  .chapter:has(.guided) .chapter-copy { padding-block: 32px 12svh; }
+  .chapter:has(.guided) .story-beat { margin-top: 18svh; }
+}
 .forest-scene canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .forest-scene canvas:active { cursor: grabbing; }
 .live-3d [data-testid="map-swipe"] { pointer-events: none; }
@@ -475,7 +505,7 @@ body:has(.chapter.expanded) { overflow: hidden; }
 .forest-engine select { font: inherit; color: inherit; background: var(--canvas); border: 0; min-height: 30px; }
 .forest-engine span { flex-basis: 100%; }
 @media (pointer: coarse) {
-  .chapter:not(.expanded) .forest-scene canvas { pointer-events: none; }
+  .chapter:not(.expanded) [data-view="forest"] .forest-scene canvas { pointer-events: none; }
 }
 
 /* Ground shares a single switch between the plan, comparison and heights. */
@@ -502,15 +532,6 @@ body:has(.chapter.expanded) { overflow: hidden; }
 }
 .map-caption span, .sample-actions > span { color: var(--muted); }
 .sample-actions > span { flex: 1; }
-.relief .lift-replay {
-  padding: 0;
-  width: var(--ddc-control-height);
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.lift-replay svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
-.lift-replay .play { fill: currentColor; stroke: none; }
 .surface-stage {
   display: grid;
   grid-template-columns: clamp(120px, 12vw, 186px) minmax(0,1fr);
@@ -524,7 +545,7 @@ body:has(.chapter.expanded) { overflow: hidden; }
   align-items: center;
 }
 .surface-labels button { text-align: start; font-size: .875rem; line-height: 1.35; }
-.surface-labels button > span { color: var(--muted); }
+.surface-labels button > span { display: block; color: var(--muted); text-wrap: balance; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .22em; }
 .surface-labels button:hover > span { color: var(--ink); text-decoration: underline; }
 .surface-labels strong {
   display: block;
@@ -534,9 +555,7 @@ body:has(.chapter.expanded) { overflow: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .surface-canvas { position: relative; min-height: 0; container-type: size; }
-.surface-canvas canvas, .surface-images { display: block; position: absolute; width: 100%; height: 100%; inset: 0; }
-.surface-canvas canvas { cursor: crosshair; }
-.surface-images { display: grid; justify-items: center; }
+.surface-images { display: grid; position: absolute; inset: 0; justify-items: center; }
 .surface-images > div { position: relative; width: min(100cqw, 87cqh); aspect-ratio: 436 / 167; }
 .surface-images img { display: block; width: 100%; height: 100%; }
 .sample-marker {
@@ -561,8 +580,7 @@ body:has(.chapter.expanded) { overflow: hidden; }
   .sample-actions { font-size: .78rem; }
   .sample-actions > button { flex-shrink: 0; }
   .sample-marker { width: 10px; height: 10px; }
-  .relief-options:has(.lift-replay) > span:first-child { display: none; }
+  .relief-options > span:first-child { display: none; }
   .relief-options .cycle { width: 100%; }
-  .relief-options .cycle button:not(.lift-replay) { flex: 1; }
-  .relief .lift-replay { min-width: 36px; width: 36px; }
+  .relief-options .cycle button { flex: 1; }
 }
