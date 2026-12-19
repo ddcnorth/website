@@ -22,8 +22,8 @@ jobs:
           test -f _site/index.html && test -f _site/fr/index.html && test -f _site/404.html
           for root in _site _site/fr; do
             test -f "$root/stories/index.html"
-            test -f "$root/stories/forsite/index.html"
+            test -f "$root/stories/forest-inventory/index.html"
           done
-          test -f _site/assets/stories/forsite/cells.geojson
+          test -f _site/assets/stories/forest-inventory/cells.geojson
           ! test -e _site/_routes.json
           ! test -e _site/functions

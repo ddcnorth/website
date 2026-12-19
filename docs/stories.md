@@ -1,6 +1,6 @@
 # Publishing a story
 
-The main menu links to [Stories](https://ddcnorth.com/stories/) and [Récits](https://ddcnorth.com/fr/stories/). Each entry is a static page with its own address. Readers can share a chapter link such as `/stories/forsite/#timber` or change languages at that chapter.
+The main menu links to [Stories](https://ddcnorth.com/stories/) and [Récits](https://ddcnorth.com/fr/stories/). Each entry is a static page with its own address. Readers can share a chapter link such as `/stories/forest-inventory/#timber` or change languages at that chapter.
 
 ## Add an entry
 
@@ -38,11 +38,11 @@ Start with this structure for an illustrated article. Replace the sample content
 
 Keep identifying details in `series`, `region`, `sourceNote` and `links`. These appear in the information dialog. With scripting disabled the same content is in a closed disclosure at the end. The card, main title, summary and chapter prose should be understandable without these details.
 
-Repeat the scene for each chapter. Keep IDs unique and stable for bookmarks. A scene may add `paragraphs` (an array), `href` (an HTTPS exercise), or a second aligned image in `media.compare` with `left` and `right` labels. These use the shared reader without a new bundle. The optional `media.panel` values in the forest story are specific to the Quesnel dataset.
+Repeat the scene for each chapter. Keep IDs unique and stable for bookmarks. A scene may add `paragraphs` (an array), `href` (an HTTPS exercise), or a second aligned image in `media.compare` with `left` and `right` labels. To switch between two comparison layers on the right, add an aligned image in `media.alternate` and its `alternateLabel`. These use the shared reader without a new bundle. The optional `media.panel` values in the forest story are specific to the Quesnel dataset.
 
 ## Connect PGMaps Projects
 
-For a geographic story, copy the `project` structure in [forsite.json](../src/stories/forsite.json). Supply the story owner, revision date, status, PGMaps theme, metrics, map, places and styled layers. Each layer names a local GeoJSON asset. Add `visibleLayerIds`, a camera with longitude first and optional `placeIds` and highlights to each scene. The build creates two importable `story-map-v1` files from the same chapter text. The exported map uses geographic layers in place of the website’s custom controls.
+For a geographic story, copy the `project` structure in [forest-inventory.json](../src/stories/forest-inventory.json). Supply the story owner, revision date, status, PGMaps theme, metrics, map, places and styled layers. Each layer names a local GeoJSON asset. Add `visibleLayerIds`, a camera with longitude first and optional `placeIds` and highlights to each scene. The build creates two importable `story-map-v1` files from the same chapter text. The exported map uses geographic layers in place of the website’s custom controls.
 
 Use **Download map project** at the end of the page. In [PGMaps Projects](https://pgmaps.ahmadjalil.com/projects), choose **Import project package**, select the JSON and choose **Enter Project**. This adds a local project in that browser. Publication in PGMaps’ public catalogue is separate. Project layers require HTTPS and cross-origin access. Exports use ddcnorth.com in production and the deployment URL on Cloudflare preview builds. The website reader itself uses local files.
 
@@ -54,7 +54,9 @@ The site uses [GeoToolkit](https://github.com/ahzs645/geo-toolkit/tree/424cf72ef
 
 The forest data is the [Quesnel export from the tech demo](https://github.com/ddcnorth/tech-demo/blob/554a592363e42bb01baa0246ec8e015f8919f60e/src/showcase/README.md#refresh-the-survey). Its compressed source records the original LidarBC URLs and the PGMaps workshop results. See [the licence](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc). After refreshing that export, copy it to `scripts/stories/quesnel.gz`. Reconcile the checks, text, map centres and colours with the new data. Survey coordinates are metres from the northwest corner in BC Albers. The diamond polygons in the PGMaps layers mark positions only. Their areas have no forestry meaning.
 
-Only changes to the interactive reader or survey need the following extra steps.
+The forest comparison uses the same camera in all three views. There is one SmartImposter crown per surveyed peak over 10 m, scaled by height and estimated crown area. In the full view each additional 1 m² sample above 3 m and up to 10 m contributes foliage at its recorded height. These samples never enter the tree count, estimated stem count, timber or carbon totals. No species are inferred. The story tests check the example in the southeast 50 × 50 m corner against the compressed survey.
+
+Only changes to the interactive reader or survey need the following extra steps. The committed `scripts/stories/crowns.png` contains eight pre-rendered views, so refreshing the survey works without a GPU or another repository.
 
 ```sh
 npm ci --prefix scripts/stories
@@ -64,4 +66,6 @@ npm run build
 npm test
 ```
 
-Check both languages and themes, touch and keyboard comparison, the extra locations, linked hexagons, the carbon switch and exercise destinations. Disable JavaScript and confirm that the article, figures, credits and project file are still available.
+To change the tree illustrations, use a sibling [tech-demo checkout](https://github.com/ddcnorth/tech-demo/tree/dbe6decd56a3edbe1d328633b60b5dcc6e21d0c2) with dependencies installed and the `vendor/smartimposter-webgpu` submodule initialized. Run `npm --prefix scripts/stories run trees` before the survey step, or append `-- /absolute/path/to/tech-demo` to choose another checkout. The script checks the renderer revision, bakes the model views on CPU and selects one angle for this fixed camera. Only the completed WebP files go to the browser.
+
+Check both languages and themes, touch and keyboard comparison, the extra locations, linked hexagons and the carbon switch. Scroll to another chapter, open the information dialog from the chapter bar, and follow its language link. The same chapter should open. Disable JavaScript and confirm that the article, figures, credits and project file are still available.

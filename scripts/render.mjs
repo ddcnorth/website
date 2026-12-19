@@ -68,6 +68,10 @@ async function loadStory(name, lang) {
     ids.add(scene.id);
     await checkAsset(scene.media.image);
     if (scene.media.compare) await checkAsset(scene.media.compare);
+    if (scene.media.alternate) {
+      if (!scene.media.compare || !scene.media.alternateLabel) throw new Error('Incomplete comparison in ' + slug);
+      await checkAsset(scene.media.alternate);
+    }
   }
   for (const {href} of [...story.links, ...story.scenes]) {
     if (href && new URL(href).protocol !== 'https:') throw new Error(`Expected HTTPS in ${slug}`);

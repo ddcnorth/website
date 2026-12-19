@@ -1,0 +1,7 @@
+/stories/forsite /stories/forest-inventory/ 301
+/stories/forsite/ /stories/forest-inventory/ 301
+/fr/stories/forsite /fr/stories/forest-inventory/ 301
+/fr/stories/forsite/ /fr/stories/forest-inventory/ 301
+/stories/forsite/forsite-en.json /stories/forest-inventory/forest-inventory-en.json 301
+/fr/stories/forsite/forsite-fr.json /fr/stories/forest-inventory/forest-inventory-fr.json 301
+/assets/stories/forsite/* /assets/stories/forest-inventory/:splat 301

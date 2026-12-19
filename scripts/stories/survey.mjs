@@ -1,6 +1,6 @@
 // Optional asset preparation, separate from the dependency-free site build.
 // See docs/stories.md for the survey export and PGMaps revision.
-import { createCanvas } from '@napi-rs/canvas'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { gunzipSync } from 'node:zlib'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -8,7 +8,7 @@ import proj4 from 'proj4'
 import { drawRelief } from './relief.mjs'
 import { rate, band, bandLabel, scales } from './metrics.mjs'
 
-const save = (file, contents) => writeFileSync('../../assets/stories/forsite/' + file, contents)
+const save = (file, contents) => writeFileSync('../../assets/stories/forest-inventory/' + file, contents)
 const data = JSON.parse(gunzipSync(readFileSync('quesnel.gz')))
 const { size, trees, cells, candidates, focus, fraction } = data
 const plot = cells.find(cell => cell.id === focus)
@@ -35,7 +35,9 @@ const features = cells.map(cell => {
   for (const metric of Object.keys(scales)) {
     const value = rate(cell, metric, fraction)
     properties[metric] = bandLabel(value, metric)
-    properties[metric + 'Label'] = cell.id + (value == null ? ' · —' : ' · ' + value.toFixed(1) + ' ' + scales[metric].unit)
+    const label = cell.id + (value == null ? ' · —' : ' · ' + value.toFixed(1) + ' ' + scales[metric].unit)
+    properties[metric + 'Label'] = label
+    properties[metric + 'LabelFr'] = label.replace('.', ',')
   }
   return { type: 'Feature', properties, geometry: { type: 'Polygon', coordinates: [cell.ring.map(project)] } }
 })
@@ -46,9 +48,10 @@ save('cells.geojson', JSON.stringify({ type: 'FeatureCollection', features }))
 function markers(file, locations, radius) {
   const features = locations.map(({ xy: [x, y], id, height }) => {
     const ring = [[x, y - radius], [x - radius, y], [x, y + radius], [x + radius, y], [x, y - radius]]
+    const name = height ? id + ' · ' + height.toFixed(1) + ' m' : id
     return {
       type: 'Feature',
-      properties: { id, name: height ? id + ' · ' + height.toFixed(1) + ' m' : id },
+      properties: height ? { id, name, nameFr: name.replace('.', ',') } : { id, name },
       geometry: { type: 'Polygon', coordinates: [ring.map(project)] },
     }
   })
@@ -57,9 +60,30 @@ function markers(file, locations, radius) {
 markers('peaks.geojson', trees, 1)
 markers('candidates.geojson', candidates.map((xy, index) => ({ xy, id: 'H024 · ' + (index + 1) })), .65)
 
+// Crop transparent frames so the rendering aligns the treetop and trunk
+// with the same elevation and crown measurements in every build.
+const sheet = await loadImage('crowns.png')
+const tile = sheet.height
+const sprites = Array.from({ length: sheet.width / tile }, (_, i) => {
+  const source = createCanvas(tile, tile).getContext('2d')
+  source.drawImage(sheet, -i * tile, 0)
+  const { data: pixels } = source.getImageData(0, 0, tile, tile)
+  let left = tile, top = tile, right = 0, bottom = 0
+  for (let y = 0; y < tile; y++) for (let x = 0; x < tile; x++) {
+    if (pixels[4 * (y * tile + x) + 3] < 24) continue
+    left = Math.min(left, x)
+    top = Math.min(top, y)
+    right = Math.max(right, x)
+    bottom = Math.max(bottom, y)
+  }
+  assert(right > left && bottom > top)
+  const sprite = createCanvas(right - left + 1, bottom - top + 1)
+  sprite.getContext('2d').drawImage(sheet, -i * tile - left, -top)
+  return sprite
+})
 const canvas = createCanvas(1, 1)
-for (const mode of ['bare', 'forest', 'plan']) {
-  drawRelief(canvas, data, mode)
+for (const mode of ['bare', 'peaks', 'forest', 'plan']) {
+  drawRelief(canvas, data, mode, sprites)
   save(mode + '.webp', canvas.toBuffer('image/webp', 90))
 }
 

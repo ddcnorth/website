@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { rate, band, bandLabel, scales } from './stories/metrics.mjs';
 
 const read = file => readFileSync(file, 'utf8');
 const json = file => JSON.parse(read(file));
-const folder = 'assets/stories/forsite/';
+const folder = 'assets/stories/forest-inventory/';
 const data = json(folder + 'survey.json');
 const cells = json(folder + 'cells.geojson').features;
 assert.equal(cells.length, data.cells.length);
@@ -14,11 +15,23 @@ assert.equal(data.trees.filter(t => t.cell === data.focus).length, 19);
 assert.equal((data.biomass * data.fraction).toFixed(1), '477.7');
 assert.equal((data.biomass * .5).toFixed(1), '508.2');
 
+// The foreground example describes survey pixels, independent of peak counts.
+const { canopy, size } = JSON.parse(gunzipSync(readFileSync('scripts/stories/quesnel.gz')));
+const corner = canopy.filter((_, i) => i % size >= size - 50 && Math.floor(i / size) >= size - 50);
+assert.equal(corner.filter(cm => cm > 300 && cm <= 1000).length, 1450);
+assert.equal(data.trees.filter(t => t.xy.every(n => n >= size - 50)).length, 5);
+for (const { xy: [x, y], height } of data.trees) {
+  assert(height > 10);
+  assert.equal(canopy[Math.floor(y) * size + Math.floor(x)] / 100, height);
+}
+
+const redirects = read('scripts/story-redirects');
+const legacy = redirects.match(/^\/stories\/([^/ ]+) /)[1];
 for (const lang of ['en', 'fr']) {
   const base = lang === 'en' ? 'stories/' : 'fr/stories/';
   const directory = read(base + 'index.html');
-  const article = read(base + 'forsite/index.html');
-  const pkg = json(base + `forsite/forsite-${lang}.json`);
+  const article = read(base + 'forest-inventory/index.html');
+  const pkg = json(base + `forest-inventory/forest-inventory-${lang}.json`);
   assert.equal(pkg.workspace.schema, 'story-map-v1');
   assert.equal(pkg.scenes.length, 5);
   assert(directory.includes(pkg.title));
@@ -29,9 +42,23 @@ for (const lang of ['en', 'fr']) {
 
   // Identifying details belong in the info dialog and its collapsed fallback.
   const disclosure = /<details class="wrap info-fallback">[\s\S]*?<\/details>/;
-  assert.match(article.match(disclosure)[0], /Forsite[\s\S]*Quesnel/);
+  assert.match(article.match(disclosure)[0], /Quesnel/);
   const prose = (directory + article.replace(disclosure, '')).replace(/<[^>]+>/g, '');
-  assert.doesNotMatch(prose, /Forsite|Quesnel/i);
+  assert.doesNotMatch(prose, /Quesnel/i);
+  assert(redirects.includes(`/${base}${legacy}/ /${base}forest-inventory/ 301`));
+  assert.match(article, /<nav class="chapters"[\s\S]*?class="info-open"[\s\S]*?<\/nav>/);
+  assert.match(article, /data-alternate="[^"]+peaks\.webp"/);
+  assert(article.includes('class="chapter-language"'));
+  for (const layer of pkg.workspace.layers) {
+    const features = json(folder + layer.data.split('/').pop()).features;
+    assert(features.every(f => f.properties[layer.labelProperty]));
+    if (lang === 'fr') assert(features.every(f => !/\d\.\d/.test(f.properties[layer.labelProperty])));
+  }
+  for (const output of [directory, article, JSON.stringify(pkg)]) {
+    assert(!output.toLowerCase().includes(legacy));
+    assert.doesNotMatch(output, /pgmaps/i);
+  }
+  assert.equal(pkg.slug, 'ddcnorth-forest-inventory-' + lang);
 
   for (const [metric, scale] of Object.entries(scales)) {
     const layer = pkg.workspace.layers.find(l => l.id === metric);
