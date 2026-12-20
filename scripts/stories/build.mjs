@@ -45,6 +45,25 @@ await build({
   target: 'es2020',
   alias: shell,
 })
+// Keep one copy of the MapLibre module and its worker for both readers.
+await build({
+  entryPoints: ['decision-live.jsx'],
+  outfile: runtime + 'decision-live.js',
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  target: 'es2020',
+  jsx: 'automatic',
+  jsxImportSource: 'preact',
+  alias: { ...shell, 'react-dom': 'preact/compat' },
+  plugins: [{
+    name: 'shared-map-runtime',
+    setup(build) {
+      build.onResolve({ filter: /^maplibre-gl$/ }, () => ({ path: './maplibre-gl.mjs', external: true }))
+      build.onLoad({ filter: /maplibre-gl\.css$/ }, () => ({ contents: '', loader: 'empty' }))
+    },
+  }],
+})
 for (const file of ['maplibre-gl.mjs', 'maplibre-gl-worker.mjs', 'maplibre-gl.css']) {
   await copyFile('node_modules/maplibre-gl/dist/' + file, runtime + file)
 }
@@ -78,6 +97,8 @@ await writeFile(
     'Road network © OpenStreetMap contributors, ODbL · https://www.openstreetmap.org/copyright · OSRM and Valhalla',
     'SmartImposter-WebGPU · https://github.com/ahzs645/SmartImposter-WebGPU/tree/9014477077f718a89a961a17ee501f1cdf60db65',
     await license('vendor/SmartImposter-LICENSE'),
+    'PMTiles 4.4.1', await license('vendor/pmtiles-LICENSE'),
+    'fflate', await license('node_modules/fflate/LICENSE'),
     'MapLibre GL JS 6.18.0 · https://github.com/maplibre/maplibre-gl-js',
     await license('node_modules/maplibre-gl/LICENSE.txt'),
     'Preact 10.29.8 · https://github.com/preactjs/preact',

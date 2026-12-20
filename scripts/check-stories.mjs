@@ -282,6 +282,8 @@ for (const name of surfaces) {
   const slug = 'from-map-to-decision';
   const dir = 'assets/stories/' + slug + '/';
   const model = json(dir + 'decisions.json');
+  assert(read('assets/story-map/decision-live.js').includes('./maplibre-gl.mjs'));
+  assert(read('assets/stories.js').includes('decision-live.js'));
   const layer = id => json(dir + id + '.geojson').features;
   const {stations, road, market, totals, records} = model;
   const points = layer('road')[0].geometry.coordinates;
@@ -301,6 +303,8 @@ for (const name of surfaces) {
   assert.deepEqual(layer('work').map(f => f.geometry.coordinates), work.map(s => points[stations.indexOf(s)]));
   const areas = layer('districts').map(f => f.properties);
   assert.equal(areas.length, 135);
+  assert.equal(new Set(areas.map(d => d.id)).size, areas.length);
+  assert(areas.every(d => typeof d.gap === 'boolean' && [-1,0,1,2].includes(d.band)));
   assert.equal(model.perDot, 10);
   assert(model.dots.every(([x,y,i]) => Number.isFinite(x+y) && areas[i]));
   const households = test => areas.filter(test).reduce((sum,d) => sum + d.households, 0);
@@ -318,6 +322,12 @@ for (const name of surfaces) {
     assert.deepEqual(geometry.coordinates[0], stops[i]);
     assert.deepEqual(geometry.coordinates.at(-1), stops[i+1]);
   });
+  const handovers = layer('stops').map(f => f.properties);
+  for (const [key, locale] of [['label','en-CA'],['labelFr','fr-CA']]) {
+    [0,2,3].forEach((record, i) => assert(handovers[i][key].includes(records[record].kg.toLocaleString(locale) + ' kg')));
+  }
+  assert.match(handovers[1].label, /No weigh-in/);
+  assert.match(handovers[1].labelFr, /Pesée manquante/);
   assert.equal(records[1].status, 'missing');
   assert.deepEqual(records.map(r => r.kg), [11000,undefined,10000,7400]);
   assert.equal(records[2].kg - records[3].kg, 2600);
@@ -327,7 +337,9 @@ for (const name of surfaces) {
     const index = (lang === 'fr' ? 'fr/' : '') + 'stories/';
     assert(read(index+'index.html').includes('href="'+slug+'/"'));
     const article = read(index+slug+'/index.html');
-    assert(!/pgmaps|forsite|<video/i.test(article));
+    const reader = `https://pgmaps.ahmadjalil.com/projects/${bilingual.slug}?lang=${lang}&amp;scene=${bilingual.scenes[0].id}`;
+    assert(article.split('<div class="info-body">')[1].split('</details>')[0].includes(`class="chapter-project" href="${reader}"`));
+    assert(!/pgmaps|forsite|<video/i.test(article.replace(reader, '')));
     assert.equal(article.match(/class="story-beat"/g).length, 5);
     const pkg = json(index+slug+'/'+slug+'-'+lang+'.json');
     assert.deepEqual(pkg.scenes.map(s => s.id), ['land','profile','reach','market','trace']);

@@ -2,7 +2,61 @@ import { useRef, useMemo, useLayoutEffect, useState } from 'preact/hooks'
 import { geoPath, geoTransform, select, zoom, zoomIdentity } from 'd3'
 import { scaleBarFor } from '@pgmaps/geo-toolkit/map/map-scale'
 import { ScaleMark } from '@pgmaps/geo-toolkit/map/ScaleMark'
-import { MapTools } from './map'
+import { MapTools, loadStoryMap } from './map'
+
+// Keep the offline vector drawing operational while a live map loads.
+// Release distant contexts so long stories also work on smaller devices.
+function useLiveMap(props) {
+  const host = useRef(null)
+  const latest = useRef(props)
+  const instance = useRef(null)
+  const [ready, setReady] = useState(false)
+  const [tools, setTools] = useState(null)
+  useLayoutEffect(() => {
+    latest.current = props
+    instance.current?.update(props)
+  }, [props.stage, props.band, props.expanded])
+  useLayoutEffect(() => {
+    if (!window.WebGL2RenderingContext) return
+    let generation = 0
+    function release() {
+      generation++
+      instance.current?.remove()
+      instance.current = null
+      setReady(false)
+      setTools(null)
+    }
+    const observer = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return release()
+        const token = ++generation
+        try {
+          const { mount } = await loadStoryMap()
+          if (generation !== token) return
+          const onError = () =>
+            queueMicrotask(() => {
+              if (generation === token) release()
+            })
+          instance.current = mount(host.current, { onError, onReady: setReady, onTools: setTools })
+          instance.current.update(latest.current)
+        } catch {
+          if (generation === token) release()
+        }
+      },
+      { rootMargin: '180px 0px' },
+    )
+    observer.observe(host.current)
+    return () => {
+      observer.disconnect()
+      release()
+    }
+  }, [])
+  return { host, ready, tools }
+}
+
+function MapHost({ live }) {
+  return <div class="street-map" ref={live.host} data-ready={live.ready} aria-hidden={!live.ready} />
+}
 
 // Local equirectangular coordinates in metres. Fit the full area once and
 // keep the same registration when the time band or proposed location changes.
@@ -59,7 +113,8 @@ function useMap(expanded, bounds) {
   }
 }
 
-function Tools({ map, expand }) {
+function Tools({ map, expand, live }) {
+  if (live.ready && live.tools) return <MapTools {...live.tools} expand={expand} />
   const bar = scaleBarFor(1 / map.transform.k, 55)
   return (
     <>
@@ -104,6 +159,7 @@ function neighbourhoods(data, proposal) {
 }
 
 export function DistrictMap({ data, label, proposal, stage, band, expand, t, num }) {
+  const live = useLiveMap({ data, label, panel: proposal ? 'market' : 'reach', stage, band, expanded: expand.expanded })
   const geo = useMemo(() => neighbourhoods(data, proposal), [data, proposal])
   const progress = band === Math.round(stage * 2) ? stage : band / 2
   const bounds = proposal
@@ -117,7 +173,8 @@ export function DistrictMap({ data, label, proposal, stage, band, expand, t, num
     proposal ? (i === 1 ? 'var(--rust)' : 'var(--subtle)') : i >= 0 && i <= band ? 'var(--deep)' : 'var(--subtle)'
   return (
     <>
-      <div class="city-map">
+      <MapHost live={live} />
+      <div class="city-map" hidden={live.ready}>
         <svg ref={map.ref} class="decision-map" role="img" aria-label={label}>
           <g transform={transform.toString()} fill-rule="evenodd">
             <path class="districts" d={geo.districts} />
@@ -191,7 +248,7 @@ export function DistrictMap({ data, label, proposal, stage, band, expand, t, num
           </span>
         )}
       </div>
-      <Tools map={map} expand={expand} />
+      <Tools map={map} expand={expand} live={live} />
     </>
   )
 }
@@ -208,17 +265,19 @@ function trip(data) {
 }
 
 export function DeliveryMap({ data, label, stage, expand, t, num, fr }) {
+  const live = useLiveMap({ data, label, panel: 'trace', stage, expanded: expand.expanded })
   const geo = useMemo(() => trip(data), [data])
   const map = useMap(expand.expanded, geo.bounds)
   const { transform } = map
-  const names = data.stops.features.map((f) => f.properties[fr ? 'labelFr' : 'label'])
+  const names = data.stops.features.map(({ properties: p }) => (fr ? p.nameFr ?? p.labelFr : p.name ?? p.label))
   const [pickup, , invoice, received] = data.records
   const weight = (n) => num(n) + ' kg'
   const labels = [weight(pickup.kg), t('No weigh-in', 'Pesée manquante'), weight(received.kg)]
   const progress = [1, stage]
   return (
     <>
-      <div class="delivery-map">
+      <MapHost live={live} />
+      <div class="delivery-map" hidden={live.ready}>
         <svg ref={map.ref} class="decision-map" role="img" aria-label={label}>
           <g transform={transform.toString()} stroke-linejoin="round" stroke-linecap="round" fill="none">
             <path d={geo.roads} stroke="var(--subtle)" stroke-opacity=".42" stroke-width="1.5" />
@@ -266,7 +325,7 @@ export function DeliveryMap({ data, label, stage, expand, t, num, fr }) {
           {t('Invoiced', 'Facture')} · {weight(invoice.kg)}
         </span>
       </div>
-      <Tools map={map} expand={expand} />
+      <Tools map={map} expand={expand} live={live} />
     </>
   )
 }

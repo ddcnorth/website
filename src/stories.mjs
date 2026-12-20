@@ -93,7 +93,8 @@ ${[text, ...paragraphs].map((p, j) => media.stepTitles?.[j - 1]
             <p>${lang === 'en'
               ? `<a class="chapter-language" lang="fr" hreflang="fr" href="${root}fr/stories/${slug}/">Lire ce chapitre en français</a>`
               : `<a class="chapter-language" lang="en" hreflang="en" href="${root}stories/${slug}/">Read this chapter in English</a>`}</p>
-            <h3>${ui.sources}</h3>
+${story.publishedProject ? `            <p><a class="chapter-project" href="https://pgmaps.ahmadjalil.com/projects/ddcnorth-${slug}?lang=${lang}&amp;scene=${scenes[0].id}">${lang === 'en' ? 'Open the full map' : 'Ouvrir la carte complète'}</a></p>
+` : ''}            <h3>${ui.sources}</h3>
             <p>${story.sourceNote}</p>
 ${story.links.map(link => `            <p><a href="${link.href}">${link.label}</a></p>`).join('\n')}
           </div>

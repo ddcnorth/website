@@ -21,6 +21,15 @@ function loadMap() {
   return library
 }
 
+// Both story readers share the locally hosted MapLibre worker and CSS.
+const revision = new URL(document.currentScript?.src || location.href).search
+export async function loadStoryMap() {
+  await loadMap()
+  const url = new URL('decision-live.js', runtime)
+  url.search = revision
+  return import(url.href)
+}
+
 const locale = fr ? {
   'Map.Title': 'Carte interactive du relevé forestier',
   'CooperativeGesturesHandler.WindowsHelpText': 'Maintenez Ctrl et faites défiler pour zoomer',
