@@ -1,101 +1,102 @@
-import {
-  BufferAttribute,
-  BufferGeometry,
-  MOUSE,
-  Points,
-  ShaderMaterial,
-  TextureLoader,
-  TOUCH,
-  Vector3,
-} from 'three'
+import { BufferAttribute, BufferGeometry, MOUSE, Points, ShaderMaterial, TOUCH, Vector3 } from 'three'
 import { createLocalMesh, createLocalScene } from '@pgmaps/geo-toolkit/local-scene'
-import { createVegetationLayer } from '@pgmaps/geo-toolkit/vegetationLayer'
 import { contourMaterial, terrainGrid } from './terrain-grid'
+import { size as n, readScan, heightColor } from './fire-scan.mjs'
 
-// One-metre grid from the paired public data export. North is negative Z.
-// The colours illustrate the returns, never the health of an individual tree.
-function flight(buffer, terrainMaterial, crowns, atlas) {
-  const n = 200
-  const side = n + 1
-  const groundBytes = side * side * 2
-  const rgbBytes = n * n * 3
-  if (buffer.byteLength !== groundBytes + rgbBytes + 150000 * 8) throw new Error('Incomplete flight')
-  const raw = new DataView(buffer)
-  const cm = (i) => raw.getInt16(i * 2, true) / 100
-  const photo = new Uint8Array(buffer, groundBytes, rgbBytes)
-  const samples = new DataView(buffer, groundBytes + rgbBytes)
-  const pixel = (x, y) => 3 * (Math.min(n - 1, Math.floor(y)) * n + Math.min(n - 1, Math.floor(x)))
-  const colors = new Uint8Array(side * side * 3)
-  const grid = terrainGrid(side, (i) => {
-    const x = i % side,
-      y = n - Math.floor(i / side)
-    const p = pixel(x, y)
-    for (let j = 0; j < 3; j++) colors[3 * i + j] = photo[p + j]
-    return cm(y * side + x)
+// Use the highest observed return in each half-metre cell for the relief.
+// Leave gaps open across empty cells and abrupt drops. Nothing is extended
+// down to the ground from a treetop.
+function upperSurface(points, positions, colors) {
+  const width = n * 2
+  const top = new Int32Array(width * width).fill(-1)
+  points.forEach(({ x, y, height }, i) => {
+    if (height < 0.5) return
+    const k = Math.floor(y * 2) * width + Math.floor(x * 2)
+    if (top[k] === -1 || points[top[k]].height < height) top[k] = i
   })
-  const terrain = createLocalMesh({ ...grid, colors })
-  const image = terrain.object.material
-  // Crown roots use the same signed offsets and elevation datum as the returns.
-  const trees = createVegetationLayer(
-    crowns.map(([east, north, base, height, width, variant]) => ({
-      x: side / 2 + east,
-      y: base,
-      z: side / 2 - north,
-      height,
-      width,
-      variant,
-      shaded: false,
-    })),
-    atlas,
-    (atlas.image.width * 2) / atlas.image.height,
-  )
-  const count = samples.byteLength / 8
-  const xyz = new Float32Array(count * 3),
-    rgba = new Uint8Array(count * 4)
-  for (let i = 0; i < count; i++) {
-    const at = (j) => samples.getInt16(i * 8 + j * 2, true) / 100
-    const x = 100 + at(0),
-      y = 100 + at(1)
-    xyz.set([x + 0.5, at(2), n + 0.5 - y], i * 3)
-    const p = pixel(x, y)
-    const height = at(3)
-    const light = 0.93 + Math.min(1, height / 24) * 0.48
-    for (let j = 0; j < 3; j++) rgba[i * 4 + j] = Math.min(255, photo[p + j] * light)
-    // In the overlay, keep ground returns faint so the treetops remain readable.
-    rgba[i * 4 + 3] = height >= 10 ? 132 : 42
+  const faces = []
+  function join(a, b, c) {
+    if (a < 0 || b < 0 || c < 0) return
+    const heights = [points[a].z, points[b].z, points[c].z]
+    if (Math.max(...heights) - Math.min(...heights) <= 2.5) faces.push(a, b, c)
   }
+  for (let y = 0; y < width - 1; y++)
+    for (let x = 0; x < width - 1; x++) {
+      const k = y * width + x
+      const a = top[k],
+        b = top[k + 1],
+        c = top[k + width],
+        d = top[k + width + 1]
+      if (a < 0 || d < 0) {
+        join(a, b, c)
+        join(b, c, d)
+      } else {
+        join(a, b, d)
+        join(a, c, d)
+      }
+    }
+  return createLocalMesh({ positions, colors, indices: new Uint32Array(faces) })
+}
+
+function flight(buffer, terrainMaterial) {
+  const { ground, points } = readScan(new Uint8Array(buffer))
+  const side = n + 1
+  const grid = terrainGrid(side, (i) => ground[(n - Math.floor(i / side)) * side + (i % side)])
+  const colors = new Uint8Array(side * side * 3)
+  for (let i = 0; i < side * side; i++) {
+    const slope = i >= side ? grid.positions[i * 3 + 1] - grid.positions[(i - side) * 3 + 1] : 0
+    colors.set(
+      heightColor(0).map((v) => v * Math.max(0.55, Math.min(1.25, 1 + slope * 0.55))),
+      3 * i,
+    )
+  }
+  const terrain = createLocalMesh({ ...grid, colors })
+  const plain = terrain.object.material
+  const xyz = new Float32Array(points.length * 3),
+    rgb = new Uint8Array(points.length * 3)
+  points.forEach(({ x, y, z, height }, i) => {
+    xyz.set([x + 0.5, z, n + 0.5 - y], 3 * i)
+    rgb.set(heightColor(height), 3 * i)
+  })
+  const canopy = upperSurface(points, xyz, rgb)
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(xyz, 3))
-  geometry.setAttribute('color', new BufferAttribute(rgba, 4, true))
+  geometry.setAttribute('color', new BufferAttribute(rgb, 3, true))
+  geometry.setAttribute(
+    'height',
+    new BufferAttribute(
+      Float32Array.from(points, (p) => p.height),
+      1,
+    ),
+  )
   const material = new ShaderMaterial({
     vertexColors: true,
-    transparent: true,
-    uniforms: { diameter: { value: 1 }, overlay: { value: false } },
-    vertexShader: `uniform float diameter; varying vec4 sampleColor;
-    void main(){ sampleColor=color; gl_PointSize=diameter;
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `varying vec4 sampleColor; uniform bool overlay;
-    void main(){
-      if(distance(gl_PointCoord,vec2(0.5))>0.5) discard;
-      gl_FragColor=overlay ? vec4(mix(sampleColor.rgb,vec3(.52,.91,1.),.65),sampleColor.a)
-                           : vec4(sampleColor.rgb,1.);
-    }`,
+    uniforms: { diameter: { value: 1 }, contours: { value: false } },
+    vertexShader: `attribute float height; uniform bool contours; uniform float diameter; varying vec3 rgb;
+      void main(){ rgb=color; gl_PointSize=diameter;
+        gl_Position=contours && height<0.5 ? vec4(2.,2.,2.,1.) : projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `varying vec3 rgb;
+      void main(){
+        vec2 xy=2.*gl_PointCoord-1.;
+        if(dot(xy,xy)>1.) discard;
+        gl_FragColor=vec4(rgb*(1.-.18*(xy.x+xy.y)),1.);
+      }`,
   })
   const cloud = new Points(geometry, material)
   return {
     terrain: terrain.object,
-    trees: trees.object,
+    canopy: canopy.object,
     cloud,
     show(visible, layers, diameter) {
       terrain.object.visible = visible
-      terrain.object.material = layers.contours ? terrainMaterial : image
-      trees.object.visible = visible && layers.trees
-      cloud.visible = visible && layers.points
-      material.uniforms.overlay.value = layers.trees
+      terrain.object.material = layers.contours ? terrainMaterial : plain
+      canopy.object.visible = visible && !layers.raw
+      cloud.visible = visible
+      material.uniforms.contours.value = layers.contours
       material.uniforms.diameter.value = diameter
     },
     dispose() {
-      trees.dispose()
+      canopy.dispose()
       geometry.dispose()
       material.dispose()
       terrain.dispose()
@@ -104,26 +105,22 @@ function flight(buffer, terrainMaterial, crowns, atlas) {
 }
 
 export async function createWildfire(host, root, label, lost, signal, onMoved) {
-  const years = [2018, 2021]
-  async function read(name) {
-    const res = await fetch(root + name, { signal })
-    if (!res.ok) throw new Error(name)
-    return name.endsWith('.json') ? res.json() : res.arrayBuffer()
-  }
-  const [crowns, atlas, ...buffers] = await Promise.all([
-    read('wildfire-crowns.json'),
-    new TextureLoader().loadAsync(root + 'wildfire-trees.webp'),
-    ...years.map((year) => read('wildfire-' + year + '.bin')),
-  ])
+  const buffers = await Promise.all(
+    [2018, 2021].map(async (year) => {
+      const res = await fetch(root + 'fire-scan-' + year + '.bin', { signal })
+      if (!res.ok) throw new Error('Missing flight')
+      return res.arrayBuffer()
+    }),
+  )
   signal.throwIfAborted()
   const view = createLocalScene({ label, onChange: queue, maxTilt: 1.34 })
   const { canvas, camera, controls } = view
   const material = contourMaterial(host, signal, queue, 1837, 5, 20)
-  const pair = buffers.map((bytes, i) => flight(bytes, material, crowns[years[i]], atlas))
-  for (const f of pair) view.scene.add(f.terrain, f.trees, f.cloud)
+  const pair = buffers.map((bytes) => flight(bytes, material))
+  for (const f of pair) view.scene.add(f.terrain, f.canopy, f.cloud)
   let frame = 0,
     split = 50,
-    layers = { trees: true, points: false, contours: false },
+    layers = { raw: false, contours: false },
     expanded = false,
     home,
     ratio = 1
@@ -139,7 +136,7 @@ export async function createWildfire(host, root, label, lost, signal, onMoved) {
         Math.abs(controls.getPolarAngle() - home.tilt) > 0.001 ||
         Math.abs(controls.getAzimuthalAngle() - home.azimuth) > 0.001,
     )
-    const diameter = ratio * Math.max(1.25, Math.min(5, camera.zoom * 0.69))
+    const diameter = ratio * Math.max(1.5, Math.min(15, camera.zoom * (layers.raw ? 0.12 : 0.25)))
     view.renderComparison(split, (side) => {
       pair[0].show(side === 'left', layers, diameter)
       pair[1].show(side === 'right', layers, diameter)
@@ -159,9 +156,10 @@ export async function createWildfire(host, root, label, lost, signal, onMoved) {
       scale: camera.zoom / home.zoom,
     }
     const fit =
-      view.frame(pair[0].terrain.geometry, { width: w, height: h, offset: new Vector3(340, 540, 780) }) * 0.91
+      view.frame(pair[0].cloud.geometry, { width: w, height: h - 90, offset: new Vector3(420, 730, 840) }) *
+      0.87
     home = {
-      target: controls.target.clone().add(new Vector3(0, 8, 0)),
+      target: controls.target.clone(),
       zoom: fit,
       tilt: controls.getPolarAngle(),
       azimuth: controls.getAzimuthalAngle(),
@@ -189,7 +187,6 @@ export async function createWildfire(host, root, label, lost, signal, onMoved) {
       resize.disconnect()
       cancelAnimationFrame(frame)
       pair.forEach((f) => f.dispose())
-      atlas.dispose()
       view.dispose()
     },
     { once: true },

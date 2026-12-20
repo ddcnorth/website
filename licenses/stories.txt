@@ -483,4 +483,4 @@ Contains information licensed under the Open Government Licence – British Colu
 https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc
 LidarBC · 093B096 · May 2024 · Quesnel survey
 Wildfire comparison · USGS 3DEP · CA_NoCAL_Wildfires_PlumasNF_B2_2018 and CA_SierraNevada_4_2022
-Aerial colours · USDA National Agriculture Imagery Program (NAIP), 2018 and 2022
+Regional fire timing · NASA MODIS MCD64A1 v061 · https://doi.org/10.5067/MODIS/MCD64A1.061

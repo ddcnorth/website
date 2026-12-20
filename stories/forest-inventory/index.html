@@ -29,8 +29,8 @@
   <script src="../../assets/config.js" defer></script>
   <script src="../../assets/header.js?v=9403aea5a136" defer></script>
   <script src="../../assets/site.js?v=db8113e0efdc" defer></script>
-  <link rel="stylesheet" href="../../assets/stories.css?v=8d91eaf06660">
-  <script src="../../assets/stories.js?v=0bc699dcfe84" defer></script>
+  <link rel="stylesheet" href="../../assets/stories.css?v=0102eff2ebb2">
+  <script src="../../assets/stories.js?v=debe0951c6a4" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -145,17 +145,17 @@
             <p>In H024, the outlined plot on the western edge, the survey found 19 peaks. A model based on field plots predicts about 28 live stems over 10 metres tall. A smaller tree can disappear under a larger crown.</p>
           </div>
         </section>
-        <section class="chapter section" data-side="right" id="search" aria-labelledby="search-title" data-layers="wildfire crowns-2018 crowns-2021">
+        <section class="chapter section" data-side="right" id="search" aria-labelledby="search-title" data-layers="fire-2018 fire-2021">
           <figure class="chapter-art" data-panel="wildfire">
             <div class="story-image">
-              <img src="../../assets/stories/forest-inventory/wildfire.webp" alt="Circles mark estimated tree crowns before the fire on the left and after it on the right. Many remain on the brown hillside." loading="lazy">
+              <img src="../../assets/stories/forest-inventory/fire-heights.webp" alt="The same square in two LiDAR surveys. A patch of high returns in 2018 has mostly low returns in 2021." loading="lazy">
             </div>
           </figure>
           <div class="chapter-copy">
             <p class="story-label">03 / Wildfire</p>
-            <h2 id="search-title">What’s still standing after a fire?</h2>
-            <p>In another forest, a fire swept across this hillside in July 2021. Much of the slope turned brown, yet the next laser survey still picked up hundreds of treetops.</p>
-            <p>Each tree marks a crown estimated from the laser points. Across these four hectares, we counted 360 trees at least 10 metres tall in 2018 and 337 in November 2021. The surveys count trees independently. A dead tree can stay upright, so the difference can’t tell us how many the fire killed.</p>
+            <h2 id="search-title">A gap in the canopy</h2>
+            <p>Slide the divider across this 20-metre square in another forest. In July 2018, LiDAR measured a canopy at least 30 metres high over 12 m². In November 2021, after a wildfire in the area, the highest returns across those same 12 m² were below 2 metres.</p>
+            <p>Here, the area with returns at least 10 metres high fell from 90 m² to 19 m². Across the full four hectares, the change was smaller, from 37.1% to 33.5%. The scans can’t tell us whether a tree fell or lost branches, or how much of the change the fire caused.</p>
           </div>
         </section>
         <section class="chapter section" data-side="right" id="timber" aria-labelledby="timber-title" data-layers="timber">
@@ -197,9 +197,9 @@
             <p><strong>Forest inventory</strong><br>Quesnel, BC</p>
             <p><a class="chapter-language" lang="fr" hreflang="fr" href="../../fr/stories/forest-inventory/">Lire ce chapitre en français</a></p>
             <h3>Sources and methods</h3>
-            <p>The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire comparison uses a separate four-hectare plot in Plumas National Forest, California. USGS 3DEP flights in July 2018 and November 2021 bracket the July 2021 fire. The model fits crowns to the one-metre canopy heights from each flight. Each estimated tree has laser returns inside its crown footprint. The Points layer shows 150,000 sampled returns per flight. Tree colours reflect USDA aerial photographs from 2018 and 2022. Of the 39,997 one-metre squares measured twice, 37.1% had returns at least 10 metres high in 2018 and 33.5% in 2021. Survey density and season also differ. This plot contributes nothing to the inventory totals.</p>
+            <p>The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire example uses a separate four-hectare plot in Plumas National Forest, California. The USGS 3DEP surveys took place in July 2018 and November 2021. NASA’s MODIS satellite data show burning in the area in July 2021 at a resolution of 500 metres. We chose a 20-metre square with a clear opening. It contains 9,920 and 18,810 laser returns respectively. The relief joins nearby high returns. Heights are relative to each survey’s ground surface. We count a square metre once if its highest return reaches 10 metres. Of the 39,997 squares measured twice, 1,538 went from at least 10 metres to below 2 metres. The survey seasons and sampling densities differ. The wildfire plot is separate from the inventory totals.</p>
             <p><a href="https://www.usgs.gov/3d-elevation-program">USGS 3D Elevation Program</a></p>
-            <p><a href="https://planetarycomputer.microsoft.com/dataset/naip">USDA aerial photography</a></p>
+            <p><a href="https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MCD64A1">MODIS burned area · NASA</a></p>
             <p><a href="https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc">Contains information licensed under the Open Government Licence – British Columbia</a></p>
           </div>
         </details>

@@ -488,6 +488,7 @@ body:has(#story-info[open]) { overflow: hidden; }
   font-size: .8125rem;
   line-height: 1.3;
 }
+.wildfire .survey-legend { bottom: 60px; width: min(218px, 46%); }
 .survey-legend button {
   display: flex;
   align-items: center;
