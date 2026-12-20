@@ -6,7 +6,7 @@
   "title": "Ce que cache la canopée",
   "region": "Quesnel (C.-B.)",
   "summary": "Un relevé laser a permis de repérer 1 821 cimes à plus de 10 mètres du sol sur neuf hectares de forêt. Que révèlent ces cimes sur les arbres et que faut-il vérifier sur le terrain ?",
-  "sourceNote": "Le relevé couvre neuf hectares près de Quesnel sur la tuile 093B096 de LidarBC, acquise en mai 2024. Le relief utilise des mesures de hauteur espacées d’un mètre. Les arbres illustrés reprennent la position, la hauteur et la superficie estimée du houppier de chaque cime détectée au-dessus de 10 mètres. Le feuillage plus bas suit les hauteurs mesurées de plus de 3 mètres à 10 mètres inclusivement. Il peut s’agir de jeunes arbres, d’arbustes ou de branches. Les formes et les couleurs ne permettent pas de distinguer les essences. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes. La comparaison avant et après le feu porte sur quatre hectares distincts dans la forêt nationale de Plumas, en Californie. Les survols de juillet 2018 et de novembre 2021 du programme 3DEP de l’USGS encadrent le feu de juillet 2021. La vue montre 150 000 retours par survol, colorés à partir de photos aériennes de l’USDA de 2018 et de 2022. Les pourcentages reposent sur les 39 997 carrés d’un mètre de côté couverts par les deux relevés. La densité et la saison des relevés diffèrent aussi. Cette parcelle est exclue des totaux de l’inventaire.",
+  "sourceNote": "Le relevé couvre neuf hectares près de Quesnel sur la tuile 093B096 de LidarBC, acquise en mai 2024. Le relief utilise des mesures de hauteur espacées d’un mètre. Les arbres illustrés reprennent la position, la hauteur et la superficie estimée du houppier de chaque cime détectée au-dessus de 10 mètres. Le feuillage plus bas suit les hauteurs mesurées de plus de 3 mètres à 10 mètres inclusivement. Il peut s’agir de jeunes arbres, d’arbustes ou de branches. Les formes et les couleurs ne permettent pas de distinguer les essences. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes. La comparaison avant et après le feu porte sur quatre hectares distincts dans la forêt nationale de Plumas, en Californie. Les survols de juillet 2018 et de novembre 2021 du programme 3DEP de l’USGS encadrent le feu de juillet 2021. Le modèle estime les houppiers à partir des hauteurs de la canopée mesurées sur une grille d’un mètre à chaque survol. Chaque houppier estimé englobe des retours laser en vue de dessus. La couche Points montre 150 000 retours par survol. Les couleurs des arbres s’inspirent des photos aériennes de l’USDA de 2018 et de 2022. Parmi les 39 997 carrés d’un mètre de côté mesurés deux fois, 37,1 % présentaient des retours à au moins 10 mètres du sol en 2018 et 33,5 % en 2021. La densité et la saison des relevés diffèrent aussi. Cette parcelle est exclue des totaux de l’inventaire.",
   "owner": "DDC North Inc.",
   "updated": "2026-12-19",
   "status": "Exemple pratique",
@@ -48,13 +48,25 @@
     {
       "id": "peaks",
       "label": "Position des cimes",
-      "type": "boundary",
+      "type": "point",
       "checked": false
     },
     {
       "id": "wildfire",
       "label": "Surface à 10 m ou plus · variation en points de pourcentage",
       "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "crowns-2018",
+      "label": "Arbres estimés · 2018",
+      "type": "point",
+      "checked": false
+    },
+    {
+      "id": "crowns-2021",
+      "label": "Arbres estimés · 2021",
+      "type": "point",
       "checked": false
     },
     {
@@ -124,19 +136,33 @@
       "id": "search",
       "label": "Incendie",
       "title": "Que reste-t-il debout après le feu ?",
-      "text": "Dans une autre forêt, un incendie a traversé ces quatre hectares en juillet 2021. Comparez les cimes vertes de la photo de 2018 au même versant en 2022. Même là où le vert a disparu, de nombreux arbres sont encore debout.",
+      "text": "Dans une autre forêt, un feu a balayé ce versant en juillet 2021. Une grande partie de la pente a bruni, mais le relevé laser suivant a encore détecté des centaines de cimes.",
       "paragraphs": [
-        "En 2018, le laser a détecté des objets à au moins 10 mètres du sol sur 37,1 % de la surface. En novembre 2021, cette part était de 33,5 %. Même un arbre mort peut réfléchir une impulsion. La hauteur seule ne permet pas de savoir quels arbres ont survécu."
+        "Chaque arbre représente un houppier estimé à partir des points laser. Sur ces quatre hectares, on a dénombré 360 arbres d’au moins 10 mètres en 2018 et 337 en novembre 2021. Chaque relevé donne un décompte indépendant. Un arbre mort peut rester debout. L’écart ne dit donc pas combien d’arbres le feu a tués."
       ],
       "visibleLayerIds": [
-        "wildfire"
+        "wildfire",
+        "crowns-2018",
+        "crowns-2021"
       ],
+      "comparison": {
+        "leftLayerIds": [
+          "wildfire",
+          "crowns-2018"
+        ],
+        "rightLayerIds": [
+          "wildfire",
+          "crowns-2021"
+        ],
+        "leftLabel": "2018 · 360 arbres",
+        "rightLabel": "2021 · 337 arbres"
+      },
       "camera": {
         "center": [
           -121.22617224,
           39.97050828
         ],
-        "zoom": 16.4
+        "zoom": 17.1
       },
       "kicker": "03 · Incendie",
       "focus": "Incendie",
@@ -233,7 +259,8 @@
       "sidecarVariant": "docked",
       "storyCover": false,
       "chapterNavigation": true,
-      "sectionUrl": true
+      "sectionUrl": true,
+      "legendCollapsed": "always"
     },
     "layers": [
       {
@@ -254,6 +281,8 @@
         "lineOpacity": 0.65,
         "lineWidth": 0.45,
         "id": "peaks",
+        "geometry": "point",
+        "circleRadius": 2,
         "labelProperty": "nameFr",
         "fillColor": "#FFFFFF",
         "data": "https://ddcnorth.com/assets/stories/forest-inventory/peaks.geojson"
@@ -275,9 +304,36 @@
             "−2 ≤ Δ < 2": "#e4e1ce",
             "2 ≤ Δ < 10": "#64bca9",
             "Δ ≥ 10": "#286254"
-          }
+          },
+          "fallback": "#d7dce1"
         },
         "data": "https://ddcnorth.com/assets/stories/forest-inventory/wildfire.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 1,
+        "lineColor": "#FFFFFF",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.6,
+        "id": "crowns-2018",
+        "geometry": "point",
+        "circleRadius": 3,
+        "labelProperty": "labelFr",
+        "fillColor": "#114f41",
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/wildfire-crowns-2018.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 1,
+        "lineColor": "#FFFFFF",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.6,
+        "id": "crowns-2021",
+        "geometry": "point",
+        "circleRadius": 3,
+        "labelProperty": "labelFr",
+        "fillColor": "#8b391b",
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/wildfire-crowns-2021.geojson"
       },
       {
         "idProperty": "id",

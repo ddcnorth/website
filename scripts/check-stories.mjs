@@ -16,10 +16,26 @@ assert.equal(fire.length, 100);
 for (const key of ['before','after','paired']) {
   assert.equal(stats[key], fire.reduce((sum, f) => sum + f.properties[key], 0));
 }
-assert.deepEqual(stats, {before: 14829, after: 13411, paired: 39997});
+assert.deepEqual(stats, {before: 14829, after: 13411, paired: 39997, trees: {2018: 360, 2021: 337}});
+const crowns = json(folder + 'wildfire-crowns.json');
+assert.equal(readFileSync(folder+'wildfire-trees.webp').toString('ascii',8,12), 'WEBP');
 for (const year of [2018, 2021]) {
   const file = folder + 'wildfire-' + year;
-  assert.equal(readFileSync(file+'.bin').length, 201*201*2 + 200*200*3 + 150000*8);
+  const flight = readFileSync(file+'.bin');
+  assert.equal(flight.length, 201*201*2 + 200*200*3 + 150000*8);
+  assert.equal(crowns[year].length, stats.trees[year]);
+  const points = json(folder + `wildfire-crowns-${year}.geojson`).features;
+  assert.equal(points.length, crowns[year].length);
+  for (const [i, [east,north,base,height,width,variant]] of crowns[year].entries()) {
+    assert.equal(points[i].geometry.type, 'Point');
+    assert.equal(points[i].properties.height, height);
+    assert.equal(points[i].properties.width, width);
+    assert(Math.abs(east) < 100 && Math.abs(north) < 100);
+    assert(height >= 10 && width > 0 && Number.isInteger(variant) && variant >= 0 && variant < 24);
+    const post = Math.floor(north + 100) * 201 + Math.floor(east + 100);
+    const ground = [0,1,201,202].reduce((sum, offset) => sum + flight.readInt16LE(2*(post+offset)), 0)/400;
+    assert(Math.abs(base-ground) < .01, 'Crown must sit on its own flight’s terrain');
+  }
   assert.equal(readFileSync(file+'.webp').toString('ascii',8,12), 'WEBP');
 }
 const cells = json(folder + 'cells.geojson').features;
@@ -58,13 +74,21 @@ for (const lang of ['en', 'fr']) {
   assert.equal(pkg.scenes.length, 5);
   const chapter = pkg.scenes.find(scene => scene.id === 'search');
   assert.equal(chapter.label, lang === 'en' ? 'Wildfire' : 'Incendie');
-  assert.deepEqual(chapter.visibleLayerIds, ['wildfire']);
+  assert.deepEqual(chapter.visibleLayerIds, ['wildfire', 'crowns-2018', 'crowns-2021']);
+  for (const [side, year] of [['left', 2018], ['right', 2021]]) {
+    assert.deepEqual(chapter.comparison[side+'LayerIds'], ['wildfire', 'crowns-'+year]);
+    assert(chapter.comparison[side+'Label'].includes(String(stats.trees[year])));
+  }
   const fireLayer = pkg.workspace.layers.find(layer => layer.id === 'wildfire');
   assert(fire.every(f => fireLayer.category.colors[f.properties.change]));
   assert(article.includes('data-panel="wildfire"'));
+  for (const count of Object.values(stats.trees)) {
+    assert(chapter.paragraphs[0].includes(String(count)));
+    assert(article.includes(String(count)));
+  }
   for (const n of [stats.before, stats.after]) {
     const percent = (100*n/stats.paired).toFixed(1);
-    assert(chapter.paragraphs[0].includes(lang === 'en' ? percent : percent.replace('.',',')));
+    assert(article.includes(lang === 'en' ? percent : percent.replace('.',',')));
   }
   assert.doesNotMatch(article + JSON.stringify(pkg), /\{\{/);
   for (const [name, value] of Object.entries(formatReadings(data.samples[0], lang))) {
@@ -94,6 +118,11 @@ for (const lang of ['en', 'fr']) {
   for (const layer of pkg.workspace.layers) {
     const features = json(folder + layer.data.split('/').pop()).features;
     assert(features.every(f => f.properties[layer.labelProperty]));
+    if (features[0].geometry.type === 'Point') {
+      assert.equal(layer.geometry, 'point');
+      assert.equal(pkg.layers.find(item => item.id === layer.id).type, 'point');
+    }
+    if (layer.category) assert.equal(typeof layer.category.fallback, 'string');
     if (lang === 'fr') assert(features.every(f => !/\d\.\d/.test(f.properties[layer.labelProperty])));
   }
   for (const output of [directory, article, JSON.stringify(pkg)]) {

@@ -14,8 +14,8 @@
   },
   "cover": "forest.webp",
   "sourceNote": {
-    "en": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire comparison uses a separate four-hectare plot in Plumas National Forest, California. USGS 3DEP flights in July 2018 and November 2021 bracket the July 2021 fire. The view shows 150,000 sampled returns per flight, coloured from USDA aerial photographs taken in 2018 and 2022. Percentages use all 39,997 one-metre squares with data in both flights. Survey density and season also differ. This plot contributes nothing to the inventory totals.",
-    "fr": "Le relevé couvre neuf hectares près de Quesnel sur la tuile 093B096 de LidarBC, acquise en mai 2024. Le relief utilise des mesures de hauteur espacées d’un mètre. Les arbres illustrés reprennent la position, la hauteur et la superficie estimée du houppier de chaque cime détectée au-dessus de 10 mètres. Le feuillage plus bas suit les hauteurs mesurées de plus de 3 mètres à 10 mètres inclusivement. Il peut s’agir de jeunes arbres, d’arbustes ou de branches. Les formes et les couleurs ne permettent pas de distinguer les essences. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes. La comparaison avant et après le feu porte sur quatre hectares distincts dans la forêt nationale de Plumas, en Californie. Les survols de juillet 2018 et de novembre 2021 du programme 3DEP de l’USGS encadrent le feu de juillet 2021. La vue montre 150 000 retours par survol, colorés à partir de photos aériennes de l’USDA de 2018 et de 2022. Les pourcentages reposent sur les 39 997 carrés d’un mètre de côté couverts par les deux relevés. La densité et la saison des relevés diffèrent aussi. Cette parcelle est exclue des totaux de l’inventaire."
+    "en": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire comparison uses a separate four-hectare plot in Plumas National Forest, California. USGS 3DEP flights in July 2018 and November 2021 bracket the July 2021 fire. The model fits crowns to the one-metre canopy heights from each flight. Each estimated tree has laser returns inside its crown footprint. The Points layer shows 150,000 sampled returns per flight. Tree colours reflect USDA aerial photographs from 2018 and 2022. Of the 39,997 one-metre squares measured twice, 37.1% had returns at least 10 metres high in 2018 and 33.5% in 2021. Survey density and season also differ. This plot contributes nothing to the inventory totals.",
+    "fr": "Le relevé couvre neuf hectares près de Quesnel sur la tuile 093B096 de LidarBC, acquise en mai 2024. Le relief utilise des mesures de hauteur espacées d’un mètre. Les arbres illustrés reprennent la position, la hauteur et la superficie estimée du houppier de chaque cime détectée au-dessus de 10 mètres. Le feuillage plus bas suit les hauteurs mesurées de plus de 3 mètres à 10 mètres inclusivement. Il peut s’agir de jeunes arbres, d’arbustes ou de branches. Les formes et les couleurs ne permettent pas de distinguer les essences. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes. La comparaison avant et après le feu porte sur quatre hectares distincts dans la forêt nationale de Plumas, en Californie. Les survols de juillet 2018 et de novembre 2021 du programme 3DEP de l’USGS encadrent le feu de juillet 2021. Le modèle estime les houppiers à partir des hauteurs de la canopée mesurées sur une grille d’un mètre à chaque survol. Chaque houppier estimé englobe des retours laser en vue de dessus. La couche Points montre 150 000 retours par survol. Les couleurs des arbres s’inspirent des photos aériennes de l’USDA de 2018 et de 2022. Parmi les 39 997 carrés d’un mètre de côté mesurés deux fois, 37,1 % présentaient des retours à au moins 10 mètres du sol en 2018 et 33,5 % en 2021. La densité et la saison des relevés diffèrent aussi. Cette parcelle est exclue des totaux de l’inventaire."
   },
   "links": [
     {
@@ -88,19 +88,25 @@
       "label": { "en": "Wildfire", "fr": "Incendie" },
       "title": { "en": "What’s still standing after a fire?", "fr": "Que reste-t-il debout après le feu ?" },
       "text": {
-        "en": "In a different forest, a wildfire swept through these four hectares in July 2021. Compare the green crowns in the 2018 photo with the same hillside in 2022. Even where the green has faded, many trees still stand.",
-        "fr": "Dans une autre forêt, un incendie a traversé ces quatre hectares en juillet 2021. Comparez les cimes vertes de la photo de 2018 au même versant en 2022. Même là où le vert a disparu, de nombreux arbres sont encore debout."
+        "en": "In another forest, a fire swept across this hillside in July 2021. Much of the slope turned brown, yet the next laser survey still picked up hundreds of treetops.",
+        "fr": "Dans une autre forêt, un feu a balayé ce versant en juillet 2021. Une grande partie de la pente a bruni, mais le relevé laser suivant a encore détecté des centaines de cimes."
       },
       "paragraphs": [{
-        "en": "In 2018, laser pulses hit something at least 10 metres tall in 37.1% of the area. By November 2021, that share was 33.5%. A dead tree can still return a pulse. Height alone can’t tell us which trees survived.",
-        "fr": "En 2018, le laser a détecté des objets à au moins 10 mètres du sol sur 37,1 % de la surface. En novembre 2021, cette part était de 33,5 %. Même un arbre mort peut réfléchir une impulsion. La hauteur seule ne permet pas de savoir quels arbres ont survécu."
+        "en": "Each tree marks a crown estimated from the laser points. Across these four hectares, we counted 360 trees at least 10 metres tall in 2018 and 337 in November 2021. The surveys count trees independently. A dead tree can stay upright, so the difference can’t tell us how many the fire killed.",
+        "fr": "Chaque arbre représente un houppier estimé à partir des points laser. Sur ces quatre hectares, on a dénombré 360 arbres d’au moins 10 mètres en 2018 et 337 en novembre 2021. Chaque relevé donne un décompte indépendant. Un arbre mort peut rester debout. L’écart ne dit donc pas combien d’arbres le feu a tués."
       }],
       "media": {
         "image": "wildfire.webp", "panel": "wildfire",
-        "alt": { "en": "The same hillside in aerial photographs from 2018 on the left and 2022 on the right, before and after a wildfire.", "fr": "Le même versant avant et après un incendie sur les photos aériennes de 2018 à gauche et de 2022 à droite." }
+        "alt": { "en": "Circles mark estimated tree crowns before the fire on the left and after it on the right. Many remain on the brown hillside.", "fr": "Les cercles délimitent les houppiers estimés avant le feu à gauche et après le feu à droite. Beaucoup restent visibles sur le versant bruni." }
       },
-      "visibleLayerIds": ["wildfire"],
-      "camera": { "center": [-121.22617224, 39.97050828], "zoom": 16.4 }
+      "visibleLayerIds": ["wildfire", "crowns-2018", "crowns-2021"],
+      "comparison": {
+        "leftLayerIds": ["wildfire", "crowns-2018"],
+        "rightLayerIds": ["wildfire", "crowns-2021"],
+        "leftLabel": { "en": "2018 · 360 trees", "fr": "2018 · 360 arbres" },
+        "rightLabel": { "en": "2021 · 337 trees", "fr": "2021 · 337 arbres" }
+      },
+      "camera": { "center": [-121.22617224, 39.97050828], "zoom": 17.1 }
     },
     {
       "id": "timber",
@@ -161,9 +167,11 @@
     ],
     "layers": [
       { "id": "survey", "label": { "en": "Inventory cells", "fr": "Cellules d’inventaire" }, "data": "cells.geojson", "labelProperty": "id", "fillColor": "#288674" },
-      { "id": "peaks", "label": { "en": "Peak locations", "fr": "Position des cimes" }, "data": "peaks.geojson", "labelProperty": { "en": "name", "fr": "nameFr" }, "fillColor": "#FFFFFF", "fillOpacity": 1, "lineWidth": 0.45 },
+      { "id": "peaks", "label": { "en": "Peak locations", "fr": "Position des cimes" }, "data": "peaks.geojson", "geometry": "point", "circleRadius": 2, "labelProperty": { "en": "name", "fr": "nameFr" }, "fillColor": "#FFFFFF", "fillOpacity": 1, "lineWidth": 0.45 },
       { "id": "wildfire", "label": { "en": "Area at least 10 m high · change in percentage points", "fr": "Surface à 10 m ou plus · variation en points de pourcentage" }, "data": "wildfire.geojson", "labelProperty": { "en": "label", "fr": "labelFr" }, "fillColor": "#286254",
-        "category": { "property": "change", "colors": { "Δ < −10": "#ae473b", "−10 ≤ Δ < −2": "#ec9964", "−2 ≤ Δ < 2": "#e4e1ce", "2 ≤ Δ < 10": "#64bca9", "Δ ≥ 10": "#286254" } } },
+        "category": { "property": "change", "colors": { "Δ < −10": "#ae473b", "−10 ≤ Δ < −2": "#ec9964", "−2 ≤ Δ < 2": "#e4e1ce", "2 ≤ Δ < 10": "#64bca9", "Δ ≥ 10": "#286254" }, "fallback": "#d7dce1" } },
+      { "id": "crowns-2018", "label": { "en": "Estimated trees · 2018", "fr": "Arbres estimés · 2018" }, "data": "wildfire-crowns-2018.geojson", "geometry": "point", "circleRadius": 3, "labelProperty": { "en": "label", "fr": "labelFr" }, "fillColor": "#114f41", "fillOpacity": 1, "lineColor": "#FFFFFF", "lineWidth": 0.6 },
+      { "id": "crowns-2021", "label": { "en": "Estimated trees · 2021", "fr": "Arbres estimés · 2021" }, "data": "wildfire-crowns-2021.geojson", "geometry": "point", "circleRadius": 3, "labelProperty": { "en": "label", "fr": "labelFr" }, "fillColor": "#8b391b", "fillOpacity": 1, "lineColor": "#FFFFFF", "lineWidth": 0.6 },
       { "id": "timber", "label": { "en": "Net timber (m³/ha)", "fr": "Volume net (m³/ha)" }, "data": "cells.geojson", "labelProperty": { "en": "timberLabel", "fr": "timberLabelFr" }, "fillColor": "#389981",
         "category": { "property": "timber", "colors": { "0 – <90": "#183950", "90 – <180": "#266763", "180 – <270": "#389981", "270 – <360": "#99d78f", "≥ 360": "#ffdb80" }, "fallback": "#d7dce1" } },
       { "id": "carbon", "label": { "en": "Carbon at 47% (t C/ha)", "fr": "Carbone à 47 % (t C/ha)" }, "data": "cells.geojson", "labelProperty": { "en": "carbonLabel", "fr": "carbonLabelFr" }, "fillColor": "#4187b2",
