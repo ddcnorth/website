@@ -392,7 +392,7 @@ export async function enhanceSurvey(article, scenes, reading, cameras) {
     chapter.querySelector('.chapter-copy').append(chart)
     const { panel } = figure.dataset
     if (panel === 'crowns') render(<Crowns data={data} plan={plan} chart={chart} />, host)
-    if (panel === 'wildfire') render(<Wildfire data={data} chart={chart} />, host)
+    if (panel === 'wildfire') render(<Wildfire data={data} chart={chart} Legend={SurveyLegend} />, host)
     if (panel === 'inventory') {
       inventory.push({ host, metric: scenes[index].visibleLayerIds[0], chart })
       choose(data.cells.find((cell) => cell.id === reading.cell) ?? data.plot)

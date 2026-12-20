@@ -1,125 +1,25 @@
-// Rebuild the separate four-hectare comparison from the public USGS/USDA
-// crops. No fire measurements enter the inventory or its carbon estimate.
+// Keep the full four-hectare context separate from the selected gap.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
-import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { createCanvas } from '@napi-rs/canvas'
 import proj4 from 'proj4'
+import { heightColor, readScan, size } from './fire-scan.mjs'
 
-// Use the change viewer's existing reconstruction offline. The website only
-// needs the compact placements, never the model or a running data service.
-const checkout = resolve(process.argv[3] || '../../../PGMaps')
-const input = process.argv[2] || resolve(checkout, 'public/data/lidar/plumas')
-const { require: loadTS } = createRequire(resolve(checkout, 'package.json'))('tsx/cjs/api')
-const forestry = (name) => loadTS(resolve(checkout, 'src/lib/forestry', name + '.ts'), import.meta.url)
-const { surveyCrowns } = forestry('crowns')
-const { crownEvidence } = forestry('crownEvidence')
-const read = (name) => JSON.parse(gunzipSync(readFileSync(`${input}/${name}.json.gz`)))
-const save = (name, bytes) => writeFileSync('../../assets/stories/forest-inventory/' + name, bytes)
-const { scans, site, z } = read('forest')
-const { photo, site: photoSite } = read('landscape').tiles.forest
-assert.deepEqual(site, photoSite)
+const input = process.argv[2] || '../../../PGMaps/public/data/lidar/plumas'
+const folder = '../../assets/stories/forest-inventory/'
+const save = (name, bytes) => writeFileSync(folder + name, bytes)
+const { scans, site, z } = JSON.parse(gunzipSync(readFileSync(`${input}/forest.json.gz`)))
 assert.equal(z, 1837)
+const canopy = scans.map((scan) => Buffer.from(scan.canopy, 'base64'))
 const n = 200
-// Reuse Ground's SmartImposter silhouettes. Choose an illustrative palette
-// from the local aerial colour, independently of the flight year.
-const atlas = await loadImage('../../assets/stories/forest-inventory/trees.webp')
-const { width, height } = atlas
-const variants = (width * 2) / height
-const sheet = createCanvas(width * 3, height)
-const brush = sheet.getContext('2d')
-brush.drawImage(atlas, 0, 0)
-for (const [index, tint] of [
-  [1, [1.08, 1, 0.63]],
-  [2, [1.38, 0.92, 0.57]],
-]) {
-  const pixels = brush.getImageData(0, 0, width, height)
-  const rgba = pixels.data
-  for (let k = 0; k < rgba.length; k += 4) {
-    const light = 0.24 * rgba[k] + 0.65 * rgba[k + 1] + 0.11 * rgba[k + 2]
-    for (let j = 0; j < 3; j++) rgba[k + j] = light * tint[j]
-  }
-  brush.putImageData(pixels, width * index, 0)
-}
-save('wildfire-trees.webp', sheet.toBuffer('image/webp', 95))
+const west = 52,
+  south = -35
 
-const crowns = {}
-function estimate(scan, rgb) {
-  const grid = { trees: scan.trees }
-  for (const key of ['ground', 'canopy', 'points']) {
-    const bytes = Buffer.from(scan[key], 'base64')
-    grid[key] = new Int16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2)
-  }
-  const trees = surveyCrowns(grid).asymmetric.trees.filter((tree) => tree[3] >= 10)
-  const { unsupported } = crownEvidence(trees, grid.points, n)
-  assert.equal(unsupported, 0, 'A fitted crown has no sampled laser returns in its footprint')
-  return trees.map(([east, north, base, h, diameter]) => {
-    const x = Math.floor(east + n / 2),
-      y = Math.floor(north + n / 2)
-    const pixel = 3 * (y * n + x)
-    const green = rgb[pixel + 1] - rgb[pixel]
-    const tone = green > 6 ? 0 : green < -6 ? 2 : 1
-    const variant = ((x * 3 + y * 5) % variants) + tone * variants
-    return [east, north, base, h, +diameter.toFixed(2), variant]
-  })
-}
-
-// Mark each estimate on the overhead photos for readers without WebGL.
-const scale = 4
-const size = n * scale
-const composite = createCanvas(size, size)
-const ctx = composite.getContext('2d')
-const canopy = scans.map((s, i) => {
-  const year = i ? 2021 : 2018
-  assert(s.days.every((day) => day.startsWith(String(year))))
-  const ground = Buffer.from(s.ground, 'base64')
-  const points = Buffer.from(s.points, 'base64')
-  const rgb = Buffer.from(photo[i ? 2022 : 2018], 'base64')
-  assert.equal(ground.length, 201 * 201 * 2)
-  assert.equal(points.length, 150000 * 8)
-  assert.equal(rgb.length, n * n * 3)
-  for (let k = 0; k < ground.length; k += 2) assert.notEqual(ground.readInt16LE(k), -32768)
-  // Local rows increase northwards in these sources. Keep the native signed
-  // centimetre arrays for 3D and flip only for the overhead fallback photos.
-  save(`wildfire-${year}.bin`, Buffer.concat([ground, rgb, points]))
-  const image = createCanvas(n, n)
-  const c = image.getContext('2d')
-  const pixels = c.createImageData(n, n)
-  for (let k = 0; k < n * n; k++) {
-    const out = (n - 1 - Math.floor(k / n)) * n + (k % n)
-    pixels.data.set(rgb.subarray(3 * k, 3 * k + 3), 4 * out)
-    pixels.data[4 * out + 3] = 255
-  }
-  c.putImageData(pixels, 0, 0)
-  crowns[year] = estimate(s, rgb)
-  const plan = createCanvas(size, size)
-  const map = plan.getContext('2d')
-  map.scale(scale, scale)
-  map.drawImage(image, 0, 0)
-  for (const [east, north, , , diameter] of crowns[year]) {
-    map.beginPath()
-    map.arc(n / 2 + east, n / 2 - north, diameter / 2, 0, Math.PI * 2)
-    map.lineWidth = 0.8
-    map.strokeStyle = '#081f36a0'
-    map.stroke()
-    map.lineWidth = 0.38
-    map.strokeStyle = '#ffffffea'
-    map.stroke()
-  }
-  save(`wildfire-${year}.webp`, plan.toBuffer('image/webp', 92))
-  const x = (i * size) / 2
-  ctx.drawImage(plan, x, 0, size / 2, size, x, 0, size / 2, size)
-  return Buffer.from(s.canopy, 'base64')
-})
-ctx.fillStyle = '#fff'
-ctx.fillRect(size / 2 - 1, 0, 2, size)
-save('wildfire-crowns.json', JSON.stringify(crowns))
-save('wildfire.webp', composite.toBuffer('image/webp', 96))
-
-// The project reader gets georeferenced 20 m summaries of the same paired
-// one-metre observations. Keep unobserved pixels out of both denominators.
+// Regional 500 m MODIS dates provide context only. Do not assign a fire
+// date or cause to any individual laser return in the close-up.
+const { fire } = JSON.parse(gunzipSync(readFileSync(`${input}/landscape.json.gz`)))
+const [left, bottom, right, top] = fire.bounds
 const origin = proj4('EPSG:3857', site)
 function project(east, north) {
   const scale = Math.cos((site[1] * Math.PI) / 180)
@@ -127,20 +27,65 @@ function project(east, north) {
     (v) => +v.toFixed(8),
   )
 }
-// A project reader can switch between dates using the same estimates. Use
-// flight-specific IDs because crown matching across dates is not assumed.
-for (const [year, trees] of Object.entries(crowns)) {
-  const features = trees.map(([east, north, , height, width], index) => {
-    const label = `${year} · ${height.toFixed(2)} m`
+
+const centre = project(west + size / 2, south + size / 2)
+const column = Math.floor((fire.width * (centre[0] - left)) / (right - left))
+const row = Math.floor((fire.height * (top - centre[1])) / (top - bottom))
+const fireDay = Buffer.from(fire.days, 'base64').readUInt16LE(2 * (row * fire.width + column))
+assert(fireDay >= 182 && fireDay <= 212, 'Expected a regional July 2021 burn date')
+
+// The fallback is a height-coloured plan drawn from the same returns.
+// Place high observations last so a low return cannot cover a higher one.
+const pixels = 800
+const composite = createCanvas(pixels, pixels)
+const ctx = composite.getContext('2d')
+const detail = {}
+for (const [i, scan] of scans.entries()) {
+  const year = i ? 2021 : 2018
+  assert(scan.days.every((day) => day.startsWith(String(year))))
+  const { maxima, points } = readScan(readFileSync(folder + `fire-scan-${year}.bin`))
+  detail[year] = { returns: points.length, tall: maxima.filter((cm) => cm >= 1000).length }
+  const image = createCanvas(pixels, pixels)
+  const map = image.getContext('2d')
+  map.scale(pixels / size, pixels / size)
+  const features = Array.from(maxima, (cm, k) => {
+    const x = k % size,
+      y = Math.floor(k / size)
+    const world = (n / 2 + south + y) * n + n / 2 + west + x
+    assert.equal(cm, canopy[i].readInt16LE(2 * world))
+    map.fillStyle = `rgb(${heightColor(cm / 100).join(',')})`
+    map.fillRect(x, size - 1 - y, 1, 1)
+    const ring = [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+      [0, 0],
+    ].map(([a, b]) => project(west + x + a, south + y + b))
+    const label = `${year} · ${(cm / 100).toFixed(1)} m`
+    const band = ['0 – <10 m', '10 – <20 m', '20 – <30 m', '≥ 30 m'][Math.min(3, Math.floor(cm / 1000))]
     return {
       type: 'Feature',
-      geometry: { type: 'Point', coordinates: project(east, north) },
-      properties: { id: `T${year}-${index}`, height, width, label, labelFr: label.replace('.', ',') },
+      geometry: { type: 'Polygon', coordinates: [ring] },
+      properties: { id: 'S' + k, cm, band, label, labelFr: label.replace('.', ',') },
     }
   })
-  save(`wildfire-crowns-${year}.geojson`, JSON.stringify({ type: 'FeatureCollection', features }))
+  save(`fire-heights-${year}.geojson`, JSON.stringify({ type: 'FeatureCollection', features }))
+  for (const { x, y, height } of points.sort((a, b) => a.height - b.height)) {
+    map.fillStyle = `rgb(${heightColor(height).join(',')})`
+    map.beginPath()
+    map.arc(x, size - y, 0.13, 0, Math.PI * 2)
+    map.fill()
+  }
+  save(`fire-heights-${year}.webp`, image.toBuffer('image/webp', 95))
+  const x = (i * pixels) / 2
+  ctx.drawImage(image, x, 0, pixels / 2, pixels, x, 0, pixels / 2, pixels)
 }
+ctx.fillStyle = '#fff'
+ctx.fillRect(pixels / 2 - 1, 0, 2, pixels)
+save('fire-heights.webp', composite.toBuffer('image/webp', 95))
 
+// Summary polygons use cells measured in both surveys only.
 const features = []
 for (let y = 0; y < n; y += 20)
   for (let x = 0; x < n; x += 20) {
@@ -194,6 +139,12 @@ save('wildfire.geojson', JSON.stringify({ type: 'FeatureCollection', features })
 const summary = Object.fromEntries(
   ['before', 'after', 'paired'].map((key) => [key, features.reduce((sum, f) => sum + f.properties[key], 0)]),
 )
-summary.trees = Object.fromEntries(Object.entries(crowns).map(([year, rows]) => [year, rows.length]))
+summary.detail = detail
+summary.drop = 0
+for (let k = 0; k < n * n; k++) {
+  const a = canopy[0].readInt16LE(k * 2),
+    b = canopy[1].readInt16LE(k * 2)
+  if (a >= 1000 && b >= 0 && b < 200) summary.drop++
+}
 writeFileSync('wildfire-summary.json', JSON.stringify(summary, null, 2) + '\n')
-console.log(site, summary)
+console.log(centre, summary)

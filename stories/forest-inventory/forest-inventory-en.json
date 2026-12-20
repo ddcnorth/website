@@ -6,7 +6,7 @@
   "title": "What the canopy hides",
   "region": "Quesnel, BC",
   "summary": "A laser survey picked out 1,821 treetops over 10 metres tall in nine hectares of forest. What can those peaks tell us about the trees below, and what would a crew need to check on the ground?",
-  "sourceNote": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire comparison uses a separate four-hectare plot in Plumas National Forest, California. USGS 3DEP flights in July 2018 and November 2021 bracket the July 2021 fire. The model fits crowns to the one-metre canopy heights from each flight. Each estimated tree has laser returns inside its crown footprint. The Points layer shows 150,000 sampled returns per flight. Tree colours reflect USDA aerial photographs from 2018 and 2022. Of the 39,997 one-metre squares measured twice, 37.1% had returns at least 10 metres high in 2018 and 33.5% in 2021. Survey density and season also differ. This plot contributes nothing to the inventory totals.",
+  "sourceNote": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire example uses a separate four-hectare plot in Plumas National Forest, California. The USGS 3DEP surveys took place in July 2018 and November 2021. NASA’s MODIS satellite data show burning in the area in July 2021 at a resolution of 500 metres. We chose a 20-metre square with a clear opening. It contains 9,920 and 18,810 laser returns respectively. The relief joins nearby high returns. Heights are relative to each survey’s ground surface. We count a square metre once if its highest return reaches 10 metres. Of the 39,997 squares measured twice, 1,538 went from at least 10 metres to below 2 metres. The survey seasons and sampling densities differ. The wildfire plot is separate from the inventory totals.",
   "owner": "DDC North Inc.",
   "updated": "2026-12-19",
   "status": "Worked example",
@@ -27,8 +27,8 @@
       "href": "https://www.usgs.gov/3d-elevation-program"
     },
     {
-      "label": "USDA aerial photography",
-      "href": "https://planetarycomputer.microsoft.com/dataset/naip"
+      "label": "MODIS burned area · NASA",
+      "href": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MCD64A1"
     },
     {
       "label": "Contains information licensed under the Open Government Licence – British Columbia",
@@ -58,15 +58,15 @@
       "checked": false
     },
     {
-      "id": "crowns-2018",
-      "label": "Estimated trees · 2018",
-      "type": "point",
+      "id": "fire-2018",
+      "label": "Height above ground · 2018",
+      "type": "boundary",
       "checked": false
     },
     {
-      "id": "crowns-2021",
-      "label": "Estimated trees · 2021",
-      "type": "point",
+      "id": "fire-2021",
+      "label": "Height above ground · 2021",
+      "type": "boundary",
       "checked": false
     },
     {
@@ -135,34 +135,31 @@
     {
       "id": "search",
       "label": "Wildfire",
-      "title": "What’s still standing after a fire?",
-      "text": "In another forest, a fire swept across this hillside in July 2021. Much of the slope turned brown, yet the next laser survey still picked up hundreds of treetops.",
+      "title": "A gap in the canopy",
+      "text": "Slide the divider across this 20-metre square in another forest. In July 2018, LiDAR measured a canopy at least 30 metres high over 12 m². In November 2021, after a wildfire in the area, the highest returns across those same 12 m² were below 2 metres.",
       "paragraphs": [
-        "Each tree marks a crown estimated from the laser points. Across these four hectares, we counted 360 trees at least 10 metres tall in 2018 and 337 in November 2021. The surveys count trees independently. A dead tree can stay upright, so the difference can’t tell us how many the fire killed."
+        "Here, the area with returns at least 10 metres high fell from 90 m² to 19 m². Across the full four hectares, the change was smaller, from 37.1% to 33.5%. The scans can’t tell us whether a tree fell or lost branches, or how much of the change the fire caused."
       ],
       "visibleLayerIds": [
-        "wildfire",
-        "crowns-2018",
-        "crowns-2021"
+        "fire-2018",
+        "fire-2021"
       ],
       "comparison": {
         "leftLayerIds": [
-          "wildfire",
-          "crowns-2018"
+          "fire-2018"
         ],
         "rightLayerIds": [
-          "wildfire",
-          "crowns-2021"
+          "fire-2021"
         ],
-        "leftLabel": "2018 · 360 trees",
-        "rightLabel": "2021 · 337 trees"
+        "leftLabel": "July 2018",
+        "rightLabel": "November 2021"
       },
       "camera": {
         "center": [
-          -121.22617224,
-          39.97050828
+          -121.2254455,
+          39.9702837
         ],
-        "zoom": 17.1
+        "zoom": 20.4
       },
       "kicker": "03 · Wildfire",
       "focus": "Wildfire",
@@ -312,28 +309,44 @@
       {
         "idProperty": "id",
         "fillOpacity": 1,
-        "lineColor": "#FFFFFF",
+        "lineColor": "#0b2b4a",
         "lineOpacity": 0.65,
-        "lineWidth": 0.6,
-        "id": "crowns-2018",
-        "geometry": "point",
-        "circleRadius": 3,
+        "lineWidth": 0,
+        "id": "fire-2018",
         "labelProperty": "label",
-        "fillColor": "#114f41",
-        "data": "https://ddcnorth.com/assets/stories/forest-inventory/wildfire-crowns-2018.geojson"
+        "fillColor": "#52738c",
+        "category": {
+          "property": "band",
+          "colors": {
+            "0 – <10 m": "#52738c",
+            "10 – <20 m": "#0c8273",
+            "20 – <30 m": "#63b069",
+            "≥ 30 m": "#fae88a"
+          },
+          "fallback": "#d7dce1"
+        },
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/fire-heights-2018.geojson"
       },
       {
         "idProperty": "id",
         "fillOpacity": 1,
-        "lineColor": "#FFFFFF",
+        "lineColor": "#0b2b4a",
         "lineOpacity": 0.65,
-        "lineWidth": 0.6,
-        "id": "crowns-2021",
-        "geometry": "point",
-        "circleRadius": 3,
+        "lineWidth": 0,
+        "id": "fire-2021",
         "labelProperty": "label",
-        "fillColor": "#8b391b",
-        "data": "https://ddcnorth.com/assets/stories/forest-inventory/wildfire-crowns-2021.geojson"
+        "fillColor": "#52738c",
+        "category": {
+          "property": "band",
+          "colors": {
+            "0 – <10 m": "#52738c",
+            "10 – <20 m": "#0c8273",
+            "20 – <30 m": "#63b069",
+            "≥ 30 m": "#fae88a"
+          },
+          "fallback": "#d7dce1"
+        },
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/fire-heights-2021.geojson"
       },
       {
         "idProperty": "id",
