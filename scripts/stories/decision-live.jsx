@@ -311,7 +311,7 @@ function Shipment({ data, stage, colors }) {
         <Pin key={properties.id} point={geometry.coordinates}>
           <div class={'delivery-stop stop-' + i} data-reached={i < 2 || stage === 1}>
             <span>
-              {fr ? properties.labelFr : properties.label}
+              {fr ? properties.nameFr ?? properties.labelFr : properties.name ?? properties.label}
               <strong>{labels[i]}</strong>
               {i === 1 && stage >= 0.5 && (
                 <small>

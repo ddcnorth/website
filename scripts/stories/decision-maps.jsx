@@ -269,7 +269,7 @@ export function DeliveryMap({ data, label, stage, expand, t, num, fr }) {
   const geo = useMemo(() => trip(data), [data])
   const map = useMap(expand.expanded, geo.bounds)
   const { transform } = map
-  const names = data.stops.features.map((f) => f.properties[fr ? 'labelFr' : 'label'])
+  const names = data.stops.features.map(({ properties: p }) => (fr ? p.nameFr ?? p.labelFr : p.name ?? p.label))
   const [pickup, , invoice, received] = data.records
   const weight = (n) => num(n) + ' kg'
   const labels = [weight(pickup.kg), t('No weigh-in', 'Pesée manquante'), weight(received.kg)]

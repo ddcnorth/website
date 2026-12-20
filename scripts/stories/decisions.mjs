@@ -242,18 +242,28 @@ const legs = trace.legs.map((l, i) =>
 )
 save('delivery.geojson', collection(legs))
 const stops = [trace.legs[0].coordinates[0], ...trace.legs.map((l) => l.coordinates.at(-1))]
+// A selection in the full map needs the same evidence as the on-map
+// labels. The invoice is a separate record from the missing weigh-in.
+const [pickup, weighIn, invoice, receipt] = trace.records
+assert.equal(weighIn.status, 'missing')
+const weight = (record, lang) => record.kg.toLocaleString(lang) + ' kg'
+const handovers = [
+  ['Collection', 'Collecte', weight(pickup, 'en-CA'), weight(pickup, 'fr-CA')],
+  [
+    'Cooperative',
+    'Coopérative',
+    'No weigh-in · Invoiced ' + weight(invoice, 'en-CA'),
+    'Pesée manquante · Facture de ' + weight(invoice, 'fr-CA'),
+  ],
+  ['Glassworks', 'Verrerie', 'Received ' + weight(receipt, 'en-CA'), 'Reçu ' + weight(receipt, 'fr-CA')],
+]
 save(
   'stops.geojson',
   collection(
-    stops.map((p, i) =>
-      feature(
-        'Point',
-        p,
-        'stop' + i,
-        ['Collection', 'Cooperative', 'Glassworks'][i],
-        ['Collecte', 'Coopérative', 'Verrerie'][i],
-      ),
-    ),
+    stops.map((p, i) => {
+      const [name, nameFr, note, noteFr] = handovers[i]
+      return feature('Point', p, 'stop' + i, name + ' · ' + note, nameFr + ' · ' + noteFr, { name, nameFr })
+    }),
   ),
 )
 const background = Object.values(read('pages/dev-trace/porto-alegre-routes')).map((l) => l.coordinates)

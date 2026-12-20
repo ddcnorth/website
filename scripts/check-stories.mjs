@@ -322,6 +322,12 @@ for (const name of surfaces) {
     assert.deepEqual(geometry.coordinates[0], stops[i]);
     assert.deepEqual(geometry.coordinates.at(-1), stops[i+1]);
   });
+  const handovers = layer('stops').map(f => f.properties);
+  for (const [key, locale] of [['label','en-CA'],['labelFr','fr-CA']]) {
+    [0,2,3].forEach((record, i) => assert(handovers[i][key].includes(records[record].kg.toLocaleString(locale) + ' kg')));
+  }
+  assert.match(handovers[1].label, /No weigh-in/);
+  assert.match(handovers[1].labelFr, /Pesée manquante/);
   assert.equal(records[1].status, 'missing');
   assert.deepEqual(records.map(r => r.kg), [11000,undefined,10000,7400]);
   assert.equal(records[2].kg - records[3].kg, 2600);
