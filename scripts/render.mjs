@@ -71,8 +71,9 @@ async function loadStory(name, lang) {
     await checkAsset(scene.media.image);
     if (scene.media.compare) await checkAsset(scene.media.compare);
     const titles = scene.media.stepTitles;
-    if (titles && (!scene.media.compare || titles.length !== 2 || scene.paragraphs?.length !== 2)) {
-      throw new Error(`Expected two titled comparison paragraphs in ${slug}/${scene.id}`);
+    if (titles && (titles.length !== scene.paragraphs?.length ||
+        (scene.media.compare ? titles.length !== 2 : !scene.media.panel || !titles.length))) {
+      throw new Error(`Invalid chapter steps in ${slug}/${scene.id}`);
     }
     if (titles && scene.paragraphs.some(text => text.includes('{{'))) {
       const { samples } = JSON.parse(await readFile(`assets/stories/${slug}/survey.json`, 'utf8'));

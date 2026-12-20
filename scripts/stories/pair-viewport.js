@@ -2,12 +2,14 @@ import { MOUSE, TOUCH, Vector3 } from 'three'
 import { createLocalScene } from '@pgmaps/geo-toolkit/local-scene'
 
 // One camera serves both sides. Embedded maps leave vertical scrolling to the page.
-export function pairViewport(host, label, lost, signal, onMoved, { framing, render, dispose }) {
+export function pairViewport(host, label, lost, signal, onMoved, { framing, render, dispose, pose }) {
   const view = createLocalScene({ label, onChange: queue, maxTilt: 1.34 })
   const { canvas, camera, controls } = view
   let frame = 0,
     expanded = false,
     home,
+    fitPose,
+    progress = pose ? 0 : 1,
     ratio = 1
   function queue() {
     if (!frame) frame = requestAnimationFrame(draw)
@@ -21,7 +23,7 @@ export function pairViewport(host, label, lost, signal, onMoved, { framing, rend
         Math.abs(controls.getPolarAngle() - home.tilt) > 0.001 ||
         Math.abs(controls.getAzimuthalAngle() - home.azimuth) > 0.001,
     )
-    render(view, ratio)
+    render(view, ratio, progress)
   }
   let previousWidth = 0,
     previousHeight = 0
@@ -42,24 +44,34 @@ export function pairViewport(host, label, lost, signal, onMoved, { framing, rend
       }
     controls.minZoom = 0
     controls.maxZoom = Infinity
+    // The locator locks the camera overhead. Release that lock before
+    // measuring the oblique endpoint again on a resize or orientation change.
+    if (pose && !controls.enableRotate) view.setPlan(false)
     const { geometry, width, height, offset, shift = 0, scale = 0.91 } = framing(w, h)
     const fit =
       view.frame(geometry, { width: Math.max(1, width), height: Math.max(1, height), offset }) * scale
-    home = {
+    fitPose = {
       target: controls.target.clone().add(new Vector3(0, shift, 0)),
       zoom: fit,
       tilt: controls.getPolarAngle(),
       azimuth: controls.getAzimuthalAngle(),
     }
-    controls.minZoom = fit * 0.65
-    controls.maxZoom = fit * 6
-    view.move(saved ? { ...saved, zoom: saved.scale * fit } : home, 0)
+    apply(saved)
   }
-  controls.mouseButtons.LEFT = MOUSE.ROTATE
+  function apply(saved) {
+    if (!fitPose) return
+    home = pose ? pose(progress, fitPose, previousWidth, previousHeight) : fitPose
+    controls.enabled = progress === 0 || progress === 1
+    controls.mouseButtons.LEFT = progress === 0 ? MOUSE.PAN : MOUSE.ROTATE
+    controls.minZoom = home.zoom * 0.65
+    controls.maxZoom = home.zoom * 6
+    view.move(saved ? { ...saved, zoom: saved.scale * home.zoom } : home, 0)
+    gesture()
+  }
   controls.mouseButtons.RIGHT = MOUSE.PAN
   controls.touches.TWO = TOUCH.DOLLY_PAN
   function gesture() {
-    controls.touches.ONE = expanded ? TOUCH.ROTATE : -1
+    controls.touches.ONE = expanded ? (progress === 0 ? TOUCH.PAN : TOUCH.ROTATE) : -1
     canvas.style.touchAction = expanded ? 'none' : 'pan-y'
   }
   function wheel(e) {
@@ -83,6 +95,11 @@ export function pairViewport(host, label, lost, signal, onMoved, { framing, rend
   gesture()
   size()
   return {
+    seek(value) {
+      if (value === progress || !pose) return
+      progress = value
+      apply()
+    },
     zoom: (delta) =>
       view.focus(
         controls.target.clone(),

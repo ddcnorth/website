@@ -113,16 +113,17 @@
       "label": { "en": "Timber", "fr": "Bois" },
       "title": { "en": "Same count, more wood", "fr": "Autant de cimes, plus de bois" },
       "text": {
-        "en": "Compare two plots in the original forest. Each covers 400 m² and has 19 treetops above 10 metres. The peaks average 21.3 metres in H024 and 27.5 metres in H066.",
-        "fr": "Revenons à la forêt du premier relevé. Sur deux placettes de 400 m², le laser a détecté chaque fois 19 cimes à plus de 10 mètres du sol. Leur hauteur moyenne atteint 21,3 mètres dans H024 et 27,5 mètres dans H066."
+        "en": "Find H024 at the western edge of the forest and H066 about 77.5 metres to the southeast. Each plot covers 400 m². In both, the laser picked out 19 treetops above 10 metres.",
+        "fr": "Repérez H024 à la limite ouest de la forêt et H066 à environ 77,5 mètres au sud-est. Dans chacune de ces placettes de 400 m², le laser a détecté 19 cimes à plus de 10 mètres du sol."
       },
       "paragraphs": [{
-        "en": "Using the laser measurements and field plots, the model estimates 10.6 cubic metres of net timber in H024 and 17.4 in H066. That’s nearly two-thirds more wood in the same area.",
-        "fr": "À partir des mesures laser et des relevés de terrain, le modèle estime le volume net de bois à 10,6 mètres cubes dans H024 et à 17,4 dans H066. C’est près des deux tiers de plus sur la même superficie."
+        "en": "The peaks average 21.3 metres in H024 and 27.5 metres in H066. Using the laser measurements and field plots, the model estimates 10.6 cubic metres of net timber in H024 and 17.4 in H066. That’s nearly two-thirds more wood in the same area.",
+        "fr": "Les cimes atteignent en moyenne 21,3 mètres dans H024 et 27,5 mètres dans H066. Le modèle fondé sur le relevé laser et les mesures de terrain estime le volume net de bois à 10,6 mètres cubes dans H024 et à 17,4 dans H066. C’est près des deux tiers de plus sur la même superficie."
       }],
       "media": {
+        "stepTitles": [{ "en": "How tall are the trees?", "fr": "Quelle hauteur atteignent les arbres ?" }],
         "image": "timber.webp", "panel": "timber",
-        "alt": { "en": "H024 lies at the western edge of the survey. H066 is about 78 metres southeast of it.", "fr": "H024 se trouve à la limite ouest du relevé. H066 se situe à environ 78 mètres au sud-est." }
+        "alt": { "en": "H024 lies at the western edge of the survey. H066 is about 77.5 metres southeast of it.", "fr": "H024 se trouve à la limite ouest du relevé. H066 se situe à environ 77,5 mètres au sud-est." }
       },
       "visibleLayerIds": ["timber"],
       "camera": { "center": [-122.806423, 52.992431], "zoom": 17.1 }

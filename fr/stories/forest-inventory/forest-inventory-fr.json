@@ -163,9 +163,9 @@
       "id": "timber",
       "label": "Bois",
       "title": "Autant de cimes, plus de bois",
-      "text": "Revenons à la forêt du premier relevé. Sur deux placettes de 400 m², le laser a détecté chaque fois 19 cimes à plus de 10 mètres du sol. Leur hauteur moyenne atteint 21,3 mètres dans H024 et 27,5 mètres dans H066.",
+      "text": "Repérez H024 à la limite ouest de la forêt et H066 à environ 77,5 mètres au sud-est. Dans chacune de ces placettes de 400 m², le laser a détecté 19 cimes à plus de 10 mètres du sol.",
       "paragraphs": [
-        "À partir des mesures laser et des relevés de terrain, le modèle estime le volume net de bois à 10,6 mètres cubes dans H024 et à 17,4 dans H066. C’est près des deux tiers de plus sur la même superficie.",
+        "Les cimes atteignent en moyenne 21,3 mètres dans H024 et 27,5 mètres dans H066. Le modèle fondé sur le relevé laser et les mesures de terrain estime le volume net de bois à 10,6 mètres cubes dans H024 et à 17,4 dans H066. C’est près des deux tiers de plus sur la même superficie.",
         "Que vérifier sur le terrain ? Une équipe pourrait mesurer le diamètre des troncs dans les deux placettes et compter les petits arbres cachés sous les grands houppiers. Ces mesures aideraient à vérifier l’écart de volume de bois."
       ],
       "visibleLayerIds": [

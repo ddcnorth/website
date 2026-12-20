@@ -16,3 +16,21 @@ export function timberPlots({ cells, trees }) {
     }
   })
 }
+
+// The map is sticky below the same chapter bar on phones and desktops.
+// Hold both endpoints while the corresponding paragraph is being read.
+export function timberTrack(root, update) {
+  const chapter = root.closest('.chapter')
+  const copy = chapter.querySelector('.chapter-copy')
+  const nav = document.querySelector('.chapters')
+  return {
+    observe: [chapter, copy, nav],
+    measure() {
+      const rect = chapter.getBoundingClientRect()
+      const start = scrollY + rect.top - nav.offsetHeight
+      return [start, start + Math.max(1, rect.height - innerHeight + nav.offsetHeight)]
+    },
+    transitions: [[0.1, 0.8]],
+    update,
+  }
+}

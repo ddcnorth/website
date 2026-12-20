@@ -163,9 +163,9 @@
       "id": "timber",
       "label": "Timber",
       "title": "Same count, more wood",
-      "text": "Compare two plots in the original forest. Each covers 400 m² and has 19 treetops above 10 metres. The peaks average 21.3 metres in H024 and 27.5 metres in H066.",
+      "text": "Find H024 at the western edge of the forest and H066 about 77.5 metres to the southeast. Each plot covers 400 m². In both, the laser picked out 19 treetops above 10 metres.",
       "paragraphs": [
-        "Using the laser measurements and field plots, the model estimates 10.6 cubic metres of net timber in H024 and 17.4 in H066. That’s nearly two-thirds more wood in the same area.",
+        "The peaks average 21.3 metres in H024 and 27.5 metres in H066. Using the laser measurements and field plots, the model estimates 10.6 cubic metres of net timber in H024 and 17.4 in H066. That’s nearly two-thirds more wood in the same area.",
         "What would you check on the ground? A crew could measure trunk diameters in both plots and count the smaller trees hidden under taller crowns. Those measurements would help test the difference in timber volume."
       ],
       "visibleLayerIds": [

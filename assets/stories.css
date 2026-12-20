@@ -57,7 +57,6 @@ article:last-child > .story-card { border-bottom: 0; }
   position: relative;
   overflow-x: auto;
   gap: clamp(20px, 4.2vw, 72px);
-  scrollbar-width: thin;
 }
 .chapter-links a {
   flex: none;
@@ -282,7 +281,20 @@ body:has(#story-info[open]) { overflow: hidden; }
   --story-height: calc(100dvh - var(--story-bar));
   --map-panel: var(--field);
 }
-.relief.timber .forest-scene { inset: 60px 0 90px; }
+.relief.timber .forest-scene { inset: 48px 0 76px; overflow: hidden; }
+.timber-still { position: absolute; inset: 48px 0 76px; width: 100%; height: calc(100% - 124px); object-fit: contain; }
+.plot-locator { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.timber-outline { filter: drop-shadow(0 0 2px #081e2e); }
+.timber-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: #081e2eef;
+  color: white;
+  font-weight: 600;
+  font-size: .8125rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
 .timber .mean-line {
   position: absolute;
   left: 25%;
@@ -659,6 +671,16 @@ body:has(.chapter.expanded) { overflow: hidden; }
     padding-block: 14px;
   }
   .chapter:has(.guided) .story-beat { margin-top: 18svh; }
+}
+@media screen {
+  .chapter:has(.timber.guided) .chapter-copy { padding-block: 26svh 15svh; }
+  .chapter:has(.timber.guided) .story-beat { margin-top: 70svh; }
+}
+@media screen and (max-width: 800px) and (min-height: 571px) {
+  .chapter:has(.timber.guided) .chapter-copy { padding-block: 30px 34px; }
+  .chapter:has(.timber.guided) .story-beat { margin-top: 44svh; }
+  .relief.timber .forest-scene { inset: 30px 0 70px; }
+  .timber .stand-stats { bottom: 12px; }
 }
 .forest-scene canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .forest-scene canvas:active { cursor: grabbing; }

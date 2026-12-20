@@ -1,5 +1,6 @@
-// Optional offline asset step. The browser only needs the completed WebP relief.
+// Optional offline asset step. Bake static silhouettes and the live directional atlas.
 // Use the same CPU baker, meshes and spray texture as the SmartImposter road view.
+import { bakeCrowns } from './crown-views.mjs'
 import { createCanvas } from '@napi-rs/canvas'
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
@@ -46,3 +47,5 @@ for (const [index,id] of ids.entries()) {
   ctx.putImageData(image, index * size, 0)
 }
 writeFileSync('crowns.png', sheet.toBuffer('image/png'))
+
+bakeCrowns(ids, id => shape(models.find(m => m.id === id)), views, spray)

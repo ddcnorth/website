@@ -88,6 +88,7 @@ for (const figure of article.querySelectorAll('[data-compare]')) {
 }
 
 if (article.querySelector('[data-panel]')) {
+  const restorePlots = reading.timberProgress >= .5
   const enhanced = enhanceSurvey(article, reading, cameras).then(data => {
     if (data) reliefs.forEach(draw => draw(data))
   }).catch(() => {
@@ -104,7 +105,8 @@ if (article.querySelector('[data-panel]')) {
     Promise.all([loaded, enhanced, document.fonts.ready]).then(() => requestAnimationFrame(() => {
       if (pending.signal.aborted) return
       pending.abort()
-      linkedPanel.scrollIntoView({ block: 'start', behavior: 'instant' })
+      const end = restorePlots && linkedPanel.querySelector('[data-panel="timber"]')
+      linkedPanel.scrollIntoView({ block: end ? 'end' : 'start', behavior: 'instant' })
       follow()
     }))
   }

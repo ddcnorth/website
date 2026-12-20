@@ -1,3 +1,4 @@
+import { layout, variants } from './crown-layout.mjs'
 import { comparePlots } from './timber-scene'
 import { terrainGrid, contourMaterial } from './terrain-grid'
 export { createWildfire } from './wildfire-scene'
@@ -49,15 +50,15 @@ async function load(root, name, signal) {
 }
 
 export async function createTimber(host, root, label, lost, signal, onMoved, data) {
-  const [terrain, rgb, texture] = await Promise.all([
+  const [terrain, rgb, texture, plan] = await Promise.all([
     load(root, 'terrain.bin', signal),
     load(root, 'forest.rgb', signal),
-    new TextureLoader().loadAsync(root + 'trees.webp'),
+    new TextureLoader().loadAsync(root + 'crown-views.webp'),
+    new TextureLoader().loadAsync(data.plan),
   ])
   signal.throwIfAborted()
-  const variants = (texture.image.width * 2) / texture.image.height
   const grid = unpack(terrain, data.size, variants)
-  return comparePlots(host, label, lost, signal, onMoved, data, grid, new Uint8Array(rgb), texture, variants)
+  return comparePlots(host, label, lost, signal, onMoved, data, grid, new Uint8Array(rgb), texture, plan)
 }
 
 // One toolkit scene stays mounted while the reader moves between the map,
@@ -67,18 +68,16 @@ export async function createForest(host, data, label, lost, signal, { select, in
   const root = data.root
   const binary = (name) => load(root, name, signal)
   const loader = new TextureLoader()
-  const [terrain, heights, bareColors, forestColors, planColors, trees, cover] = await Promise.all([
+  const [terrain, heights, bareColors, forestColors, planColors, trees] = await Promise.all([
     binary('terrain.bin'),
     binary('height.bin'),
     binary('bare.rgb'),
     binary('forest.rgb'),
     binary('plan.rgb'),
-    loader.loadAsync(root + 'trees.webp'),
-    loader.loadAsync(root + 'cover.webp'),
+    loader.loadAsync(root + 'crown-views.webp'),
   ])
   signal.throwIfAborted()
   const n = data.size
-  const variants = (trees.image.width * 2) / trees.image.height
   const { positions, indices, points } = unpack(terrain, n, variants)
   const groundData = new DataView(terrain)
   const heightData = new DataView(heights)
@@ -111,8 +110,14 @@ export async function createForest(host, data, label, lost, signal, { select, in
   signal.addEventListener('abort', () => planContours.dispose(), { once: true })
   bare.material = contours
   let palette = planRGB
-  const crowns = add(createVegetationLayer(points.slice(0, data.trees.length), trees, variants))
-  const lower = add(createVegetationLayer(points.slice(data.trees.length), cover, variants))
+  const crowns = add(createVegetationLayer(points.slice(0, data.trees.length), trees, variants, layout))
+  // Keep the lower foliage rooted below the surface. Only the upper 70%
+  // of a crown reaches above ground, to the measured sample height.
+  const foliage = points.slice(data.trees.length).map((p) => {
+    const height = p.height / 0.7
+    return { ...p, height, y: p.y + p.height - height }
+  })
+  const lower = add(createVegetationLayer(foliage, trees, variants, layout))
   // All three surfaces share the 900 m datum of terrain.bin. Only visual
   // spacing changes with scroll. Readouts use the original survey samples.
   const base = -level('ground', 900)
@@ -354,7 +359,6 @@ export async function createForest(host, data, label, lost, signal, { select, in
       canvas.removeEventListener('webglcontextlost', lost)
       for (const part of parts) part.dispose()
       trees.dispose()
-      cover.dispose()
       view.dispose()
     },
     { once: true },
