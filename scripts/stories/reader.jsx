@@ -1,6 +1,7 @@
 import { render } from 'preact'
 import { createSceneStoryState, reduceSceneStory } from '@pgmaps/geo-toolkit/stories/sceneController'
 import { Relief } from './compare'
+import { enhanceDecisions } from './decision-panels'
 import { enhanceSurvey } from './survey-panels'
 
 const article = document.querySelector('.story')
@@ -90,7 +91,8 @@ for (const figure of article.querySelectorAll('[data-compare]')) {
 if (article.querySelector('[data-panel]')) {
   const panel = linkedPanel?.querySelector('[data-panel]')?.dataset.panel
   const restoreDetail = panel && reading[panel + 'Progress'] >= .5
-  const enhanced = enhanceSurvey(article, reading, cameras).then(data => {
+  const enhance = article.dataset.reader === 'decisions' ? enhanceDecisions : enhanceSurvey
+  const enhanced = enhance(article, reading, cameras).then(data => {
     if (data) reliefs.forEach(draw => draw(data))
   }).catch(() => {
     // The article and static maps are complete even if the data request fails.

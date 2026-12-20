@@ -1,3 +1,4 @@
+export { createAccess } from './access-scene'
 import { layout, variants } from './crown-layout.mjs'
 import { comparePlots } from './timber-scene'
 import { terrainGrid, contourMaterial } from './terrain-grid'

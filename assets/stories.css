@@ -135,6 +135,7 @@ article:last-child > .story-card { border-bottom: 0; }
 .plot svg { display: block; width: 100%; aspect-ratio: 1; }
 [data-panel="crowns"] .plot svg { cursor: pointer; }
 .plot-note { font-size: var(--ddc-text-sm); margin-top: 8px; }
+.story-close .invitation { margin-right: 32px; }
 .story-close { background: var(--field); border-top: 1px solid var(--line); }
 .story-close p { max-width: 42em; margin-top: var(--ddc-space-12); }
 
@@ -677,12 +678,12 @@ body:has(.chapter.expanded) { overflow: hidden; }
   .chapter:has(.guided) .story-beat { margin-top: 18svh; }
 }
 @media screen {
-  .chapter:has(:is(.timber, .wildfire).guided) .chapter-copy { padding-block: 26svh 15svh; }
-  .chapter:has(:is(.timber, .wildfire).guided) .story-beat { margin-top: 70svh; }
+  .chapter:has(:is(.timber, .wildfire, .decision-panel).guided) .chapter-copy { padding-block: 26svh 15svh; }
+  .chapter:has(:is(.timber, .wildfire, .decision-panel).guided) .story-beat { margin-top: 70svh; }
 }
 @media screen and (max-width: 800px) and (min-height: 571px) {
-  .chapter:has(:is(.timber, .wildfire).guided) .chapter-copy { padding-block: 30px 34px; }
-  .chapter:has(:is(.timber, .wildfire).guided) .story-beat { margin-top: 44svh; }
+  .chapter:has(:is(.timber, .wildfire, .decision-panel).guided) .chapter-copy { padding-block: 30px 34px; }
+  .chapter:has(:is(.timber, .wildfire, .decision-panel).guided) .story-beat { margin-top: 44svh; }
   .relief.timber .forest-scene { inset: 30px 0 70px; }
   .timber .stand-stats { bottom: 12px; }
 }
@@ -789,4 +790,170 @@ body:has(.chapter.expanded) { overflow: hidden; }
   .relief-options > span:first-child { display: none; }
   .relief-options .cycle { width: 100%; }
   .relief-options .cycle button { flex: 1; }
+}
+
+/* Terrain, road profile and local vector maps use the same sticky reader. */
+.decision-panel {
+  --river: #147b6e;
+  --deep: #0b4e50;
+  --rust: #b04325;
+  --subtle: #698296;
+  --margin: clamp(16px, 2.5vw, 36px);
+  container-type: size;
+  color: var(--ink);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  overflow: hidden;
+}
+[data-theme="dark"] .decision-panel {
+  --river: #5fdac1;
+  --deep: #a3ebd6;
+  --rust: #ff9873;
+  --subtle: #7194ae;
+}
+.decision-panel > .forest-scene { visibility: visible; }
+.decision-route, .decision-map, .road-plan svg, .profile-track svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.decision-route { pointer-events: none; }
+.road-label {
+  position: absolute;
+  color: var(--ink);
+  background: var(--canvas);
+  border-radius: 4px;
+  padding: 4px 7px;
+  font-size: .8125rem;
+  line-height: 1.3;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: translate(-100%, calc(-100% - 12px));
+}
+.road-label + .road-label { transform: translate(0, 12px); }
+.decision-stat, .decision-caption, .decision-key {
+  position: absolute;
+  padding: 10px 14px;
+  background: var(--canvas);
+  border-radius: var(--ddc-radius-control);
+  box-shadow: 0 1px 7px #0018331c;
+  pointer-events: none;
+}
+.decision-stat { top: 16px; left: 16px; }
+.decision-stat strong { display: block; font-size: 1.55em; letter-spacing: -.025em; }
+.decision-stat small { font-size: .64em; letter-spacing: 0; font-weight: 500; }
+.decision-caption, .decision-key { bottom: 14px; right: 14px; }
+.decision-key {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: min(410px, 100% - 110px);
+  gap: 4px 12px;
+  font-size: .8125rem;
+}
+.decision-key span { display: flex; align-items: center; gap: 6px; }
+.decision-key i { width: .75em; height: .75em; display: block; border-radius: 50%; }
+.decision-key .store-mark { background: var(--ink); border-radius: 0; }
+.road-plan { position: absolute; inset: 98px 5% 27%; cursor: crosshair; }
+[data-theme="dark"] .road-plan image { filter: brightness(.72) saturate(.85); }
+.road-profile, .reach-bands {
+  position: absolute;
+  inset: auto var(--margin) var(--margin);
+  background: var(--map-panel);
+  border-top: 1px solid var(--line);
+}
+.road-profile { padding-top: 16px; }
+.road-profile > div:not(.profile-track) { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.road-profile strong { white-space: nowrap; }
+.profile-track { position: relative; height: clamp(42px, 12cqh, 156px); margin-block: 5px; }
+.profile-track i { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+.profile-track i::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--canvas);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.profile-track input { position: absolute; inset: 0 -8px; width: calc(100% + 16px); height: 100%; cursor: ew-resize; margin: 0; opacity: 0; }
+.profile-track:has(:focus-visible) { outline: 2px solid var(--ember); outline-offset: 3px; }
+.city-map, .delivery-map { position: absolute; inset: 64px 0 72px; }
+.decision-reach .city-map { bottom: 146px; }
+.decision-panel .distance { display: block; }
+.decision-reach :is(.decision-key,.distance) { bottom: calc(var(--margin) + 81px); }
+.decision-map { touch-action: pan-y; cursor: grab; }
+.expanded .decision-map { touch-action: none; }
+.decision-map:active { cursor: grabbing; }
+.city-map .decision-map { overflow: visible; }
+.decision-map path { vector-effect: non-scaling-stroke; }
+.districts { stroke: var(--map-panel); stroke-width: .9; fill: color-mix(in srgb,var(--subtle) 19%,var(--map-panel)); }
+.reach-bands { display: flex; gap: var(--margin); padding-top: 10px; }
+.reach-bands button { flex: 1; text-align: left; color: var(--muted); }
+.reach-bands button[aria-pressed="true"] { color: var(--ink); }
+.reach-bands strong { display: block; font-size: 1.125em; }
+.reach-bands i { display: block; height: 5px; margin-top: 6px; background: var(--subtle); }
+.reach-bands [aria-pressed="true"] i { background: var(--ember); }
+.delivery-map { inset: 98px 0 94px; overflow: hidden; }
+.delivery-stop { position: absolute; pointer-events: none; }
+.delivery-stop::before {
+  content: '';
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  transform: translate(-50%,-50%);
+  border: 3px solid var(--canvas);
+  box-shadow: 0 0 0 1px var(--ink);
+  border-radius: 50%;
+  background: var(--canvas);
+}
+.delivery-stop[data-reached="true"]::before { background: var(--ink); }
+.delivery-stop span {
+  position: absolute;
+  left: 17px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  background: var(--map-panel);
+  padding: 3px 6px;
+}
+.delivery-stop strong { display: block; font-size: 1.15em; }
+.stop-1 span, .stop-2 span { left: auto; right: 18px; text-align: right; }
+.stop-1 strong { color: var(--rust); }
+.stop-2 span { transform: translateY(-14%); }
+.stop-0 span { transform: translateY(-86%); }
+@container (max-height: 620px) {
+  .decision-stat, .decision-caption, .decision-key { padding: 6px 9px; font-size: 12px; }
+  .decision-stat { top: 9px; left: 9px; }
+  .decision-key, .decision-caption { bottom: 8px; right: 8px; }
+  .decision-key { max-width: calc(100% - 86px); gap: 3px 8px; }
+  .decision-stat strong { font-size: 1.28em; }
+  .road-plan { inset: 35px 3% 105px; }
+  .road-profile { padding-top: 6px; bottom: 8px; font-size: 12px; }
+  .profile-track { margin-block: 2px; }
+  .decision-reach .city-map { inset: 42px 26px 115px 0; }
+  .decision-market .city-map { inset: 46px 26px 65px 0; }
+  .decision-reach :is(.decision-key,.distance) { bottom: 72px; }
+  .decision-panel .map-tools { top: 9px; right: 9px; }
+  .reach-bands { padding-top: 5px; bottom: 8px; }
+  .reach-bands button { font-size: 12px; }
+  .delivery-map { inset: 70px 0 58px; }
+  .road-label { font-size: 12px; padding: 3px 5px; }
+  .delivery-stop span { font-size: 12px; }
+  .stop-1 span { right: 12px; padding: 1px 2px; }
+}
+
+@container (max-width: 365px) {
+  .delivery-stop span { font-size: 11px; }
+  .decision-key { font-size: 11px; padding-inline: 6px; gap: 3px 6px; }
+  .decision-key span { gap: 4px; }
+}
+@media (max-width: 360px) {
+  .chapters:has(.chapter-links a:nth-child(5)) .chapter-links { gap: 4px; }
+  .chapters:has(.chapter-links a:nth-child(5)) .chapter-links a { font-size: .7rem; }
 }

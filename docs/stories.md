@@ -103,3 +103,22 @@ npm test
 To change the tree illustrations, use a sibling [tech-demo checkout](https://github.com/ddcnorth/tech-demo/tree/dbe6decd56a3edbe1d328633b60b5dcc6e21d0c2) with dependencies installed and the `vendor/smartimposter-webgpu` submodule initialized. Run `npm --prefix scripts/stories run trees` before the survey step, or append `-- /absolute/path/to/tech-demo` to choose another checkout. The script verifies the renderer revision and bakes the illustrations on CPU. The static illustrations use one oblique view. Ground and Timber share `crown-views.webp`. Each of its eight variants includes eight headings and six elevations, including a direct overhead view. Pass the layout from `crown-layout.mjs` to GeoToolkit’s `createVegetationLayer` so the crown dimensions and view follow the camera.
 
 Check both languages and themes, touch and keyboard comparison, the two wildfire flights at landscape and plot scales with and without contours, synchronized 3D plots and their locator. Scroll to another chapter, open the information dialog from the chapter bar, and follow its language link. The same chapter should open. Disable JavaScript and confirm that the article, first sample, figures and credits are still available.
+
+## From a map to a decision
+
+The [second story](../src/stories/from-map-to-decision.json) uses the `decisions` reader. Each chapter pairs a map with two reading positions. The same chapter links, source dialog, language handoff and GeoToolkit scroll track serve both stories. The optional `invitation` links to the contact section in the current language.
+
+The first view uses a registered canopy and terrain grid. Each two-metre cell stores mean ground elevation relative to 700 m, maximum canopy height, then RGB. Heights use little-endian unsigned centimetres. The road profile selects the nearest of 81 design stations by distance along the route. Cut and fill are the signed differences between design and ground, rounded after subtraction. The total earthworks use the original cross sections, including the road width and side slopes.
+
+The drive-time and store maps use local vector layers. Household counts come from travel times to area centres. The displayed driving boundaries come from a separate routing calculation. Each dot represents about ten households and its position within the area is illustrative. The highlighted store proposal keeps the original gaps visible so readers can see the overlap. The final delivery uses independent, fictional records on real road geometry. A missing weight must remain unknown.
+
+The static build uses the checked-in assets. To refresh them, place [the demo at the recorded revision](https://github.com/ddcnorth/tech-demo/tree/dbe6decd56a3edbe1d328633b60b5dcc6e21d0c2) beside this repository as `tech-demo` or set `TECH_DEMO` to its absolute path. After installing the story dependencies, run the following from the website root.
+
+```sh
+npm run decisions --prefix scripts/stories
+npm run build --prefix scripts/stories
+npm run build
+npm test
+```
+
+Review both language editions against the refreshed totals. Check the 290 m cut and 400 m fill, drive-time steps in both directions, store proposal and weight discrepancy. Test the chapter links with reduced motion and the still maps with scripts disabled. The portable project uses the same road, work locations, time boundaries, stores and delivery stops as geographic layers.

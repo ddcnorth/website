@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "defaultLocale": "fr",
+  "slug": "ddcnorth-from-map-to-decision-fr",
+  "kind": "map-story",
+  "title": "De la carte à la décision",
+  "region": "Prince George, Colombie-Britannique, Canada · Porto Alegre, Brésil",
+  "summary": "Une route en forêt, un commerce en ville et un chargement de verre. Suivez les chiffres pour voir quelles décisions vous pouvez prendre à partir d’une carte et ce qui reste à vérifier.",
+  "sourceNote": "Le terrain provient de la feuille 093G086444 de LidarBC, échantillonnée à 1 m et affichée en 3D à 2 m. La recherche du tracé lisse les petites bosses sur une fenêtre de 40 m. La route proposée et les coûts en dollars canadiens sont indicatifs. Les ménages du Recensement de 2021 de Statistique Canada sont comptés au centre de chaque secteur. Les points sont illustratifs et ne localisent aucun domicile. Les commerces proviennent des permis municipaux. Valhalla estime les zones de trajet et OSRM calcule les itinéraires. Données cartographiques © les contributeurs d’OpenStreetMap, ODbL. Le chargement de verre et les poids sont fictifs.",
+  "owner": "DDC North Inc.",
+  "updated": "2026-12-20",
+  "status": "Exemple pratique",
+  "theme": "emerald",
+  "catalogMetrics": [
+    {
+      "label": "Route proposée",
+      "value": "569 m"
+    },
+    {
+      "label": "Secteurs de recensement",
+      "value": "135"
+    }
+  ],
+  "links": [
+    {
+      "label": "Licence du gouvernement ouvert de la Colombie-Britannique",
+      "href": "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
+    },
+    {
+      "label": "Statistique Canada · Recensement de la population",
+      "href": "https://www.statcan.gc.ca/fr/recensement"
+    },
+    {
+      "label": "Données ouvertes municipales",
+      "href": "https://data-cityofpg.opendata.arcgis.com/"
+    },
+    {
+      "label": "Contributeurs et licence OpenStreetMap",
+      "href": "https://www.openstreetmap.org/copyright"
+    }
+  ],
+  "details": [
+    "Commencez par le chiffre qui compte le plus pour votre projet. Vérifiez le prix du revêtement, chronométrez le trajet ou retrouvez le billet manquant. Chacune de ces vérifications peut changer la suite."
+  ],
+  "layers": [
+    {
+      "id": "districts",
+      "label": "Secteurs de recensement",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "times",
+      "label": "Durées de trajet",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "existing",
+      "label": "Zone actuelle",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "candidate",
+      "label": "Zone proposée",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "shops",
+      "label": "Magasins actuels",
+      "type": "point",
+      "checked": false
+    },
+    {
+      "id": "road",
+      "label": "Route proposée",
+      "type": "boundary",
+      "checked": true
+    },
+    {
+      "id": "delivery",
+      "label": "Livraison de verre",
+      "type": "boundary",
+      "checked": false
+    },
+    {
+      "id": "stops",
+      "label": "Étapes de la livraison",
+      "type": "point",
+      "checked": false
+    },
+    {
+      "id": "work",
+      "label": "Déblai et remblai",
+      "type": "point",
+      "checked": false
+    }
+  ],
+  "scenes": [
+    {
+      "id": "land",
+      "label": "Terrain",
+      "title": "Une montée sous les arbres",
+      "text": "Une équipe doit rejoindre un plateau boisé, 34 mètres au-dessus de la piste actuelle. La cime des arbres cache la pente que le camion devra gravir.",
+      "paragraphs": [
+        "Les impulsions laser qui atteignent le sol révèlent chaque bosse. Pour tracer la route, on analyse la pente par tronçons de 40 m. Sur les 569 m proposés, la pente maximale atteint 9,3 %, sous la limite fixée à 12 %. Il reste à vérifier le sol et le drainage."
+      ],
+      "visibleLayerIds": [
+        "road"
+      ],
+      "camera": {
+        "center": [
+          -122.8204,
+          53.8971
+        ],
+        "zoom": 15.6
+      },
+      "kicker": "01 · Terrain",
+      "focus": "Terrain",
+      "placeIds": []
+    },
+    {
+      "id": "profile",
+      "label": "Route",
+      "title": "Où déplacer la terre",
+      "text": "À 290 m du début du tracé, la chaussée prévue passe 49 cm sous le sol. Il faudrait creuser. À 400 m, elle passe 88 cm au-dessus du sol. Il faudrait remblayer.",
+      "paragraphs": [
+        "Selon les 81 profils en travers, il faudrait excaver environ 393 m³ et poser 937 m³ de remblai. Le revêtement reste le plus gros poste de dépense. Il représente 34 117 $ sur les 52 684 $ prévus. Un prix local permettrait de vérifier le budget."
+      ],
+      "visibleLayerIds": [
+        "road",
+        "work"
+      ],
+      "camera": {
+        "center": [
+          -122.8204,
+          53.8971
+        ],
+        "zoom": 15.6
+      },
+      "kicker": "02 · Route",
+      "focus": "Route",
+      "placeIds": []
+    },
+    {
+      "id": "reach",
+      "label": "Trajet",
+      "title": "Cinq minutes de plus",
+      "text": "Supposons que la route soit construite. Prévoyons deux minutes pour descendre jusqu’à la piste, puis suivons le réseau routier. En 15 minutes au départ du plateau, on pourrait rejoindre 9 845 ménages selon le modèle.",
+      "paragraphs": [
+        "En 20 minutes, on atteint 24 200 ménages, soit 14 355 de plus. Cinq minutes de plus en ajoutent seulement 3 330. Avant de promettre un délai d’intervention, il faudrait faire le trajet à l’heure de pointe."
+      ],
+      "visibleLayerIds": [
+        "districts",
+        "times",
+        "road"
+      ],
+      "camera": {
+        "center": [
+          -122.77,
+          53.92
+        ],
+        "zoom": 10.25
+      },
+      "kicker": "03 · Trajet",
+      "focus": "Trajet",
+      "placeIds": []
+    },
+    {
+      "id": "market",
+      "label": "Magasins",
+      "title": "Où ouvrir un commerce",
+      "text": "Inversons la question. Dans la même ville, combien de ménages sont à plus de huit minutes de route des cinq magasins d’électronique répertoriés ? Le modèle en dénombre 9 285.",
+      "paragraphs": [
+        "Nous avons testé le centre de chacun des 135 secteurs de recensement. Le meilleur emplacement desservirait 4 280 ménages de plus. Il en resterait 5 005 hors de portée. Avant de conclure qu’il y a une demande, il faut vérifier la liste des magasins et consulter les résidents."
+      ],
+      "visibleLayerIds": [
+        "districts",
+        "existing",
+        "candidate",
+        "shops"
+      ],
+      "camera": {
+        "center": [
+          -122.77,
+          53.92
+        ],
+        "zoom": 10.25
+      },
+      "kicker": "04 · Magasins",
+      "focus": "Magasins",
+      "placeIds": []
+    },
+    {
+      "id": "trace",
+      "label": "Livraison",
+      "title": "Un chargement change de mains",
+      "text": "Dans un autre exemple, fictif, un chauffeur collecte 11 000 kg de verre et les livre à une coopérative. Le trajet est clair. Il manque pourtant la pesée à l’arrivée à la coopérative.",
+      "paragraphs": [
+        "La coopérative facture 10 000 kg. La verrerie enregistre 7 400 kg à la réception. L’écart de 2 600 kg reste à expliquer. Avant de conclure à une perte, il faut vérifier les billets de pesée et confirmer que les deux documents portent sur le même chargement.",
+        "Commencez par le chiffre qui compte le plus pour votre projet. Vérifiez le prix du revêtement, chronométrez le trajet ou retrouvez le billet manquant. Chacune de ces vérifications peut changer la suite."
+      ],
+      "visibleLayerIds": [
+        "delivery",
+        "stops"
+      ],
+      "camera": {
+        "center": [
+          -51.2,
+          -29.98
+        ],
+        "zoom": 11.3
+      },
+      "kicker": "05 · Livraison",
+      "focus": "Livraison",
+      "placeIds": []
+    }
+  ],
+  "files": [
+    {
+      "label": "De la carte à la décision",
+      "detail": "story-map-v1"
+    }
+  ],
+  "workspace": {
+    "type": "story-map",
+    "schema": "story-map-v1",
+    "accent": "#0b2b4a",
+    "map": {
+      "center": [
+        -122.8204,
+        53.8971
+      ],
+      "zoom": 15.6,
+      "minZoom": 3,
+      "maxZoom": 21,
+      "basemap": "auto"
+    },
+    "places": [],
+    "options": {
+      "layout": "sidecar",
+      "sidecarVariant": "docked",
+      "storyCover": false,
+      "chapterNavigation": true,
+      "sectionUrl": true,
+      "legendCollapsed": "auto"
+    },
+    "layers": [
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.15,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.27,
+        "lineWidth": 0.7,
+        "id": "districts",
+        "geometry": "polygon",
+        "labelProperty": "labelFr",
+        "fillColor": "#7799a9",
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/districts.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.36,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "times",
+        "geometry": "polygon",
+        "labelProperty": "labelFr",
+        "fillColor": "#168a75",
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/times.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.16,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "existing",
+        "geometry": "polygon",
+        "labelProperty": "labelFr",
+        "fillColor": "#8097aa",
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/existing.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 0.36,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "candidate",
+        "geometry": "polygon",
+        "labelProperty": "labelFr",
+        "fillColor": "#14917c",
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/candidate.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 1,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "shops",
+        "geometry": "point",
+        "labelProperty": "labelFr",
+        "fillColor": "#0b2b4a",
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/shops.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 0,
+        "lineColor": "#c65333",
+        "lineOpacity": 1,
+        "lineWidth": 4,
+        "id": "road",
+        "geometry": "line",
+        "labelProperty": "labelFr",
+        "fillColor": "#c65333",
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/road.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 0,
+        "lineColor": "#c65333",
+        "lineOpacity": 1,
+        "lineWidth": 4,
+        "id": "delivery",
+        "geometry": "line",
+        "labelProperty": "labelFr",
+        "fillColor": "#c65333",
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/delivery.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 1,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "stops",
+        "geometry": "point",
+        "labelProperty": "labelFr",
+        "fillColor": "#0b2b4a",
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/stops.geojson"
+      },
+      {
+        "idProperty": "id",
+        "fillOpacity": 1,
+        "lineColor": "#0b2b4a",
+        "lineOpacity": 0.65,
+        "lineWidth": 0.7,
+        "id": "work",
+        "geometry": "point",
+        "labelProperty": "labelFr",
+        "fillColor": "#113b58",
+        "circleRadius": 6,
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/work.geojson"
+      }
+    ]
+  }
+}
