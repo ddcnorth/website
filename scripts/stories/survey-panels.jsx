@@ -1,11 +1,12 @@
+import { bindStoryScroll } from '@pgmaps/geo-toolkit/stories/scrollTrack'
 import { render } from 'preact'
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
 import { Wildfire } from './wildfire'
 import { MapTools, SurveyMap, useExpanded } from './map'
 import { Bars, Compare } from './compare'
 import { MapLegend, MapSteppedLegend } from '@pgmaps/geo-toolkit/ui/map-panels'
-import { timberPlots } from './timber-plots.mjs'
+import { timberPlots, timberTrack } from './timber-plots.mjs'
 import { useScene } from './use-scene'
 
 const fr = document.documentElement.lang === 'fr'
@@ -140,12 +141,31 @@ function Timber({ data, chart }) {
   const host = useRef(null)
   const expand = useExpanded(root)
   const { viewer, moved } = useScene('createTimber', root, host, data, timberLabel)
-  const [map, showMap] = useState(data.reading.locations ?? false)
-  const stands = viewer && !map
+  const [progress, seek] = useState(0)
+  const [reduce, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
-    data.reading.locations = map
-    viewer?.update(expand.expanded)
-  }, [viewer, map, expand.expanded, data])
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const path = bindStoryScroll(timberTrack(root.current, seek))
+    path.follow()
+    const update = () => setReduced(motion.matches)
+    motion.addEventListener('change', update)
+    return () => {
+      motion.removeEventListener('change', update)
+      path.dispose()
+    }
+  }, [])
+  const stage = !viewer || reduce || expand.expanded ? Math.round(progress) : progress
+  useLayoutEffect(() => {
+    viewer?.seek(stage)
+    data.reading.timberProgress = progress
+  }, [viewer, stage, data, progress])
+  useLayoutEffect(() => viewer?.update(expand.expanded), [viewer, expand.expanded])
+  const stands = stage === 1
+  const first = stage === 0
+  const mapLabel = t(
+    'H024 and H066 in the nine-hectare forest',
+    'H024 et H066 dans les neuf hectares de forêt',
+  )
   const caption = t('Estimated net timber per 400 m² plot', 'Volume net estimé par placette de 400 m²')
   return (
     <>
@@ -160,75 +180,56 @@ function Timber({ data, chart }) {
         />,
         chart,
       )}
-      <div ref={root} class={'relief timber' + (stands ? ' live-3d' : '')}>
-        <div class="forest-scene" ref={host}>
-          {data.plots.map((plot) => (
-            <span key={plot.id} class="mean-line" aria-hidden="true" hidden={moved} />
+      <div
+        ref={root}
+        class={'relief timber guided' + (viewer ? ' live-3d' : '')}
+        data-stage={first ? 'map' : stands ? 'plots' : 'zoom'}
+      >
+        <div class="forest-scene" ref={host} role="img" aria-label={stage < 0.58 ? mapLabel : timberLabel}>
+          <div class="plot-locator" style={{ opacity: Math.max(0, Math.min(1, (0.58 - stage) / 0.12)) }}>
+            <svg width="100%" height="100%">
+              {data.plots.map(({ id }) => (
+                <polygon key={id} class="timber-outline" stroke="#ffbd85" stroke-width="2" fill="#ffc48b22" />
+              ))}
+            </svg>
+            {data.plots.map(({ id }) => (
+              <span key={id} class="timber-label">
+                {id}
+              </span>
+            ))}
+          </div>
+          {data.plots.map(({ id }) => (
+            <span key={id} class="mean-line" aria-hidden="true" hidden={moved || !stands} />
           ))}
         </div>
-        {stands ? (
-          <>
-            <div class="stand-stats">
-              {data.plots.map(({ id, height }) => (
-                <div key={id}>
-                  <strong>{id}</strong>
-                  <span>{value(height)} m</span>
-                </div>
-              ))}
-              <span>
-                {!moved && <i aria-hidden="true" />}
-                {t('Mean treetop height', 'Hauteur moyenne des cimes')}
-              </span>
+        {!viewer && (
+          <img
+            class="timber-still"
+            src={data.root + (stands ? 'timber-pair.webp' : 'timber.webp')}
+            alt={stands ? timberLabel : mapLabel}
+          />
+        )}
+        <div
+          class="stand-stats"
+          style={{ opacity: Math.min(1, Math.max(0, (stage - 0.62) / 0.24)) }}
+          aria-hidden={stage < 0.7}
+        >
+          {data.plots.map(({ id, height }) => (
+            <div key={id}>
+              <strong>{id}</strong>
+              <span>{value(height)} m</span>
             </div>
-            <MapTools expand={expand} zoom={viewer.zoom} reset={moved && viewer.reset} />
-          </>
-        ) : (
-          <SurveyMap data={data} view="timber" expansion={expand} interactive={map}>
-            {() => (
-              <div class="plot">
-                <svg
-                  viewBox="0 0 300 300"
-                  role="img"
-                  aria-label={t(
-                    'H024 and H066 in the nine-hectare forest',
-                    'H024 et H066 dans les neuf hectares de forêt',
-                  )}
-                >
-                  <image href={data.plan} width={data.size} height={data.size} />
-                  {data.plots.map((plot) => (
-                    <g key={plot.id}>
-                      <polygon points={points(plot)} stroke="#081e2e" stroke-width="4" fill="#ffc48b44" />
-                      <polygon points={points(plot)} stroke="#ffbd85" stroke-width="2" fill="none" />
-                      <text
-                        x={plot.x + 17}
-                        y={plot.z + 4}
-                        font-size="11"
-                        font-weight="600"
-                        stroke="#081e2e"
-                        stroke-linejoin="round"
-                        stroke-width="3"
-                        paint-order="stroke"
-                        fill="white"
-                      >
-                        {plot.id}
-                      </text>
-                    </g>
-                  ))}
-                </svg>
-              </div>
-            )}
-          </SurveyMap>
-        )}
-        {viewer && (
-          <div class="scene-options" role="group" aria-label={t('Compare plots', 'Comparer les placettes')}>
-            <button aria-pressed={!map} onClick={() => showMap(false)}>
-              {t('3D plots', 'Placettes 3D')}
-            </button>
-            <button aria-pressed={map} onClick={() => showMap(true)}>
-              {t('Locations', 'Carte')}
-            </button>
-          </div>
-        )}
+          ))}
+          <span>
+            {viewer && !moved && stands && <i aria-hidden="true" />}
+            {t('Mean treetop height', 'Hauteur moyenne des cimes')}
+          </span>
+        </div>
+        <MapTools
+          expand={expand}
+          zoom={(first || stands) && viewer?.zoom}
+          reset={moved && (first || stands) && viewer?.reset}
+        />
       </div>
     </>
   )

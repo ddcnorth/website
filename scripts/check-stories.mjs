@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { examples, formatReadings, sampleAt, surfaces } from './stories/surface-grid.mjs';
 import { viewAt } from './stories/ground-scroll.mjs';
+import { layout, variants } from './stories/crown-layout.mjs';
 import { timberPlots } from './stories/timber-plots.mjs';
 import { palette, readScan, landscapeScan, gap, extent, size as gapSize } from './stories/fire-scan.mjs';
 import { rate, bandLabel, scales } from './stories/metrics.mjs';
@@ -80,6 +81,16 @@ const redirects = read('scripts/story-redirects');
 const plots = timberPlots(data);
 assert.deepEqual(plots.map(p => [p.id, p.peaks.length, p.height.toFixed(1), p.volume.toFixed(1)]),
   [['H024', 19, '21.3', '10.6'], ['H066', 19, '27.5', '17.4']]);
+assert.equal(Math.hypot(plots[0].x - plots[1].x, plots[0].z - plots[1].z).toFixed(1), '77.5');
+for (const file of ['timber.webp', 'timber-pair.webp', 'crown-views.webp']) {
+  assert.equal(readFileSync(folder + file).toString('ascii',8,12), 'WEBP');
+}
+// The WebP extended header stores width and height minus one.
+const atlas = readFileSync(folder + 'crown-views.webp');
+assert.equal(atlas.toString('ascii',12,16), 'VP8X');
+const tileSize = (atlas.readUIntLE(24,3)+1) / (layout.headings * layout.columns);
+assert(Number.isInteger(tileSize) && tileSize > 0);
+assert.equal(atlas.readUIntLE(27,3)+1, tileSize * layout.elevations * Math.ceil(variants / layout.columns));
 const locations = json(folder + 'timber-plots.geojson').features;
 assert.equal(locations.length, plots.length);
 plots.forEach((plot, i) => {
@@ -109,9 +120,12 @@ for (const lang of ['en', 'fr']) {
   assert(article.includes('fire-landscape.webp'));
   assert(pkg.workspace.layers.find(l => l.id === 'timber').data.endsWith('/timber-plots.geojson'));
   const timber = pkg.scenes.at(-1);
+  assert(timber.text.includes(lang === 'en' ? '77.5' : '77,5'));
+  const timberHtml = article.split('id="timber-title"')[1].split('</section>')[0];
+  assert.equal(timberHtml.match(/class="story-beat"/g)?.length, 1);
   for (const plot of plots) {
     const display = n => n.toFixed(1).replace('.', lang === 'fr' ? ',' : '.');
-    assert(timber.text.includes(plot.id) && timber.text.includes(display(plot.height)));
+    assert(timber.text.includes(plot.id) && timber.paragraphs[0].includes(display(plot.height)));
     assert(timber.paragraphs[0].includes(display(plot.volume)));
   }
   const chapter = pkg.scenes.find(scene => scene.id === 'search');
@@ -159,7 +173,7 @@ for (const lang of ['en', 'fr']) {
   assert.match(article, /data-alternate="[^"]+peaks\.webp"/);
   assert(article.includes('class="chapter-language"'));
   assert.doesNotMatch(article, /class="project-import"|<a[^>]+download[^>]+\.json/);
-  assert.equal(article.match(/class="story-beat"/g).length, 2);
+  assert.equal(article.match(/class="story-beat"/g).length, 3);
   for (const layer of pkg.workspace.layers) {
     const features = json(folder + layer.data.split('/').pop()).features;
     assert(features.every(f => f.properties[layer.labelProperty]));

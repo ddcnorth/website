@@ -107,6 +107,7 @@ for (const mode of ['bare', 'peaks', 'forest', 'plan']) {
       terrain.writeUInt16LE(variant+(shaded ? sprites.length : 0), start+8)
     })
     save('terrain.bin',terrain)
+    drawPlotPair(vegetation.peaks)
     for (const patch of [true,false]) {
       const atlas = createCanvas(sprites.length*96,192)
       const context = atlas.getContext('2d')
@@ -224,3 +225,43 @@ const locations = timberPlots(data).map(({ id, x, z, ring, volume }) => {
 })
 save('timber.webp', map.toBuffer('image/webp', 92))
 save('timber-plots.geojson', JSON.stringify({ type: 'FeatureCollection', features: locations }))
+
+
+// Render the same two measured stands for browsers without WebGL.
+function drawPlotPair(instances) {
+  const pair = createCanvas(1200, 1000)
+  const pen = pair.getContext('2d')
+  const ground = (x, z) => data.ground[Math.floor(z) * size + Math.floor(x)] / 100
+  for (const [i, plot] of timberPlots(data).entries()) {
+    const stand = plot.peaks.map(index => instances[index])
+    const base = stand.reduce((sum, p) => sum + ground(p.x, p.z), 0) / stand.length
+    function project(x, z) {
+      const dx = x - plot.x, dz = z - plot.z
+      const depth = dx * .248 + dz * .969
+      return [dx * .969 - dz * .248, depth * .37 - (ground(x, z) - base) * .93, depth]
+    }
+    pen.save()
+    pen.translate(300 + 600 * i, 837)
+    pen.scale(19, 19)
+    pen.beginPath()
+    for (const [x, z] of plot.ring) {
+      const [u, v] = project(x, z)
+      pen.lineTo(u, v)
+    }
+    pen.fillStyle = '#405036'
+    pen.fill()
+    const trees = stand.map(tree => ({...tree, at: project(tree.x, tree.z)}))
+    for (const {at: [x,y], width} of trees) {
+      pen.beginPath()
+      pen.ellipse(x, y, width * .44, width * .15, 0, 0, Math.PI * 2)
+      pen.fillStyle = '#09180d66'
+      pen.fill()
+    }
+    trees.sort((a, b) => a.at[2] - b.at[2])
+    for (const {at: [x, y], width, height, variant} of trees) {
+      pen.drawImage(sprites[variant], x - width / 2, y - height * .93, width, height * .93)
+    }
+    pen.restore()
+  }
+  save('timber-pair.webp', pair.toBuffer('image/webp', 94))
+}
