@@ -35,6 +35,12 @@ const views = ['map', 'forest', 'layers']
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const revision = new URL(document.currentScript?.src || location.href).search
 
+export function loadScene(root) {
+  const url = new URL('../../story-map/forest-3d.js', new URL(root, location.href))
+  url.search = revision
+  return import(url.href)
+}
+
 export function Relief({ data, image, left, right, compare, alternate, alternateLabel, steps }) {
   const ref = useRef(null)
   const host = useRef(null)
@@ -163,9 +169,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
       setFailed(true)
     }
     setFailed(false)
-    const module = new URL('../../story-map/forest-3d.js', new URL(data.root, location.href))
-    module.search = revision
-    import(module.href)
+    loadScene(data.root)
       .then((lib) => {
         abort.signal.throwIfAborted()
         return lib.createForest(host.current, data, image.alt, fail, abort.signal, {
@@ -205,7 +209,10 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
   function caption(interactive) {
     return (
       <div class="map-caption">
-        <strong>{names[mapLayer] || left}</strong>
+        <strong>
+          {names[mapLayer] || left}
+          {mapLayer === 'ground' && t(' · 1 m contours', ' · Courbes de 1 m')}
+        </strong>
         {interactive && (
           <span>{t('Pick a point to see its layers', 'Choisir un point pour voir ses couches')}</span>
         )}
@@ -236,10 +243,34 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
           >
             {(ready) => (
               <>
-                {!ready && (
+                {mapLayer === 'ground' ? (
                   <div class="plot">
-                    <img src={planImage} alt={names[mapLayer] || left} />
+                    <svg
+                      class="terrain-plan"
+                      viewBox={`0 0 ${data.size} ${data.size}`}
+                      role="img"
+                      aria-label={names.ground}
+                    >
+                      <rect width={data.size} height={data.size} fill="var(--map-panel)" />
+                      {data.contours.map((line, i) => (
+                        <path
+                          key={i}
+                          d={line}
+                          fill="none"
+                          stroke="var(--ink)"
+                          vector-effect="non-scaling-stroke"
+                          stroke-width={i % 5 ? 1.15 : 2.2}
+                          opacity={i % 5 ? 0.63 : 0.95}
+                        />
+                      ))}
+                    </svg>
                   </div>
+                ) : (
+                  !ready && (
+                    <div class="plot">
+                      <img src={planImage} alt={names[mapLayer] || left} />
+                    </div>
+                  )
                 )}
                 {caption(ready)}
               </>

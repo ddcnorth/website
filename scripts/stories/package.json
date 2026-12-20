@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node build.mjs",
     "trees": "node trees.mjs",
-    "survey": "node survey.mjs"
+    "survey": "node survey.mjs",
+    "wildfire": "node wildfire.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.1.1",

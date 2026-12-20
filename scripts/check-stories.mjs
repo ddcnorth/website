@@ -10,6 +10,18 @@ const read = file => readFileSync(file, 'utf8');
 const json = file => JSON.parse(read(file));
 const folder = 'assets/stories/forest-inventory/';
 const data = json(folder + 'survey.json');
+const fire = json(folder + 'wildfire.geojson').features;
+const stats = json('scripts/stories/wildfire-summary.json');
+assert.equal(fire.length, 100);
+for (const key of ['before','after','paired']) {
+  assert.equal(stats[key], fire.reduce((sum, f) => sum + f.properties[key], 0));
+}
+assert.deepEqual(stats, {before: 14829, after: 13411, paired: 39997});
+for (const year of [2018, 2021]) {
+  const file = folder + 'wildfire-' + year;
+  assert.equal(readFileSync(file+'.bin').length, 201*201*2 + 200*200*3 + 150000*8);
+  assert.equal(readFileSync(file+'.webp').toString('ascii',8,12), 'WEBP');
+}
 const cells = json(folder + 'cells.geojson').features;
 assert.equal(cells.length, data.cells.length);
 assert.equal(data.corners.length, 4);
@@ -44,6 +56,16 @@ for (const lang of ['en', 'fr']) {
   const pkg = json(base + `forest-inventory/forest-inventory-${lang}.json`);
   assert.equal(pkg.workspace.schema, 'story-map-v1');
   assert.equal(pkg.scenes.length, 5);
+  const chapter = pkg.scenes.find(scene => scene.id === 'search');
+  assert.equal(chapter.label, lang === 'en' ? 'Wildfire' : 'Incendie');
+  assert.deepEqual(chapter.visibleLayerIds, ['wildfire']);
+  const fireLayer = pkg.workspace.layers.find(layer => layer.id === 'wildfire');
+  assert(fire.every(f => fireLayer.category.colors[f.properties.change]));
+  assert(article.includes('data-panel="wildfire"'));
+  for (const n of [stats.before, stats.after]) {
+    const percent = (100*n/stats.paired).toFixed(1);
+    assert(chapter.paragraphs[0].includes(lang === 'en' ? percent : percent.replace('.',',')));
+  }
   assert.doesNotMatch(article + JSON.stringify(pkg), /\{\{/);
   for (const [name, value] of Object.entries(formatReadings(data.samples[0], lang))) {
     assert(article.includes(`<strong data-reading="${name}">${value}</strong>`));
