@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { examples, formatReadings, sampleAt, surfaces } from './stories/surface-grid.mjs';
 import { viewAt } from './stories/ground-scroll.mjs';
-import { palette, readScan } from './stories/fire-scan.mjs';
-import { rate, band, bandLabel, scales } from './stories/metrics.mjs';
+import { timberPlots } from './stories/timber-plots.mjs';
+import { palette, readScan, landscapeScan, gap, extent, size as gapSize } from './stories/fire-scan.mjs';
+import { rate, bandLabel, scales } from './stories/metrics.mjs';
 
 const read = file => readFileSync(file, 'utf8');
 const json = file => JSON.parse(read(file));
@@ -24,6 +25,19 @@ assert.deepEqual(stats, {
 const scans = [2018, 2021].map(year => {
   const file = folder + 'fire-heights-' + year;
   const scan = readScan(readFileSync(folder + 'fire-scan-' + year + '.bin'));
+  const overview = folder + 'fire-landscape-' + year;
+  const landscape = landscapeScan(readFileSync(overview + '.bin'));
+  assert.equal(landscape.count, year === 2018 ? 339346 : 363462);
+  assert.equal(readFileSync(overview+'.webp').toString('ascii',8,12), 'WEBP');
+  assert.equal(landscape.rgb.length, (extent + 1) ** 2 * 3);
+  landscape.each((x, y, z, h) => {
+    assert(x >= 0 && x <= extent && y >= 0 && y <= extent && h >= .5 && h <= 75);
+  });
+  // The close-up and the marked footprint must share the same terrain.
+  for (let y = 0; y <= gapSize; y++) for (let x = 0; x <= gapSize; x++) {
+    const offset = (extent/2 + gap.north + y)*(extent+1) + extent/2 + gap.east + x;
+    assert.equal(landscape.ground[offset], scan.ground[y*(gapSize+1)+x]);
+  }
   assert.equal(scan.points.length, stats.detail[year].returns);
   assert.equal(scan.maxima.filter(cm => cm >= 1000).length, stats.detail[year].tall);
   const cells = json(file+'.geojson').features;
@@ -63,6 +77,25 @@ for (const { xy: [x, y], height } of data.trees) {
 }
 
 const redirects = read('scripts/story-redirects');
+const plots = timberPlots(data);
+assert.deepEqual(plots.map(p => [p.id, p.peaks.length, p.height.toFixed(1), p.volume.toFixed(1)]),
+  [['H024', 19, '21.3', '10.6'], ['H066', 19, '27.5', '17.4']]);
+const locations = json(folder + 'timber-plots.geojson').features;
+assert.equal(locations.length, plots.length);
+plots.forEach((plot, i) => {
+  const cell = data.cells.find(c => c.id === plot.id);
+  assert.equal(cell.outside, false);
+  assert.equal(Math.round(cell.ha*10000), 400);
+  assert.deepEqual(locations[i].geometry, cells.find(f => f.properties.id === plot.id).geometry);
+  assert.equal(locations[i].properties.timberLabel, plot.id + ' · ' + plot.volume.toFixed(1) + ' m³');
+});
+for (const metric of Object.keys(scales)) {
+  cells.forEach(({properties}, i) => {
+    assert.equal(properties.id, data.cells[i].id);
+    assert.equal(properties[metric], bandLabel(rate(data.cells[i], metric, data.fraction), metric));
+  });
+}
+
 const legacy = redirects.match(/^\/stories\/([^/ ]+) /)[1];
 for (const lang of ['en', 'fr']) {
   const base = lang === 'en' ? 'stories/' : 'fr/stories/';
@@ -70,7 +103,17 @@ for (const lang of ['en', 'fr']) {
   const article = read(base + 'forest-inventory/index.html');
   const pkg = json(base + `forest-inventory/forest-inventory-${lang}.json`);
   assert.equal(pkg.workspace.schema, 'story-map-v1');
-  assert.equal(pkg.scenes.length, 5);
+  assert.deepEqual(pkg.scenes.map(scene => scene.id), ['ground', 'crowns', 'search', 'timber']);
+  assert.doesNotMatch(article + JSON.stringify(pkg), /carbon/i);
+  assert(article.includes('data-panel="timber"'));
+  assert(article.includes('fire-landscape.webp'));
+  assert(pkg.workspace.layers.find(l => l.id === 'timber').data.endsWith('/timber-plots.geojson'));
+  const timber = pkg.scenes.at(-1);
+  for (const plot of plots) {
+    const display = n => n.toFixed(1).replace('.', lang === 'fr' ? ',' : '.');
+    assert(timber.text.includes(plot.id) && timber.text.includes(display(plot.height)));
+    assert(timber.paragraphs[0].includes(display(plot.volume)));
+  }
   const chapter = pkg.scenes.find(scene => scene.id === 'search');
   assert.equal(chapter.label, lang === 'en' ? 'Wildfire' : 'Incendie');
   assert.deepEqual(chapter.visibleLayerIds, ['fire-2018', 'fire-2021']);
@@ -132,18 +175,6 @@ for (const lang of ['en', 'fr']) {
     assert.doesNotMatch(output, /pgmaps/i);
   }
   assert.equal(pkg.slug, 'ddcnorth-forest-inventory-' + lang);
-
-  for (const [metric, scale] of Object.entries(scales)) {
-    const layer = pkg.workspace.layers.find(l => l.id === metric);
-    assert.deepEqual(Object.values(layer.category.colors), scale.colors);
-    cells.forEach(({ properties }, i) => {
-      const cell = data.cells[i];
-      assert.equal(properties.id, cell.id);
-      const value = rate(cell, metric, data.fraction);
-      assert.equal(properties[metric], bandLabel(value, metric));
-      if (value != null) assert.equal(layer.category.colors[properties[metric]], scale.colors[band(value, metric)]);
-    });
-  }
 }
 
 const bilingual = json('stories/forest-inventory/forest-inventory.json');
@@ -173,7 +204,7 @@ const plan = readFileSync(folder + 'plan.rgb');
 assert.equal(plan.length, size * size * 3);
 assert(new Set(plan).size > 100, 'The plan must carry survey colours');
 for (const cell of data.cells) {
-  // A symbol needs a non-degenerate footprint for its centroid.
+  // Each mapped inventory cell must have a non-degenerate footprint.
   const twiceArea = cell.ring.slice(1).reduce((sum, [x, y], i) =>
     sum + cell.ring[i][0] * y - x * cell.ring[i][1], 0);
   assert(Math.abs(twiceArea) > 0, cell.id);

@@ -6,7 +6,7 @@
   "title": "What the canopy hides",
   "region": "Quesnel, BC",
   "summary": "A laser survey picked out 1,821 treetops over 10 metres tall in nine hectares of forest. What can those peaks tell us about the trees below, and what would a crew need to check on the ground?",
-  "sourceNote": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire example uses a separate four-hectare plot in Plumas National Forest, California. The USGS 3DEP surveys took place in July 2018 and November 2021. NASA’s MODIS satellite data show burning in the area in July 2021 at a resolution of 500 metres. We chose a 20-metre square with a clear opening. It contains 9,920 and 18,810 laser returns respectively. The relief joins nearby high returns. Heights are relative to each survey’s ground surface. We count a square metre once if its highest return reaches 10 metres. Of the 39,997 squares measured twice, 1,538 went from at least 10 metres to below 2 metres. The survey seasons and sampling densities differ. The wildfire plot is separate from the inventory totals.",
+  "sourceNote": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire example uses a separate four-hectare plot in Plumas National Forest, California. The USGS 3DEP surveys took place in July 2018 and November 2021. NASA’s MODIS satellite data show burning in the area in July 2021 at a resolution of 500 metres. We chose a 20-metre square with a clear opening. It contains 9,920 and 18,810 laser returns respectively. The landscape shows one laser return per occupied 60 cm cube above 50 cm. The close-up shows all retained returns. Colour indicates height. Heights are relative to each survey’s ground surface. We count a square metre once if its highest return reaches 10 metres. Of the 39,997 squares measured twice, 1,538 went from at least 10 metres to below 2 metres. The survey seasons and sampling densities differ. The wildfire plot is separate from the inventory totals.",
   "owner": "DDC North Inc.",
   "updated": "2026-12-19",
   "status": "Worked example",
@@ -36,7 +36,7 @@
     }
   ],
   "details": [
-    "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and look for smaller trees hidden beneath the canopy. Those observations can tell us how much the canopy hid."
+    "What would you check on the ground? A crew could measure trunk diameters in both plots and count the smaller trees hidden under taller crowns. Those measurements would help test the difference in timber volume."
   ],
   "layers": [
     {
@@ -71,13 +71,7 @@
     },
     {
       "id": "timber",
-      "label": "Net timber (m³/ha)",
-      "type": "boundary",
-      "checked": false
-    },
-    {
-      "id": "carbon",
-      "label": "Carbon at 47% (t C/ha)",
+      "label": "Net timber per plot (m³)",
       "type": "boundary",
       "checked": false
     }
@@ -136,9 +130,9 @@
       "id": "search",
       "label": "Wildfire",
       "title": "A gap in the canopy",
-      "text": "Slide the divider across this 20-metre square in another forest. In July 2018, LiDAR measured a canopy at least 30 metres high over 12 m². In November 2021, after a wildfire in the area, the highest returns across those same 12 m² were below 2 metres.",
+      "text": "On a hillside in another forest, two flights reveal a gap in the canopy. In July 2018, LiDAR measured heights of at least 30 metres over 12 m² in the marked plot. By November 2021, after a wildfire in the area, every return across those same 12 m² was below 2 metres.",
       "paragraphs": [
-        "Here, the area with returns at least 10 metres high fell from 90 m² to 19 m². Across the full four hectares, the change was smaller, from 37.1% to 33.5%. The scans can’t tell us whether a tree fell or lost branches, or how much of the change the fire caused."
+        "In the 20-metre square, the area with returns at least 10 metres high fell from 90 m² to 19 m². Across the four hectares, the change was smaller, from 37.1% to 33.5%. The scans can’t tell us which trees fell or how much of the change the fire caused."
       ],
       "visibleLayerIds": [
         "fire-2018",
@@ -168,46 +162,24 @@
     {
       "id": "timber",
       "label": "Timber",
-      "title": "How much wood is here?",
-      "text": "Back in the nine-hectare inventory, H024 holds an estimated 264 cubic metres of net timber per hectare. The average across the modelled area is 174. Counting trees alone misses the difference in their size.",
+      "title": "Same count, more wood",
+      "text": "Compare two plots in the original forest. Each covers 400 m² and has 19 treetops above 10 metres. The peaks average 21.3 metres in H024 and 27.5 metres in H066.",
       "paragraphs": [
-        "Multiply each cell’s rate by its area inside the survey, then add the results. That gives about 1,441 cubic metres across 8.265 of the nine hectares. Grey cells have no estimate."
+        "Using the laser measurements and field plots, the model estimates 10.6 cubic metres of net timber in H024 and 17.4 in H066. That’s nearly two-thirds more wood in the same area.",
+        "What would you check on the ground? A crew could measure trunk diameters in both plots and count the smaller trees hidden under taller crowns. Those measurements would help test the difference in timber volume."
       ],
       "visibleLayerIds": [
         "timber"
       ],
       "camera": {
         "center": [
-          -122.8047895,
-          52.9925048
+          -122.806423,
+          52.992431
         ],
-        "zoom": 15.6
+        "zoom": 17.1
       },
       "kicker": "04 · Timber",
       "focus": "Timber",
-      "placeIds": []
-    },
-    {
-      "id": "carbon",
-      "label": "Carbon",
-      "title": "Change one assumption",
-      "text": "If carbon makes up 47% of dry aboveground biomass, the estimate is 477.7 tonnes of carbon. At 50%, it rises to 508.2 tonnes. The same trees stand in both maps.",
-      "paragraphs": [
-        "These estimates exclude roots and soil. They describe carbon in the trees at the time of the flight. Measuring growth would take another survey.",
-        "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and look for smaller trees hidden beneath the canopy. Those observations can tell us how much the canopy hid."
-      ],
-      "visibleLayerIds": [
-        "carbon"
-      ],
-      "camera": {
-        "center": [
-          -122.8047895,
-          52.9925048
-        ],
-        "zoom": 15.6
-      },
-      "kicker": "05 · Carbon",
-      "focus": "Carbon",
       "placeIds": []
     }
   ],
@@ -350,47 +322,14 @@
       },
       {
         "idProperty": "id",
-        "fillOpacity": 0.88,
+        "fillOpacity": 0.65,
         "lineColor": "#0b2b4a",
         "lineOpacity": 0.65,
         "lineWidth": 0.7,
         "id": "timber",
         "labelProperty": "timberLabel",
-        "fillColor": "#389981",
-        "category": {
-          "property": "timber",
-          "colors": {
-            "0 – <90": "#183950",
-            "90 – <180": "#266763",
-            "180 – <270": "#389981",
-            "270 – <360": "#99d78f",
-            "≥ 360": "#ffdb80"
-          },
-          "fallback": "#d7dce1"
-        },
-        "data": "https://ddcnorth.com/assets/stories/forest-inventory/cells.geojson"
-      },
-      {
-        "idProperty": "id",
-        "fillOpacity": 0.88,
-        "lineColor": "#0b2b4a",
-        "lineOpacity": 0.65,
-        "lineWidth": 0.7,
-        "id": "carbon",
-        "labelProperty": "carbonLabel",
-        "fillColor": "#4187b2",
-        "category": {
-          "property": "carbon",
-          "colors": {
-            "0 – <28": "#202f55",
-            "28 – <56": "#455593",
-            "56 – <84": "#4187b2",
-            "84 – <112": "#69c3cf",
-            "≥ 112": "#c0f5dd"
-          },
-          "fallback": "#d7dce1"
-        },
-        "data": "https://ddcnorth.com/assets/stories/forest-inventory/cells.geojson"
+        "fillColor": "#df7645",
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/timber-plots.geojson"
       }
     ]
   },
@@ -399,21 +338,20 @@
       "title": "Ce que cache la canopée",
       "region": "Quesnel (C.-B.)",
       "summary": "Un relevé laser a permis de repérer 1 821 cimes à plus de 10 mètres du sol sur neuf hectares de forêt. Que révèlent ces cimes sur les arbres et que faut-il vérifier sur le terrain ?",
-      "sourceNote": "Le relevé couvre neuf hectares près de Quesnel sur la tuile 093B096 de LidarBC, acquise en mai 2024. Le relief utilise des mesures de hauteur espacées d’un mètre. Les arbres illustrés reprennent la position, la hauteur et la superficie estimée du houppier de chaque cime détectée au-dessus de 10 mètres. Le feuillage plus bas suit les hauteurs mesurées de plus de 3 mètres à 10 mètres inclusivement. Il peut s’agir de jeunes arbres, d’arbustes ou de branches. Les formes et les couleurs ne permettent pas de distinguer les essences. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes. La comparaison porte sur quatre hectares distincts dans la forêt nationale de Plumas, en Californie. Les survols du programme 3DEP de l’USGS datent de juillet 2018 et de novembre 2021. Les données satellitaires MODIS de la NASA indiquent un feu dans ce secteur en juillet 2021, à une résolution de 500 mètres. Nous avons choisi un carré de 20 mètres de côté où une trouée est bien visible. Les relevés y comptent respectivement 9 920 et 18 810 retours laser. Le relief relie les points hauts voisins. Les hauteurs se mesurent à partir du sol de chaque relevé. Chaque mètre carré compte une fois si son retour le plus haut atteint 10 mètres. Sur les 39 997 carrés mesurés deux fois, 1 538 sont passés d’au moins 10 mètres à moins de 2 mètres. La saison et la densité des relevés diffèrent. Cette parcelle est exclue des totaux de l’inventaire.",
+      "sourceNote": "Le relevé couvre neuf hectares près de Quesnel sur la tuile 093B096 de LidarBC, acquise en mai 2024. Le relief utilise des mesures de hauteur espacées d’un mètre. Les arbres illustrés reprennent la position, la hauteur et la superficie estimée du houppier de chaque cime détectée au-dessus de 10 mètres. Le feuillage plus bas suit les hauteurs mesurées de plus de 3 mètres à 10 mètres inclusivement. Il peut s’agir de jeunes arbres, d’arbustes ou de branches. Les formes et les couleurs ne permettent pas de distinguer les essences. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes. La comparaison porte sur quatre hectares distincts dans la forêt nationale de Plumas, en Californie. Les survols du programme 3DEP de l’USGS datent de juillet 2018 et de novembre 2021. Les données satellitaires MODIS de la NASA indiquent un feu dans ce secteur en juillet 2021, à une résolution de 500 mètres. Nous avons choisi un carré de 20 mètres de côté où une trouée est bien visible. Les relevés y comptent respectivement 9 920 et 18 810 retours laser. La vue d’ensemble montre un retour laser par cube occupé de 60 cm de côté au-dessus de 50 cm. La vue rapprochée montre tous les retours retenus. La couleur indique la hauteur. Les hauteurs se mesurent à partir du sol de chaque relevé. Chaque mètre carré compte une fois si son retour le plus haut atteint 10 mètres. Sur les 39 997 carrés mesurés deux fois, 1 538 sont passés d’au moins 10 mètres à moins de 2 mètres. La saison et la densité des relevés diffèrent. Cette parcelle est exclue des totaux de l’inventaire.",
       "status": "Exemple pratique",
       "catalogMetrics/0/label": "Relevé",
       "catalogMetrics/1/label": "Cimes",
       "links/0/label": "Programme 3DEP de l’USGS",
       "links/1/label": "Superficies brûlées MODIS · NASA",
       "links/2/label": "Contient des renseignements visés par la Licence du gouvernement ouvert de la Colombie-Britannique",
-      "details/0": "Commencer par H024. Compter les tiges vivantes de plus de 10 mètres, mesurer leur diamètre et chercher les petits arbres cachés sous la canopée. Ces observations permettront de savoir ce que cachait la canopée.",
+      "details/0": "Que vérifier sur le terrain ? Une équipe pourrait mesurer le diamètre des troncs dans les deux placettes et compter les petits arbres cachés sous les grands houppiers. Ces mesures aideraient à vérifier l’écart de volume de bois.",
       "layers/survey/label": "Cellules d’inventaire",
       "layers/peaks/label": "Position des cimes",
       "layers/wildfire/label": "Surface à 10 m ou plus · variation en points de pourcentage",
       "layers/fire-2018/label": "Hauteur au-dessus du sol · 2018",
       "layers/fire-2021/label": "Hauteur au-dessus du sol · 2021",
-      "layers/timber/label": "Volume net (m³/ha)",
-      "layers/carbon/label": "Carbone à 47 % (t C/ha)",
+      "layers/timber/label": "Volume net par placette (m³)",
       "scenes/ground/label": "Sol",
       "scenes/ground/title": "Partir du sol",
       "scenes/ground/text": "Cette parcelle mesure 300 mètres de côté. Le dénivelé dépasse 32 mètres. La cime d’un arbre au sommet de la pente peut donc dépasser celle d’un arbre plus grand situé en contrebas.",
@@ -429,33 +367,26 @@
       "scenes/crowns/focus": "Cimes",
       "scenes/search/label": "Incendie",
       "scenes/search/title": "Une trouée dans la canopée",
-      "scenes/search/text": "Faites glisser la ligne sur ce carré de 20 mètres de côté dans une autre forêt. En juillet 2018, le LiDAR y a mesuré une canopée d’au moins 30 mètres sur 12 m². En novembre 2021, après un feu dans le secteur, les retours les plus hauts sur ces mêmes 12 m² étaient à moins de 2 mètres du sol.",
-      "scenes/search/paragraphs/0": "Ici, la surface où le laser a détecté des retours à au moins 10 mètres du sol est passée de 90 m² à 19 m². Sur les quatre hectares, la baisse était plus faible, de 37,1 % à 33,5 %. Les relevés ne disent pas si un arbre est tombé ou a perdu des branches, ni quelle part du changement est due au feu.",
+      "scenes/search/text": "Deux survols d’un autre versant révèlent une trouée dans la canopée. En juillet 2018, le LiDAR a mesuré des hauteurs d’au moins 30 mètres sur 12 m² dans la placette délimitée. En novembre 2021, après un feu dans le secteur, tous les retours sur ces mêmes 12 m² étaient à moins de 2 mètres du sol.",
+      "scenes/search/paragraphs/0": "Dans le carré de 20 mètres de côté, la surface où le laser a détecté des retours à au moins 10 mètres du sol est passée de 90 m² à 19 m². Sur les quatre hectares, la baisse était plus faible, de 37,1 % à 33,5 %. Les relevés ne disent pas quels arbres sont tombés ni quelle part du changement est due au feu.",
       "scenes/search/comparison/leftLabel": "Juillet 2018",
       "scenes/search/comparison/rightLabel": "Novembre 2021",
       "scenes/search/kicker": "03 · Incendie",
       "scenes/search/focus": "Incendie",
       "scenes/timber/label": "Bois",
-      "scenes/timber/title": "Quel volume de bois ?",
-      "scenes/timber/text": "De retour dans les neuf hectares de l’inventaire, on estime le volume net de H024 à 264 mètres cubes par hectare, contre 174 en moyenne pour la zone modélisée. Un simple dénombrement des arbres ne tient pas compte de leur taille.",
-      "scenes/timber/paragraphs/0": "On multiplie le volume par hectare de chaque cellule par sa superficie dans la parcelle. La somme donne environ 1 441 mètres cubes sur 8,265 des neuf hectares. Les cellules grises n’ont pas d’estimation.",
+      "scenes/timber/title": "Autant de cimes, plus de bois",
+      "scenes/timber/text": "Revenons à la forêt du premier relevé. Sur deux placettes de 400 m², le laser a détecté chaque fois 19 cimes à plus de 10 mètres du sol. Leur hauteur moyenne atteint 21,3 mètres dans H024 et 27,5 mètres dans H066.",
+      "scenes/timber/paragraphs/0": "À partir des mesures laser et des relevés de terrain, le modèle estime le volume net de bois à 10,6 mètres cubes dans H024 et à 17,4 dans H066. C’est près des deux tiers de plus sur la même superficie.",
+      "scenes/timber/paragraphs/1": "Que vérifier sur le terrain ? Une équipe pourrait mesurer le diamètre des troncs dans les deux placettes et compter les petits arbres cachés sous les grands houppiers. Ces mesures aideraient à vérifier l’écart de volume de bois.",
       "scenes/timber/kicker": "04 · Bois",
       "scenes/timber/focus": "Bois",
-      "scenes/carbon/label": "Carbone",
-      "scenes/carbon/title": "Changer une hypothèse",
-      "scenes/carbon/text": "Si le carbone représente 47 % de la biomasse aérienne sèche, on obtient 477,7 tonnes de carbone. À 50 %, on passe à 508,2 tonnes. Les deux cartes représentent les mêmes arbres.",
-      "scenes/carbon/paragraphs/0": "Ces estimations excluent les racines et le sol. Elles décrivent le carbone des arbres au moment du survol. Il faudrait un autre relevé pour mesurer la croissance.",
-      "scenes/carbon/paragraphs/1": "Commencer par H024. Compter les tiges vivantes de plus de 10 mètres, mesurer leur diamètre et chercher les petits arbres cachés sous la canopée. Ces observations permettront de savoir ce que cachait la canopée.",
-      "scenes/carbon/kicker": "05 · Carbone",
-      "scenes/carbon/focus": "Carbone",
       "files/0/label": "Ce que cache la canopée",
       "workspace/places/peak/label": "T96673 · 38,8 m",
       "workspace/layers/peaks/labelProperty": "nameFr",
       "workspace/layers/wildfire/labelProperty": "labelFr",
       "workspace/layers/fire-2018/labelProperty": "labelFr",
       "workspace/layers/fire-2021/labelProperty": "labelFr",
-      "workspace/layers/timber/labelProperty": "timberLabelFr",
-      "workspace/layers/carbon/labelProperty": "carbonLabelFr"
+      "workspace/layers/timber/labelProperty": "timberLabelFr"
     }
   }
 }

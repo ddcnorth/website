@@ -1,6 +1,6 @@
 // Optional asset preparation, separate from the dependency-free site build.
 // See docs/stories.md for the survey export and PGMaps revision.
-import { contours, geoPath, polygonCentroid, piecewise, interpolateRgb } from 'd3'
+import { contours, geoPath, piecewise, interpolateRgb } from 'd3'
 import { createCanvas, loadImage, Path2D } from '@napi-rs/canvas'
 import { gunzipSync } from 'node:zlib'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -8,8 +8,8 @@ import assert from 'node:assert/strict'
 import proj4 from 'proj4'
 import { surfaces, surfaceGrid, sampleAt, examples, projectSample, stackSpacing, stackWidth } from './surface-grid.mjs'
 import { drawRelief } from './relief.mjs'
-import { areaRadiusScale } from './geo-toolkit/src/scales/proportionalSymbols.ts'
-import { rate, bandLabel, scales, heightColors, symbolSize } from './metrics.mjs'
+import { timberPlots } from './timber-plots.mjs'
+import { rate, bandLabel, scales, heightColors } from './metrics.mjs'
 
 const save = (file, contents) => writeFileSync('../../assets/stories/forest-inventory/' + file, contents)
 const data = JSON.parse(gunzipSync(readFileSync('quesnel.gz')))
@@ -202,22 +202,25 @@ for (const [x, y] of candidates) {
 }
 ctx.restore()
 save('search.webp', map.toBuffer('image/webp', 90))
-for (const [metric, scale] of Object.entries(scales)) {
-  ctx.drawImage(canvas, 0, 0)
-  ctx.fillStyle = '#f1f4efaa'
-  ctx.fillRect(0, 0, size, size)
-  const sizes = areaRadiusScale(
-    cells.map((c) => rate(c, metric, 0.5)),
-    symbolSize,
-  )
-  const color = piecewise(interpolateRgb, scale.colors)
-  for (const cell of cells) {
-    const amount = rate(cell, metric, fraction)
-    dot(
-      polygonCentroid(cell.ring),
-      sizes.radius(amount) || symbolSize.minRadius,
-      amount == null ? '#a8afb6' : color(Math.min(1, amount / (scale.step * 4))),
-    )
+
+// Static locator and the geographic project use only the two compared plots.
+ctx.drawImage(canvas, 0, 0)
+const locations = timberPlots(data).map(({ id, x, z, ring, volume }) => {
+  drawCell({ ring }, '#ffc48b44', '#081e2e', 3)
+  drawCell({ ring }, 'transparent', '#ffbd85', 1.5)
+  ctx.font = 'bold 11px sans-serif'
+  ctx.lineWidth = 3
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = '#081e2e'
+  ctx.fillStyle = 'white'
+  ctx.strokeText(id, x + 17, z + 4)
+  ctx.fillText(id, x + 17, z + 4)
+  const timberLabel = id + ' · ' + volume.toFixed(1) + ' m³'
+  return {
+    type: 'Feature',
+    properties: { id, timberLabel, timberLabelFr: timberLabel.replace('.', ',') },
+    geometry: { type: 'Polygon', coordinates: [ring.map(project)] },
   }
-  save(metric + '.webp', map.toBuffer('image/webp', 90))
-}
+})
+save('timber.webp', map.toBuffer('image/webp', 92))
+save('timber-plots.geojson', JSON.stringify({ type: 'FeatureCollection', features: locations }))

@@ -1,3 +1,4 @@
+import { comparePlots } from './timber-scene'
 import { terrainGrid, contourMaterial } from './terrain-grid'
 export { createWildfire } from './wildfire-scene'
 import { ease, liftStart, mapEnd } from './ground-scroll.mjs'
@@ -45,6 +46,18 @@ async function load(root, name, signal) {
   const response = await fetch(root + name, { signal })
   if (!response.ok) throw new Error(name)
   return response.arrayBuffer()
+}
+
+export async function createTimber(host, root, label, lost, signal, onMoved, data) {
+  const [terrain, rgb, texture] = await Promise.all([
+    load(root, 'terrain.bin', signal),
+    load(root, 'forest.rgb', signal),
+    new TextureLoader().loadAsync(root + 'trees.webp'),
+  ])
+  signal.throwIfAborted()
+  const variants = (texture.image.width * 2) / texture.image.height
+  const grid = unpack(terrain, data.size, variants)
+  return comparePlots(host, label, lost, signal, onMoved, data, grid, new Uint8Array(rgb), texture, variants)
 }
 
 // One toolkit scene stays mounted while the reader moves between the map,
