@@ -1,4 +1,6 @@
 import { render } from 'preact'
+import { Maximize, Minimize, Plus, Minus, RotateCcw } from 'lucide-react'
+import { MapToolbarButton } from '@pgmaps/geo-toolkit/ui/map-panels'
 import { ScaleMark } from '@pgmaps/geo-toolkit/map/ScaleMark'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { fitMapToPoints } from '@pgmaps/geo-toolkit/map/map-fit'
@@ -28,9 +30,10 @@ const locale = fr ? {
 
 // The raster and all vector overlays share one camera. Project the survey's
 // metre grid onto the same three anchors on every frame, including resize.
-function createMap({ Map }, host, data, detail, onPick, onReady, camera, planImage) {
+function createMap({ Map }, host, data, detail, onPick, onReady, camera, planImage, onMoved) {
   const container = host.querySelector('.basemap')
   const scale = host.querySelector('.distance')
+  const legend = host.querySelector('.survey-legend')
   const { size, corners } = data
   const map = new Map({
     container, locale, center: corners[0], zoom: 16, maxZoom: 22, minZoom: 14,
@@ -52,6 +55,9 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
   function home() {
     framing = true
     camera.current = null
+    onMoved(false)
+    // Keep the whole survey above the overlay at its default zoom.
+    if (legend) map.setPadding({bottom: Math.min(legend.offsetHeight + 10, container.clientHeight / 3)})
     fitMapToPoints(map, target, { minSpan: 0, pad: detail ? .17 : .015, padding: 12, maxZoom: 21, duration: 0 })
     // Keep the survey axes horizontal, including after a reset or resize.
     const a = map.project(nw), b = map.project(ne)
@@ -64,7 +70,8 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
     matrix = new DOMMatrix([(b.x-a.x)/size,(b.y-a.y)/size,(c.x-a.x)/size,(c.y-a.y)/size,a.x,a.y])
     host.style.setProperty('--grid-transform', matrix.toString())
     const y = container.clientHeight / 2
-    const bar = scaleBarFor(greatCircleMeters(map.unproject([0,y]), map.unproject([80,y])) / 80, 80)
+    const available = legend ? Math.min(80, Math.max(32, legend.offsetLeft - 36)) : 80
+    const bar = scaleBarFor(greatCircleMeters(map.unproject([0,y]), map.unproject([80,y])) / 80, available)
     if (bar) {
       render(<ScaleMark bar={bar} />, scale)
     }
@@ -77,6 +84,7 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
   })
   map.on('moveend', () => {
     if (!framing) {
+      onMoved(true)
       camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom(), bearing: map.getBearing() }
     }
   })
@@ -97,16 +105,30 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
     }
   })
   resize.observe(container)
+  if (legend) resize.observe(legend)
   return { map, home, remove: () => { resize.disconnect(); map.remove() } }
 }
 
-export function Expand({ expanded, toggle }) {
-  const label = expanded ? t('Return to story', 'Retour au récit') : t('Expand view', 'Agrandir la vue')
-  return <button type="button" aria-label={label} title={label} aria-pressed={expanded} onClick={toggle}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d={expanded ? 'M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6' : 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5'} />
-    </svg>
-  </button>
+export function MapTools({ expand, zoom, reset }) {
+  const { expanded, toggle } = expand
+  const screen = expanded ? t('Return to story', 'Retour au récit') : t('Expand view', 'Agrandir la vue')
+  const zoomIn = t('Zoom in','Zoom avant')
+  const zoomOut = t('Zoom out','Zoom arrière')
+  const home = t('Reset view','Recentrer')
+  return <div class="map-tools" role="group" aria-label={t('Map controls','Commandes de la carte')}>
+    <MapToolbarButton aria-label={screen} title={screen} aria-pressed={expanded} onClick={toggle}>
+      {expanded ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
+    </MapToolbarButton>
+    {zoom && <>
+      <MapToolbarButton aria-label={zoomIn} title={zoomIn} onClick={()=>zoom(1)}><Plus aria-hidden="true" /></MapToolbarButton>
+      <MapToolbarButton aria-label={zoomOut} title={zoomOut} onClick={()=>zoom(-1)}><Minus aria-hidden="true" /></MapToolbarButton>
+      {reset && <MapToolbarButton aria-label={home} title={home} onClick={event=>{
+        // Keep keyboard focus in the toolbar as the reset button disappears.
+        if (event.detail===0) event.currentTarget.previousElementSibling.focus({preventScroll:true})
+        reset()
+      }}><RotateCcw aria-hidden="true" /></MapToolbarButton>}
+    </>}
+  </div>
 }
 
 // Enlarge within the story, keeping chapter navigation available. Leaving a
@@ -136,12 +158,13 @@ export function useExpanded(ref) {
 }
 
 // The static SVG remains usable before the module loads and on non-WebGL devices.
-export function SurveyMap({ data, detail = false, view = 'ground', pick, children, tools, expansion, planImage = data.plan }) {
+export function SurveyMap({ data, detail = false, view = 'ground', pick, children, legend, expansion, planImage = data.plan }) {
   const ref = useRef(null)
   const onPick = useRef(pick)
   onPick.current = pick
   const instance = useRef(null)
   const [ready, setReady] = useState(false)
+  const [moved, setMoved] = useState(false)
   const localExpansion = useExpanded(ref)
   const expand = expansion || localExpansion
   const camera = useRef(data.reading[view + 'Camera'] ?? null)
@@ -159,7 +182,7 @@ export function SurveyMap({ data, detail = false, view = 'ground', pick, childre
       near = entry.isIntersecting
       if (!near) return dispose()
       loadMap().then(lib => {
-        if (near && !instance.current) instance.current = createMap(lib, host, data, detail, onPick, setReady, camera, planImage)
+        if (near && !instance.current) instance.current = createMap(lib, host, data, detail, onPick, setReady, camera, planImage, setMoved)
       }).catch(() => observer.disconnect())
     }, { rootMargin: '40% 0px' })
     observer.observe(host)
@@ -178,17 +201,16 @@ export function SurveyMap({ data, detail = false, view = 'ground', pick, childre
   return <div ref={ref} style={{ '--grid-size': data.size + 'px' }} class={'survey-map' + (ready ? ' mapped' : '')}>
     <div class="map-frame">
       <div class="basemap" />
-      <div class="map-tools">
-        <Expand {...expand} />
-        {ready && <>
-          <button aria-label={t('Zoom in','Zoom avant')} onClick={() => instance.current.map.zoomIn({ duration: 0 })}>+</button>
-          <button aria-label={t('Zoom out','Zoom arrière')} onClick={() => instance.current.map.zoomOut({ duration: 0 })}>−</button>
-          <button aria-label={t('Reset view','Recentrer')} onClick={() => instance.current.home()}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><path d="M12 2v6m0 8v6M2 12h6m8 0h6" /></svg>
-          </button>
-        </>}
-      </div>
-      {tools}
+      <MapTools expand={expand}
+        zoom={ready && (delta => {
+          const map = instance.current.map
+          map.zoomTo(map.getZoom()+delta, {duration: 0})
+        })}
+        reset={moved && (() => instance.current.home())}
+      />
+      {legend}
+      <span class="keyboard-map" aria-hidden="true">{t('Arrow keys to pan','Flèches pour déplacer la carte')}</span>
+      {detail && <span class="keyboard-peaks" aria-hidden="true">{t('Arrow keys for treetops','Flèches pour parcourir les cimes')}</span>}
       <span class="distance" aria-hidden="true" />
       {children(ready)}
     </div>

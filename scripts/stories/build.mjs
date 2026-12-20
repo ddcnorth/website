@@ -63,6 +63,9 @@ await writeFile(
   [
     'GeoToolkit · https://github.com/ahzs645/geo-toolkit/tree/' + revision,
     await license('geo-toolkit/LICENSE'),
+    'clsx', await license('node_modules/clsx/license'),
+    'tailwind-merge', await license('node_modules/tailwind-merge/LICENSE.md'),
+    'lucide-react', await license('node_modules/lucide-react/LICENSE'),
     'Three.js · https://github.com/mrdoob/three.js',
     await license('node_modules/three/LICENSE'),
     ...(await Promise.all(

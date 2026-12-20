@@ -68,18 +68,10 @@ ${[text, ...paragraphs].map((p, j) => media.stepTitles?.[j - 1]
         </section>`).join('\n')}
       </div>
       <section class="story-close section">
-        <div class="wrap split">
-          <div>
-            <h2>${story.takeaway || ui.takeaway}</h2>
-            <p>${story.conclusion}</p>
-            <a class="text-link" href="../">${ui.return} ${arrow}</a>
-          </div>
-${story.project ? `          <div class="project-import">
-            <h3>${ui.projects}</h3>
-            <p>${ui.import}</p>
-            <a class="text-link" download href="${root}stories/${slug}/${slug}.json">${ui.download} (EN + FR, .json)</a>
-            <a class="text-link" download href="${slug}-${lang}.json">${lang === 'fr' ? 'Français seulement' : 'English only'} (.json)</a>
-          </div>` : ''}
+        <div class="wrap">
+          <h2>${story.takeaway || ui.takeaway}</h2>
+          <p>${story.conclusion}</p>
+          <a class="text-link" href="../">${ui.return} ${arrow}</a>
         </div>
         <details class="wrap info-fallback">
           <summary class="text-link">${ui.info}</summary>

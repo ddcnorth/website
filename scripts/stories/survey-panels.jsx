@@ -4,6 +4,7 @@ import { createPortal } from 'preact/compat'
 import { SurveyMap } from './map'
 import { Bars, Compare } from './compare'
 import { polygonCentroid, polygonContains } from 'd3'
+import { LegendItem, MapLegend, MapSteppedLegend } from '@pgmaps/geo-toolkit/ui/map-panels'
 import { areaRadiusScale, paletteInterpolator } from '@pgmaps/geo-toolkit/scales'
 import { band, heightColors, rate, scales, symbolSize } from './metrics.mjs'
 
@@ -112,16 +113,40 @@ function Crowns({ data, plan, chart }) {
   )
 }
 
-function Gradient({ colors, ticks, unit }) {
+const noEstimate = '#d7dce1'
+const missingLabel = t('No estimate', 'Sans estimation')
+
+function SurveyLegend({ title, unit, colors, ticks, cells = false, missing = false, candidates = false }) {
+  const bands = colors.map((color, i) => ({ color, label: ticks[i] }))
   return (
-    <div class="scale">
-      <div class="ramp" style={{ backgroundImage: `linear-gradient(to right, ${colors.join(',')})` }}>
-        {ticks.map((tick) => (
-          <span key={tick}>{tick}</span>
-        ))}
-      </div>
-      <span>{unit}</span>
-    </div>
+    <MapLegend
+      position="bottom-right"
+      className="survey-legend"
+      collapsible
+      title={
+        <>
+          {title} <span>({unit})</span>
+        </>
+      }
+    >
+      <MapSteppedLegend
+        className={cells ? 'legend-bands' : 'legend-gradient'}
+        variant={cells ? 'strip' : 'gradient'}
+        bands={bands}
+        labels={ticks}
+      />
+      {missing && (
+        <LegendItem className="legend-key" color={noEstimate} swatchShape="circle" label={missingLabel} />
+      )}
+      {candidates && (
+        <LegendItem
+          className="legend-key legend-checks"
+          color="#fb8549"
+          swatchShape="square"
+          label={t('To check', 'À vérifier')}
+        />
+      )}
+    </MapLegend>
   )
 }
 
@@ -154,7 +179,21 @@ function Search({ data, chart }) {
         />,
         chart,
       )}
-      <SurveyMap view="search" data={data} detail pick={pick}>
+      <SurveyMap
+        view="search"
+        data={data}
+        detail
+        pick={pick}
+        legend={
+          <SurveyLegend
+            colors={heightColors}
+            ticks={[10, 20, 30, '40+']}
+            title={t('Height', 'Hauteur')}
+            unit="m"
+            candidates={show}
+          />
+        }
+      >
         {(live) => (
           <div class="plot peak-plot">
             <svg
@@ -211,7 +250,6 @@ function Search({ data, chart }) {
           </div>
         )}
       </SurveyMap>
-      <Gradient colors={heightColors} ticks={[10, 20, 30, '40+']} unit={t('Height (m)', 'Hauteur (m)')} />
       <div class="art-bar">
         <output>
           <strong>
@@ -264,9 +302,9 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
   )
   const centres = useMemo(() => data.cells.map((c) => polygonCentroid(c.ring)), [data.cells])
   const result = rate(selected, metric, fraction)
-  const cellColor = (cell) => scale.colors[band(rate(cell, metric, fraction), metric)] ?? '#d7dce1'
+  const cellColor = (cell) => scale.colors[band(rate(cell, metric, fraction), metric)] ?? noEstimate
   const timber = metric === 'timber'
-  const amount = (n) => (n == null ? t('No estimate', 'Sans estimation') : value(n) + ' ' + scale.unit)
+  const amount = (n) => (n == null ? missingLabel : value(n) + ' ' + scale.unit)
   const rows = timber
     ? [
         { label: selected.id, amount: result, display: amount(result) },
@@ -326,7 +364,7 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
           {...{ cx, cy, r }}
           stroke={n == null ? '#68747d' : '#ffffff'}
           stroke-width=".52"
-          fill={n == null ? '#d7dce1' : color(n / (scale.step * 4))}
+          fill={n == null ? noEstimate : color(n / (scale.step * 4))}
         />
         {cell === selected && (
           <>
@@ -385,7 +423,21 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
   return (
     <>
       {createPortal(<Bars rows={rows} caption={caption} />, chart)}
-      <SurveyMap view={metric} data={data} pick={pick}>
+      <SurveyMap
+        view={metric}
+        data={data}
+        pick={pick}
+        legend={
+          <SurveyLegend
+            title={timber ? t('Timber', 'Bois') : t('Carbon', 'Carbone')}
+            unit={scale.unit}
+            colors={scale.colors}
+            ticks={scale.colors.map((_, i) => i * scale.step + (i === scale.colors.length - 1 ? '+' : ''))}
+            cells={cells}
+            missing
+          />
+        }
+      >
         {() =>
           compare ? (
             <Compare
@@ -400,23 +452,6 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
           )
         }
       </SurveyMap>
-      {cells ? (
-        <div class="scale">
-          {scale.colors.map((color, i) => (
-            <span key={color} style={{ borderColor: color }}>
-              {i * scale.step}
-              {i === 4 && '+'}
-            </span>
-          ))}
-          <span>{scale.unit}</span>
-        </div>
-      ) : (
-        <Gradient
-          colors={scale.colors}
-          ticks={scale.colors.map((_, i) => i * scale.step + (i === 4 ? '+' : ''))}
-          unit={scale.unit}
-        />
-      )}
       <div class="art-bar">
         <output>
           <strong>
@@ -449,21 +484,19 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
             {compare ? t('Timber only', 'Bois seul') : t('Compare canopy', 'Comparer la canopée')}
           </button>
         ) : (
-          <span class="cycle" role="group" aria-label={t('Carbon fraction', 'Fraction de carbone')}>
-            {[data.fraction, 0.5].map((f) => (
-              <button key={f} aria-pressed={fraction === f} onClick={() => setFraction(f)}>
-                {100 * f}
-                {fr ? ' %' : '%'}
-              </button>
-            ))}
-          </span>
+          <label class="carbon-share">
+            {t('Carbon share of dry biomass', 'Part de carbone dans la biomasse sèche')}
+            <select value={fraction} onChange={(event) => setFraction(Number(event.currentTarget.value))}>
+              {[data.fraction, 0.5].map((f) => (
+                <option value={f} key={f}>
+                  {Math.round(100 * f)}
+                  {fr ? ' %' : '%'}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
       </div>
-      <p class="plot-note inventory-note">
-        {cells
-          ? t('Select a cell to compare both maps.', 'Choisissez une cellule pour comparer les deux cartes.')
-          : t('One circle per cell. Grey means no estimate.', 'Un cercle par cellule. Gris si inconnu.')}
-      </p>
     </>
   )
 }

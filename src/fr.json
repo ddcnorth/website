@@ -17,9 +17,6 @@
     "info": "À propos du récit",
     "close": "Fermer",
     "sources": "Sources et méthodes",
-    "projects": "Emportez la carte",
-    "download": "Télécharger le projet cartographique",
-    "import": "Téléchargez les chapitres et leurs couches cartographiques dans un fichier de projet. Les cartes chargent les données du relevé depuis ce site.",
     "return": "Tous les récits"
   },
   "about": "À propos",

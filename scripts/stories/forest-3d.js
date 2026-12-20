@@ -59,7 +59,7 @@ async function load(root, name, signal) {
 // One toolkit scene stays mounted while the reader moves between the map,
 // the forest comparison and the three survey surfaces. Each pose is a pure
 // function of the scroll position and the reader's two editable cameras.
-export async function createForest(host, data, label, lost, signal, { select, inspect, onScale }) {
+export async function createForest(host, data, label, lost, signal, { select, inspect, onScale, onMoved }) {
   const root = data.root
   const binary = (name) => load(root, name, signal)
   const loader = new TextureLoader()
@@ -192,6 +192,14 @@ export async function createForest(host, data, label, lost, signal, { select, in
         scale: forest.zoom / home.zoom,
       }
     }
+    const initial = progress === 0 ? overhead : progress === 1 ? home : null
+    onMoved(
+      !!initial &&
+        (Math.abs(camera.zoom - initial.zoom) > 1e-5 ||
+          controls.target.distanceTo(initial.target) > 1e-4 ||
+          Math.abs(controls.getPolarAngle() - initial.tilt) > 1e-5 ||
+          Math.abs(controls.getAzimuthalAngle() - initial.azimuth) > 1e-5),
+    )
     for (const { mesh } of levels) mesh.visible = stacked
     if (stacked) {
       bare.visible = floor.visible = crowns.visible = lower.visible = false
