@@ -11,7 +11,7 @@ export function viewAt(value) {
 }
 
 // Measure the sticky interval, including the reading space below a phone map.
-// Buttons go to the same locations as normal scrolling. No wheel interception.
+// Layer links and map taps go to the same positions as normal scrolling.
 export function groundTrack(root, update) {
   const chapter = root.closest('.chapter')
   const nav = document.querySelector('.chapters')

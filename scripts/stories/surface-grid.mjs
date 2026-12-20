@@ -16,6 +16,11 @@ export function sampleAt(ground, canopy, i) {
   return { surface: ground[i] + canopy[i], height: canopy[i], ground: ground[i] }
 }
 
+export function formatReadings(values, lang) {
+  const metres = new Intl.NumberFormat(lang + '-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return Object.fromEntries(surfaces.map(name => [name, values ? metres.format(values[name] / 100) + ' m' : '—']))
+}
+
 // Keep the static projector, live mesh and marker in the same local frame.
 const limits = { surface: [945, 69], height: [0, 39], ground: [945, 33] }
 export function level(name, metres) {

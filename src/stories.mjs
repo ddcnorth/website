@@ -27,6 +27,17 @@ ${stories.map(story => `      <article>
   };
 }
 
+// The standalone project uses the first sample. The page also links each
+// value to the corresponding field in the interactive layer stack.
+function sampleText(text, media, html = false) {
+  if (!media.readings) return text;
+  return text.replace(/\{\{(\w+)\}\}/g, (_, name) => {
+    if (!Object.hasOwn(media.readings, name)) throw new Error(`Unknown survey reading ${name}`);
+    const value = media.readings[name];
+    return html ? `<strong data-reading="${name}">${value}</strong>` : value;
+  });
+}
+
 export function article(story, ui, root, lang) {
   const { slug, scenes, title, summary } = story;
   const folder = root + 'assets/stories/' + slug + '/';
@@ -61,7 +72,7 @@ ${scenes.map(({ id, title, text, paragraphs = [], media, href, visibleLayerIds =
             <p class="story-label">${number(i)} / ${scenes[i].label}</p>
             <h2 id="${id}-title">${title}</h2>
 ${[text, ...paragraphs].map((p, j) => media.stepTitles?.[j - 1]
-  ? `            <div class="story-beat"><h3>${media.stepTitles[j - 1]}</h3><p>${p}</p></div>`
+  ? `            <div class="story-beat"><h3>${media.stepTitles[j - 1]}</h3><p>${sampleText(p, media, true)}</p></div>`
   : `            <p>${p}</p>`).join('\n')}${href ? `
             <a class="text-link exercise" href="${href}" target="_blank" rel="noopener">${ui.exercise} ${arrow}</a>` : ''}
           </div>
@@ -104,7 +115,9 @@ export function projectPackage(story, lang, origin = 'https://ddcnorth.com') {
   const { slug, title, summary, sourceNote, region, links, conclusion, project } = story;
   const { layers, places = [], map, ...metadata } = project;
   const scenes = story.scenes.map(({ media, href, ...scene }, i) => ({
-    ...scene, kicker: number(i) + ' · ' + scene.label, focus: scene.label, placeIds: scene.placeIds ?? [],
+    ...scene,
+    paragraphs: scene.paragraphs?.map(p => sampleText(p, media)),
+    kicker: number(i) + ' · ' + scene.label, focus: scene.label, placeIds: scene.placeIds ?? [],
   }));
   const last = scenes[scenes.length - 1];
   last.paragraphs = [...(last.paragraphs || []), conclusion];
