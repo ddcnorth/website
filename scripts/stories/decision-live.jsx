@@ -7,10 +7,9 @@ import { MapFillLayer } from '@pgmaps/geo-toolkit/map/layers/fill'
 import { MapCircleLayer } from '@pgmaps/geo-toolkit/map/layers/circle'
 import { pointBounds } from '@pgmaps/geo-toolkit/map/map-fit'
 import { greatCircleMeters, scaleBarFor } from '@pgmaps/geo-toolkit/map/map-scale'
-import { ScaleMark } from '@pgmaps/geo-toolkit/map/ScaleMark'
 
 import { Receiver } from './delivery'
-import { tripMinutes } from './decision-model.mjs'
+import { deliveryBounds, tripMinutes } from './decision-model.mjs'
 
 const fr = document.documentElement.lang === 'fr'
 const t = (a, b) => (fr ? b : a)
@@ -33,12 +32,11 @@ const bounds = (collection) => {
   return pointBounds(coords, { pad: 0.05, minSpan: 0 })
 }
 
-function Camera({ data, panel, progress, expanded, onReady, onTools }) {
+function Camera({ data, panel, progress, expanded, onReady, onTools, onScale }) {
   const { map, isLoaded } = useMap()
   const view = useRef(null)
-  const [bar, setBar] = useState()
   const range = useMemo(() => {
-    if (panel === 'trace') return [bounds(data.receivers)]
+    if (panel === 'trace') return [bounds(data.receivers), data.recycling.sites.find((s) => s.id === 'south').position]
     if (panel === 'market') return [bounds(data.districts)]
     // Fit the current catchment, then pull back to include the full census area.
     return [
@@ -66,14 +64,15 @@ function Camera({ data, panel, progress, expanded, onReady, onTools }) {
           : null,
       })
     }
+    const north = panel === 'trace' && data.recycling.sites.find((s) => s.id === 'north').position
     function fit() {
       if (manual) return
       const { clientWidth: w, clientHeight: h } = map.getContainer()
       if (!w || !h) return
-      const mobile = h < 540
+      const mobile = h <= 620
       const pad =
         panel === 'trace'
-          ? { top: mobile ? 78 : 120, bottom: mobile ? 80 : 132, left: 58, right: 58 }
+          ? { top: mobile ? 82 : 120, bottom: mobile ? 94 : 132, left: 58, right: 58 }
           : {
               top: mobile ? 41 : 64,
               bottom: (mobile ? 68 : 84) + (panel === 'reach' ? (mobile ? 62 : 82) : 0),
@@ -83,16 +82,26 @@ function Camera({ data, panel, progress, expanded, onReady, onTools }) {
       // The camera always centres the useful map area between the overlays.
       const padding = { ...pad, top: Math.min(h * 0.28, pad.top), bottom: Math.min(h * 0.38, pad.bottom) }
       const [start, end] = range
-      const box = end
-        ? start.map((corner, i) => corner.map((v, j) => v + (end[i][j] - v) * (0.25 + 0.75 * motion.current)))
-        : start
+      const box =
+        panel === 'trace'
+          ? deliveryBounds(start, end, motion.current)
+          : end
+            ? start.map((corner, i) => corner.map((v, j) => v + (end[i][j] - v) * (0.25 + 0.75 * motion.current)))
+            : start
       const pose = map.cameraForBounds(box, { padding, maxZoom: 16 })
       if (pose) map.jumpTo({ center: pose.center, zoom: pose.zoom })
     }
-    function scale() {
-      const y = map.getContainer().clientHeight / 2
+    function updateGuide() {
+      const container = map.getContainer()
+      const y = container.clientHeight / 2
+      if (north) {
+        // Clear the date controls before the northern marker leaves the map.
+        // Use its actual position so panning back restores the label too.
+        const clearance = map.project(north).y - (container.clientHeight <= 620 ? 70 : 96)
+        container.style.setProperty('--north-opacity', String(clearance / 14))
+      }
       const m = greatCircleMeters(map.unproject([0, y]), map.unproject([80, y])) / 80
-      setBar(scaleBarFor(m, 53))
+      onScale(scaleBarFor(m, 52))
     }
     const move = (e) => {
       if (e.originalEvent && !manual) {
@@ -102,11 +111,11 @@ function Camera({ data, panel, progress, expanded, onReady, onTools }) {
     }
 
     map.on('movestart', move)
-    map.on('move', scale)
+    map.on('move', updateGuide)
     map.on('resize', fit)
     tools()
     fit()
-    scale()
+    updateGuide()
     view.current = {
       seek(value) {
         motion.current = value
@@ -115,10 +124,10 @@ function Camera({ data, panel, progress, expanded, onReady, onTools }) {
     }
     return () => {
       map.off('movestart', move)
-      map.off('move', scale)
+      map.off('move', updateGuide)
       map.off('resize', fit)
     }
-  }, [map, range, panel])
+  }, [map, range, panel, onScale, onTools])
   // Wait for the story layers as well as the basemap. The first style can
   // reach idle before the toolkit has attached the local sources.
   useEffect(() => {
@@ -136,16 +145,9 @@ function Camera({ data, panel, progress, expanded, onReady, onTools }) {
     else map.cooperativeGestures.enable()
   }, [map, expanded])
   return (
-    <>
-      {isLoaded && bar && (
-        <div class="distance">
-          <ScaleMark bar={bar} />
-        </div>
-      )}
-      <span class="keyboard-map" aria-hidden="true">
-        {t('Arrow keys to pan', 'Flèches pour déplacer la carte')}
-      </span>
-    </>
+    <span class="keyboard-map" aria-hidden="true">
+      {t('Arrow keys to pan', 'Flèches pour déplacer la carte')}
+    </span>
   )
 }
 
@@ -305,7 +307,7 @@ function LiveMap(props) {
     )
   }, [theme])
   const trace = panel === 'trace'
-  const progress = panel === 'reach' ? (band === Math.round(stage * 2) ? stage : band / 2) : 0
+  const progress = panel === 'reach' ? (band === Math.round(stage * 2) ? stage : band / 2) : trace ? stage : 0
   function configure(map) {
     map.touchZoomRotate.disableRotation()
     map.keyboard.disableRotation()

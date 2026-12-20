@@ -4,7 +4,7 @@ import { scaleBarFor } from '@pgmaps/geo-toolkit/map/map-scale'
 import { ScaleMark } from '@pgmaps/geo-toolkit/map/ScaleMark'
 import { MapTools, loadStoryMap } from './map'
 import { Receiver } from './delivery'
-import { dateLabel } from './decision-model.mjs'
+import { dateLabel, deliveryBounds } from './decision-model.mjs'
 
 // Keep the offline vector drawing operational while a live map loads.
 // Release distant contexts so long stories also work on smaller devices.
@@ -14,6 +14,7 @@ function useLiveMap(props) {
   const instance = useRef(null)
   const [ready, setReady] = useState(false)
   const [tools, setTools] = useState(null)
+  const [bar, setBar] = useState(null)
   useLayoutEffect(() => {
     latest.current = props
     instance.current?.update(props)
@@ -44,7 +45,7 @@ function useLiveMap(props) {
             queueMicrotask(() => {
               if (generation === token) release()
             })
-          instance.current = mount(host.current, { onError, onReady: setReady, onTools: setTools })
+          instance.current = mount(host.current, { onError, onReady: setReady, onTools: setTools, onScale: setBar })
           instance.current.update(latest.current)
         } catch {
           if (generation === token) release()
@@ -58,7 +59,7 @@ function useLiveMap(props) {
       release()
     }
   }, [])
-  return { host, ready, tools }
+  return { host, ready, tools, bar }
 }
 
 function MapHost({ live }) {
@@ -122,16 +123,23 @@ function useMap(expanded, bounds) {
 
 function Tools({ map, expand, live }) {
   if (live.ready && live.tools) return <MapTools {...live.tools} expand={expand} />
-  const bar = scaleBarFor(1 / map.transform.k, 55)
+  return <MapTools expand={expand} zoom={map.zoom} reset={map.reset} />
+}
+
+function MapGuide({ live, map, legend, children }) {
+  const bar = live.ready ? live.bar : scaleBarFor(1 / map.transform.k, 52)
   return (
-    <>
-      <MapTools expand={expand} zoom={map.zoom} reset={map.reset} />
-      {bar && (
-        <div class="distance">
-          <ScaleMark bar={bar} />
-        </div>
-      )}
-    </>
+    <div class="map-guide">
+      <div class="guide-row">
+        {bar && (
+          <div class="distance">
+            <ScaleMark bar={bar} />
+          </div>
+        )}
+        <div class="decision-key">{legend}</div>
+      </div>
+      {children}
+    </div>
   )
 }
 
@@ -165,7 +173,7 @@ function neighbourhoods(data, proposal) {
   }
 }
 
-export function DistrictMap({ data, label, proposal, stage, band, approach, expand, t, num }) {
+export function DistrictMap({ data, label, proposal, stage, band, approach, expand, t, num, children }) {
   const live = useLiveMap({
     data,
     label,
@@ -237,32 +245,46 @@ export function DistrictMap({ data, label, proposal, stage, band, approach, expa
           </g>
         </svg>
       </div>
-      <div class="decision-key">
-        <span>
-          <i style={{ background: proposal ? 'var(--rust)' : 'var(--deep)' }} />
-          {proposal ? t('Outside existing coverage', 'Hors zone actuelle') : t('Within reach', 'À portée')}
-        </span>
-        <span>{t('1 dot ≈ ', '1 point ≈ ') + num(data.perDot) + t(' households', ' ménages')}</span>
-        {proposal ? (
+      <MapGuide
+        live={live}
+        map={map}
+        legend={
           <>
             <span>
-              <i class="store-mark" />
-              {t('Stores', 'Magasins')}
+              <i style={{ background: proposal ? 'var(--rust)' : 'var(--deep)' }} />
+              {proposal ? (
+                t('Outside existing coverage', 'Hors zone actuelle')
+              ) : (
+                <span class="reach-label">{t('Within reach', 'À portée')}</span>
+              )}
+              <span class="dot-count">
+                {t('1 dot ≈ ', '1 point ≈ ') + num(data.perDot) + t(' households', ' ménages')}
+              </span>
             </span>
-            {reveal > 0 && (
+            {proposal ? (
+              <>
+                <span>
+                  <i class="store-mark" />
+                  {t('Stores', 'Magasins')}
+                </span>
+                {reveal > 0 && (
+                  <span>
+                    <i style={{ background: 'var(--river)' }} />
+                    {t('Proposed site', 'Site proposé')}
+                  </span>
+                )}
+              </>
+            ) : (
               <span>
-                <i style={{ background: 'var(--river)' }} />
-                {t('Proposed site', 'Site proposé')}
+                <i style={{ background: 'var(--rust)' }} />
+                {t('Junction', 'Carrefour')}
               </span>
             )}
           </>
-        ) : (
-          <span>
-            <i style={{ background: 'var(--rust)' }} />
-            {t('Road junction', 'Jonction')}
-          </span>
-        )}
-      </div>
+        }
+      >
+        {children}
+      </MapGuide>
       <Tools map={map} expand={expand} live={live} />
     </>
   )
@@ -275,13 +297,14 @@ function cityPlan(data) {
     shape: path(data.city),
     bounds: path.bounds(data.receivers),
     points: data.recycling.sites.map((site) => xy(site.position)),
+    south: xy(data.recycling.sites.find((site) => site.id === 'south').position),
   }
 }
 
-export function DeliveryMap({ data, label, day, selectDay, expand, t }) {
-  const live = useLiveMap({ data, label, panel: 'trace', day, expanded: expand.expanded })
+export function DeliveryMap({ data, label, day, selectDay, expand, stage, t }) {
+  const live = useLiveMap({ data, label, panel: 'trace', day, stage, expanded: expand.expanded })
   const city = useMemo(() => cityPlan(data), [data])
-  const map = useMap(expand.expanded, city.bounds)
+  const map = useMap(expand.expanded, deliveryBounds(city.bounds, city.south, stage))
   return (
     <>
       <MapHost live={live} />
@@ -299,7 +322,14 @@ export function DeliveryMap({ data, label, day, selectDay, expand, t }) {
         </svg>
         {city.points.map((p, i) => {
           const [left, top] = map.transform.apply(p)
-          return <Receiver key={i} position={{ left, top }} site={data.recycling.sites[i]} day={day} />
+          return (
+            <Receiver
+              key={i}
+              position={{ left, top, '--north-opacity': (top + 10) / 14 }}
+              site={data.recycling.sites[i]}
+              day={day}
+            />
+          )
         })}
       </div>
       <div class="report-days" role="group" aria-label={t('Delivery date in 2020', 'Date de livraison en 2020')}>
@@ -309,12 +339,16 @@ export function DeliveryMap({ data, label, day, selectDay, expand, t }) {
           </button>
         ))}
       </div>
-      <div class="decision-key">
-        <span>
-          <i class="limit-key" />
-          {t('City boundary · 2020', 'Limite municipale · 2020')}
-        </span>
-      </div>
+      <MapGuide
+        live={live}
+        map={map}
+        legend={
+          <span>
+            <i class="limit-key" />
+            {t('City boundary · 2020', 'Limite municipale · 2020')}
+          </span>
+        }
+      />
       <Tools map={map} expand={expand} live={live} />
     </>
   )

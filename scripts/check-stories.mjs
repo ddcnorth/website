@@ -1,5 +1,5 @@
 import {storyText, readStoryLanguages} from './stories/language.mjs';
-import { dateLabel, kilograms, roadBudget, tonnes, tripMinutes } from './stories/decision-model.mjs';
+import { dateLabel, deliveryBounds, kilograms, roadBudget, tonnes, travelReadings, tripMinutes } from './stories/decision-model.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -326,6 +326,11 @@ for (const name of surfaces) {
   for (const [time, expected] of [[1,[14,19,24]], [2,[15,20,25]], [7,[20,25,30]]]) {
     assert.deepEqual(totals.map((_,i) => tripMinutes(model,i,time)), expected);
   }
+  assert.deepEqual(travelReadings(model), {
+    short: '15 minutes', middle: '20 minutes', long: '25 minutes', approach: '2 minutes'
+  });
+  assert.equal(travelReadings(model, 1).approach, '1 minute');
+  assert.equal(travelReadings(model, 7).middle, '25 minutes');
   assert(!('records' in model));
   const {days,sites} = json(dir+'recycling.json');
   assert.deepEqual(days, ['2020-05-28','2020-05-29']);
@@ -349,6 +354,23 @@ for (const name of surfaces) {
       }
     });
   });
+  // The same scroll position must give the same frame on the way back.
+  // Longitude/latitude and the fallback drawing have opposite vertical axes.
+  for (const [overview, target] of [
+    [[sites[1].position, sites[0].position], sites[1].position],
+    [[[0,0],[14000,26000]], [0,26000]],
+  ]) {
+    assert.deepEqual(deliveryBounds(overview,target,0),overview);
+    const frames = [0,.25,.5,.75,1,.75,.5,.25,0].map(t => deliveryBounds(overview,target,t));
+    assert.deepEqual(frames, [...frames].reverse());
+    for (const axis of [0,1]) {
+      const span = ([a,b]) => b[axis]-a[axis];
+      assert(frames.every(([a,b]) => a[axis] <= target[axis] && b[axis] >= target[axis]));
+      assert(Math.abs(span(frames[2])/span(overview)-.5) < 1e-10);
+      assert(Math.abs(span(frames[4])/span(overview)-.25) < 1e-10);
+      assert(Math.abs((frames[4][0][axis]+frames[4][1][axis])/2-target[axis]) < 1e-10);
+    }
+  }
   const [first,second] = sites[1].pounds;
   assert.equal(Math.round(kilograms(second[0])), 145);
   assert.equal((tonnes(first) - tonnes(second)).toFixed(2), '15.58');
@@ -369,6 +391,12 @@ for (const name of surfaces) {
     for (const l of pkg.workspace.layers) {
       assert(layer(l.id).every(f => f.properties[l.idProperty] && f.properties[l.labelProperty]));
       if (l.geometry === 'line') assert.equal(l.fillOpacity, 0);
+    }
+    const reach = pkg.scenes.find(scene => scene.id === 'reach');
+    assert(!article.includes('{{') && !JSON.stringify(pkg).includes('{{'));
+    for (const [name, value] of Object.entries(travelReadings(model))) {
+      assert(article.includes(`<strong data-reading="${name}">${value}</strong>`));
+      assert([reach.text, ...reach.paragraphs].some(text => text.includes(value)));
     }
     assert.deepEqual(pkg.scenes.at(-1).visibleLayerIds, ['city','receivers']);
     assert.equal(article.match(/class="next-decision"/g).length, 5);
