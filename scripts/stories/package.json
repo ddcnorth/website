@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "decisions": "node decisions.mjs",
     "trees": "node trees.mjs",
     "survey": "node survey.mjs",
     "wildfire": "node wildfire.mjs"

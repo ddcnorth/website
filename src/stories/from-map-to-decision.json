@@ -1,0 +1,481 @@
+{
+  "title": {
+    "en": "From a map to a decision",
+    "fr": "De la carte à la décision"
+  },
+  "summary": {
+    "en": "A road through the woods, a store across town and a truckload of glass. Follow the numbers to see which decisions you can make from a map and which ones need a closer look.",
+    "fr": "Une route en forêt, un commerce en ville et un chargement de verre. Suivez les chiffres pour voir quelles décisions vous pouvez prendre à partir d’une carte et ce qui reste à vérifier."
+  },
+  "cover": "hillside.webp",
+  "reader": "decisions",
+  "series": {
+    "en": "Access, services and deliveries",
+    "fr": "Accès, services et livraisons"
+  },
+  "region": {
+    "en": "Prince George, British Columbia, Canada · Porto Alegre, Brazil",
+    "fr": "Prince George, Colombie-Britannique, Canada · Porto Alegre, Brésil"
+  },
+  "scenes": [
+    {
+      "id": "land",
+      "label": {
+        "en": "Land",
+        "fr": "Terrain"
+      },
+      "title": {
+        "en": "A climb hidden by the trees",
+        "fr": "Une montée sous les arbres"
+      },
+      "text": {
+        "en": "A crew needs a route from an existing track to a wooded plateau 34 metres higher. The treetops hide the slope a truck would have to climb.",
+        "fr": "Une équipe doit rejoindre un plateau boisé, 34 mètres au-dessus de la piste actuelle. La cime des arbres cache la pente que le camion devra gravir."
+      },
+      "paragraphs": [
+        {
+          "en": "Laser pulses that reached the ground reveal every small bump. The route planner looks at the slope over 40 m at a time. Along the proposed 569 m road, the steepest grade is 9.3%, below the 12% limit we set. A crew still needs to check the soil and drainage.",
+          "fr": "Les impulsions laser qui atteignent le sol révèlent chaque bosse. Pour tracer la route, on analyse la pente par tronçons de 40 m. Sur les 569 m proposés, la pente maximale atteint 9,3 %, sous la limite fixée à 12 %. Il reste à vérifier le sol et le drainage."
+        }
+      ],
+      "media": {
+        "panel": "land",
+        "image": "hillside.webp",
+        "alt": {
+          "en": "The route starts beside a track at 758 m and climbs to a plateau at 792 m.",
+          "fr": "La route monte de la piste à 758 m au plateau à 792 m."
+        },
+        "stepTitles": [
+          {
+            "en": "Trace the climb",
+            "fr": "Suivre la pente"
+          }
+        ]
+      },
+      "visibleLayerIds": [
+        "road"
+      ],
+      "camera": {
+        "center": [
+          -122.8204,
+          53.8971
+        ],
+        "zoom": 15.6
+      }
+    },
+    {
+      "id": "profile",
+      "label": {
+        "en": "Road",
+        "fr": "Route"
+      },
+      "title": {
+        "en": "Where the ground needs work",
+        "fr": "Où déplacer la terre"
+      },
+      "text": {
+        "en": "At 290 m from the track, the proposed road sits 49 cm below the ground. The crew would dig here. At 400 m, the road sits 88 cm above the ground. Here they would add fill.",
+        "fr": "À 290 m du début du tracé, la chaussée prévue passe 49 cm sous le sol. Il faudrait creuser. À 400 m, elle passe 88 cm au-dessus du sol. Il faudrait remblayer."
+      },
+      "paragraphs": [
+        {
+          "en": "Across 81 cross sections, the design calls for about 393 m³ of excavation and 937 m³ of fill. But the largest cost is the road surface. It accounts for $34,117 of the $52,684 estimate. A local price for surfacing would help test that budget.",
+          "fr": "Selon les 81 profils en travers, il faudrait excaver environ 393 m³ et poser 937 m³ de remblai. Le revêtement reste le plus gros poste de dépense. Il représente 34 117 $ sur les 52 684 $ prévus. Un prix local permettrait de vérifier le budget."
+        }
+      ],
+      "media": {
+        "panel": "profile",
+        "image": "profile.webp",
+        "alt": {
+          "en": "The proposed road crosses five-metre contours from the track at the upper right to the plateau at the lower left.",
+          "fr": "La route proposée traverse les courbes de niveau de cinq mètres, de la piste en haut à droite au plateau en bas à gauche."
+        },
+        "stepTitles": [
+          {
+            "en": "Check the cost of the surface",
+            "fr": "Vérifier le coût du revêtement"
+          }
+        ]
+      },
+      "visibleLayerIds": [
+        "road",
+        "work"
+      ],
+      "camera": {
+        "center": [
+          -122.8204,
+          53.8971
+        ],
+        "zoom": 15.6
+      }
+    },
+    {
+      "id": "reach",
+      "label": {
+        "en": "Reach",
+        "fr": "Trajet"
+      },
+      "title": {
+        "en": "Five extra minutes",
+        "fr": "Cinq minutes de plus"
+      },
+      "text": {
+        "en": "Suppose the road is built. Allow two minutes to drive down to the track, then follow the road network. In 15 minutes from the plateau, the model puts 9,845 households within reach.",
+        "fr": "Supposons que la route soit construite. Prévoyons deux minutes pour descendre jusqu’à la piste, puis suivons le réseau routier. En 15 minutes au départ du plateau, on pourrait rejoindre 9 845 ménages selon le modèle."
+      },
+      "paragraphs": [
+        {
+          "en": "At 20 minutes the count jumps to 24,200 households, a gain of 14,355. Another five minutes adds just 3,330. Before promising a response time, drive the route when traffic is heaviest.",
+          "fr": "En 20 minutes, on atteint 24 200 ménages, soit 14 355 de plus. Cinq minutes de plus en ajoutent seulement 3 330. Avant de promettre un délai d’intervention, il faudrait faire le trajet à l’heure de pointe."
+        }
+      ],
+      "media": {
+        "panel": "reach",
+        "image": "reach.webp",
+        "alt": {
+          "en": "Three driving areas extend from the track into the densest neighbourhoods. Each dot represents about ten households.",
+          "fr": "Trois zones de trajet s’étendent de la piste vers les quartiers les plus denses. Chaque point représente environ dix ménages."
+        },
+        "stepTitles": [
+          {
+            "en": "Most of the gain comes early",
+            "fr": "Le premier gain est le plus grand"
+          }
+        ]
+      },
+      "visibleLayerIds": [
+        "districts",
+        "times",
+        "road"
+      ],
+      "camera": {
+        "center": [
+          -122.77,
+          53.92
+        ],
+        "zoom": 10.25
+      }
+    },
+    {
+      "id": "market",
+      "label": {
+        "en": "Stores",
+        "fr": "Magasins"
+      },
+      "title": {
+        "en": "Where a new store would help",
+        "fr": "Où ouvrir un commerce"
+      },
+      "text": {
+        "en": "Turn the question around. In the same city, how many households are outside an eight-minute drive from all five listed electronics stores? The model puts 9,285 households in that gap.",
+        "fr": "Inversons la question. Dans la même ville, combien de ménages sont à plus de huit minutes de route des cinq magasins d’électronique répertoriés ? Le modèle en dénombre 9 285."
+      },
+      "paragraphs": [
+        {
+          "en": "We tested a new store at the centre of each of 135 census areas. The strongest candidate would bring 4,280 more households within reach, leaving 5,005 outside. Check the store list and talk to residents before treating a longer drive as evidence of demand.",
+          "fr": "Nous avons testé le centre de chacun des 135 secteurs de recensement. Le meilleur emplacement desservirait 4 280 ménages de plus. Il en resterait 5 005 hors de portée. Avant de conclure qu’il y a une demande, il faut vérifier la liste des magasins et consulter les résidents."
+        }
+      ],
+      "media": {
+        "panel": "market",
+        "image": "market.webp",
+        "alt": {
+          "en": "Five stores and the eight-minute driving area of a possible sixth store near the northern cluster of underserved households.",
+          "fr": "Cinq magasins et la zone à huit minutes de route d’un sixième magasin possible près des ménages mal desservis au nord."
+        },
+        "stepTitles": [
+          {
+            "en": "A place to investigate",
+            "fr": "Un secteur à étudier"
+          }
+        ]
+      },
+      "visibleLayerIds": [
+        "districts",
+        "existing",
+        "candidate",
+        "shops"
+      ],
+      "camera": {
+        "center": [
+          -122.77,
+          53.92
+        ],
+        "zoom": 10.25
+      }
+    },
+    {
+      "id": "trace",
+      "label": {
+        "en": "Delivery",
+        "fr": "Livraison"
+      },
+      "title": {
+        "en": "A load of glass changes hands",
+        "fr": "Un chargement change de mains"
+      },
+      "text": {
+        "en": "In a separate, fictional delivery, a driver collects 11,000 kg of glass and takes it to a cooperative. The route is clear. The record has a gap where the cooperative should have weighed the load.",
+        "fr": "Dans un autre exemple, fictif, un chauffeur collecte 11 000 kg de verre et les livre à une coopérative. Le trajet est clair. Il manque pourtant la pesée à l’arrivée à la coopérative."
+      },
+      "paragraphs": [
+        {
+          "en": "The cooperative invoices 10,000 kg. The glassworks records 7,400 kg on arrival. That leaves 2,600 kg to reconcile. Check the weigh tickets and confirm that both records cover the same load before concluding that any glass was lost.",
+          "fr": "La coopérative facture 10 000 kg. La verrerie enregistre 7 400 kg à la réception. L’écart de 2 600 kg reste à expliquer. Avant de conclure à une perte, il faut vérifier les billets de pesée et confirmer que les deux documents portent sur le même chargement."
+        }
+      ],
+      "media": {
+        "panel": "trace",
+        "image": "trace.webp",
+        "alt": {
+          "en": "Two road segments connect the collection point, cooperative and glassworks. The cooperative weigh-in is missing.",
+          "fr": "Deux trajets relient le point de collecte, la coopérative et la verrerie. La pesée à la coopérative manque."
+        },
+        "stepTitles": [
+          {
+            "en": "Find the missing weigh ticket",
+            "fr": "Retrouver le billet de pesée"
+          }
+        ]
+      },
+      "visibleLayerIds": [
+        "delivery",
+        "stops"
+      ],
+      "camera": {
+        "center": [
+          -51.2,
+          -29.98
+        ],
+        "zoom": 11.3
+      }
+    }
+  ],
+  "takeaway": {
+    "en": "What would change your decision?",
+    "fr": "Qu’est-ce qui changerait votre décision ?"
+  },
+  "conclusion": {
+    "en": "Start with the number that matters most to your plan. Price the road surface, time the drive or find the missing ticket. Each check can change what you do next.",
+    "fr": "Commencez par le chiffre qui compte le plus pour votre projet. Vérifiez le prix du revêtement, chronométrez le trajet ou retrouvez le billet manquant. Chacune de ces vérifications peut changer la suite."
+  },
+  "sourceNote": {
+    "en": "The terrain comes from LidarBC sheet 093G086444, sampled at 1 m and displayed in 3D at 2 m. The route search used a 40 m window to smooth small bumps. The proposed road and costs in Canadian dollars are illustrative. Household counts use the 2021 Census from Statistics Canada. Each area is counted at its centre. Dots are placed for illustration and do not identify homes. Store locations come from municipal business licences. Driving areas are estimates using Valhalla and road routes use OSRM. Map data © OpenStreetMap contributors, ODbL. The glass shipment and weights are fictional.",
+    "fr": "Le terrain provient de la feuille 093G086444 de LidarBC, échantillonnée à 1 m et affichée en 3D à 2 m. La recherche du tracé lisse les petites bosses sur une fenêtre de 40 m. La route proposée et les coûts en dollars canadiens sont indicatifs. Les ménages du Recensement de 2021 de Statistique Canada sont comptés au centre de chaque secteur. Les points sont illustratifs et ne localisent aucun domicile. Les commerces proviennent des permis municipaux. Valhalla estime les zones de trajet et OSRM calcule les itinéraires. Données cartographiques © les contributeurs d’OpenStreetMap, ODbL. Le chargement de verre et les poids sont fictifs."
+  },
+  "links": [
+    {
+      "label": {
+        "en": "Open Government Licence – British Columbia",
+        "fr": "Licence du gouvernement ouvert de la Colombie-Britannique"
+      },
+      "href": "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
+    },
+    {
+      "label": {
+        "en": "Statistics Canada · Census of Population",
+        "fr": "Statistique Canada · Recensement de la population"
+      },
+      "href": {
+        "en": "https://www.statcan.gc.ca/en/census",
+        "fr": "https://www.statcan.gc.ca/fr/recensement"
+      }
+    },
+    {
+      "label": {
+        "en": "Municipal open data",
+        "fr": "Données ouvertes municipales"
+      },
+      "href": "https://data-cityofpg.opendata.arcgis.com/"
+    },
+    {
+      "label": {
+        "en": "OpenStreetMap contributors and licence",
+        "fr": "Contributeurs et licence OpenStreetMap"
+      },
+      "href": "https://www.openstreetmap.org/copyright"
+    }
+  ],
+  "project": {
+    "owner": "DDC North Inc.",
+    "updated": "2026-12-20",
+    "status": {
+      "en": "Worked example",
+      "fr": "Exemple pratique"
+    },
+    "theme": "emerald",
+    "catalogMetrics": [
+      {
+        "label": {
+          "en": "Proposed road",
+          "fr": "Route proposée"
+        },
+        "value": "569 m"
+      },
+      {
+        "label": {
+          "en": "Census areas",
+          "fr": "Secteurs de recensement"
+        },
+        "value": "135"
+      }
+    ],
+    "map": {
+      "center": [
+        -122.8204,
+        53.8971
+      ],
+      "zoom": 15.6,
+      "minZoom": 3,
+      "maxZoom": 21,
+      "basemap": "auto"
+    },
+    "layers": [
+      {
+        "id": "districts",
+        "label": {
+          "en": "Census areas",
+          "fr": "Secteurs de recensement"
+        },
+        "geometry": "polygon",
+        "data": "districts.geojson",
+        "labelProperty": {
+          "en": "label",
+          "fr": "labelFr"
+        },
+        "fillColor": "#7799a9",
+        "fillOpacity": 0.15,
+        "lineOpacity": 0.27
+      },
+      {
+        "id": "times",
+        "label": {
+          "en": "Driving times",
+          "fr": "Durées de trajet"
+        },
+        "geometry": "polygon",
+        "data": "times.geojson",
+        "labelProperty": {
+          "en": "label",
+          "fr": "labelFr"
+        },
+        "fillColor": "#168a75"
+      },
+      {
+        "id": "existing",
+        "label": {
+          "en": "Existing coverage",
+          "fr": "Zone actuelle"
+        },
+        "geometry": "polygon",
+        "data": "existing.geojson",
+        "labelProperty": {
+          "en": "label",
+          "fr": "labelFr"
+        },
+        "fillColor": "#8097aa",
+        "fillOpacity": 0.16
+      },
+      {
+        "id": "candidate",
+        "label": {
+          "en": "Proposed coverage",
+          "fr": "Zone proposée"
+        },
+        "geometry": "polygon",
+        "data": "candidate.geojson",
+        "labelProperty": {
+          "en": "label",
+          "fr": "labelFr"
+        },
+        "fillColor": "#14917c"
+      },
+      {
+        "id": "shops",
+        "label": {
+          "en": "Existing stores",
+          "fr": "Magasins actuels"
+        },
+        "geometry": "point",
+        "data": "shops.geojson",
+        "labelProperty": {
+          "en": "label",
+          "fr": "labelFr"
+        },
+        "fillColor": "#0b2b4a",
+        "fillOpacity": 1
+      },
+      {
+        "id": "road",
+        "label": {
+          "en": "Proposed road",
+          "fr": "Route proposée"
+        },
+        "geometry": "line",
+        "data": "road.geojson",
+        "labelProperty": {
+          "en": "label",
+          "fr": "labelFr"
+        },
+        "fillColor": "#c65333",
+        "lineColor": "#c65333",
+        "lineOpacity": 1,
+        "lineWidth": 4,
+        "fillOpacity": 0
+      },
+      {
+        "id": "delivery",
+        "label": {
+          "en": "Glass delivery",
+          "fr": "Livraison de verre"
+        },
+        "geometry": "line",
+        "data": "delivery.geojson",
+        "labelProperty": {
+          "en": "label",
+          "fr": "labelFr"
+        },
+        "fillColor": "#c65333",
+        "lineColor": "#c65333",
+        "lineOpacity": 1,
+        "lineWidth": 4,
+        "fillOpacity": 0
+      },
+      {
+        "id": "stops",
+        "label": {
+          "en": "Handoffs",
+          "fr": "Étapes de la livraison"
+        },
+        "geometry": "point",
+        "data": "stops.geojson",
+        "labelProperty": {
+          "en": "label",
+          "fr": "labelFr"
+        },
+        "fillColor": "#0b2b4a",
+        "fillOpacity": 1
+      },
+      {
+        "id": "work",
+        "label": {
+          "en": "Excavation and fill",
+          "fr": "Déblai et remblai"
+        },
+        "geometry": "point",
+        "data": "work.geojson",
+        "labelProperty": {
+          "en": "label",
+          "fr": "labelFr"
+        },
+        "fillColor": "#113b58",
+        "circleRadius": 6,
+        "fillOpacity": 1
+      }
+    ]
+  },
+  "invitation": {
+    "en": "Talk to us about your project",
+    "fr": "Parlez-nous de votre projet"
+  }
+}

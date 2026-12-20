@@ -72,6 +72,10 @@ await writeFile(
       [...modules].sort().map(async name => name + '\n' + await license('node_modules/' + name + '/LICENSE'))
     )),
     'Survey rendering adapted from https://github.com/ddcnorth/tech-demo/tree/554a592363e42bb01baa0246ec8e015f8919f60e/src/showcase',
+    'Decision maps · https://github.com/ddcnorth/tech-demo/tree/dbe6decd56a3edbe1d328633b60b5dcc6e21d0c2/src/showcase',
+    'LidarBC · Contains information licensed under the Open Government Licence – British Columbia.',
+    'Adapted from Statistics Canada, 2021 Census of Population. City of Prince George business licences.',
+    'Road network © OpenStreetMap contributors, ODbL · https://www.openstreetmap.org/copyright · OSRM and Valhalla',
     'SmartImposter-WebGPU · https://github.com/ahzs645/SmartImposter-WebGPU/tree/9014477077f718a89a961a17ee501f1cdf60db65',
     await license('vendor/SmartImposter-LICENSE'),
     'MapLibre GL JS 6.18.0 · https://github.com/maplibre/maplibre-gl-js',

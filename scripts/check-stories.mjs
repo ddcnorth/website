@@ -275,3 +275,70 @@ for (const name of surfaces) {
   assert(english.scenes[0].paragraphs[1].includes(label));
   assert(french.scenes[0].paragraphs[1].includes(label.replace('.',',')));
 }
+
+// Keep the website readings, fallback illustrations and the portable project
+// tied to the same station coordinates, census totals and handover records.
+{
+  const slug = 'from-map-to-decision';
+  const dir = 'assets/stories/' + slug + '/';
+  const model = json(dir + 'decisions.json');
+  const layer = id => json(dir + id + '.geojson').features;
+  const {stations, road, market, totals, records} = model;
+  const points = layer('road')[0].geometry.coordinates;
+  assert.equal(stations.length, 81);
+  assert.equal(points.length, stations.length);
+  assert.deepEqual(points[0], model.start);
+  assert.equal(readFileSync(dir + 'terrain.bin').length, (model.extent / 2) ** 2 * 7);
+  assert.equal(Math.round(stations.at(-1).ground - stations[0].ground), 34);
+  assert(stations.every((s,i) => (!i || s.at > stations[i-1].at) &&
+    Math.abs(s.ground + s.delta - s.design) <= .005001 && s.x >= 0 && s.x < model.extent && s.y >= 0 && s.y < model.extent));
+  assert.deepEqual([road.length,road.cutVolumeM3,road.fillVolumeM3,road.surfacing,road.estimatedCost].map(Math.round),
+    [569,393,937,34117,52684]);
+  assert.equal(road.maxGradePercent.toFixed(1), '9.3');
+  assert.equal(road.limit, 12);
+  const work = stations.filter(s => [290,400].includes(s.at));
+  assert.deepEqual(work.map(s => s.delta), [-.49,.88]);
+  assert.deepEqual(layer('work').map(f => f.geometry.coordinates), work.map(s => points[stations.indexOf(s)]));
+  const areas = layer('districts').map(f => f.properties);
+  assert.equal(areas.length, 135);
+  assert.equal(model.perDot, 10);
+  assert(model.dots.every(([x,y,i]) => Number.isFinite(x+y) && areas[i]));
+  const households = test => areas.filter(test).reduce((sum,d) => sum + d.households, 0);
+  assert.equal(model.newRoadMinutes, 2);
+  assert.deepEqual(layer('times').map(f => f.properties.minutes), [25,20,15]);
+  assert.deepEqual(totals.map(t => t.households), [9845,24200,27530]);
+  totals.forEach((t,i) => assert.equal(t.households, households(d => d.band >= 0 && d.band <= i)));
+  assert.equal(layer('shops').length, 5);
+  assert.equal(layer('existing').length, 5);
+  assert.equal(households(() => true), market.total);
+  assert.equal(households(d => d.gap), market.unreached);
+  assert.deepEqual([market.minutes,market.unreached,market.gain,market.unreached-market.gain], [8,9285,4280,5005]);
+  const stops = layer('stops').map(f => f.geometry.coordinates);
+  layer('delivery').forEach(({geometry},i) => {
+    assert.deepEqual(geometry.coordinates[0], stops[i]);
+    assert.deepEqual(geometry.coordinates.at(-1), stops[i+1]);
+  });
+  assert.equal(records[1].status, 'missing');
+  assert.deepEqual(records.map(r => r.kg), [11000,undefined,10000,7400]);
+  assert.equal(records[2].kg - records[3].kg, 2600);
+  const bilingual = json('stories/'+slug+'/'+slug+'.json');
+  const {translations} = readStoryLanguages(bilingual, bilingual);
+  for (const lang of ['en','fr']) {
+    const index = (lang === 'fr' ? 'fr/' : '') + 'stories/';
+    assert(read(index+'index.html').includes('href="'+slug+'/"'));
+    const article = read(index+slug+'/index.html');
+    assert(!/pgmaps|forsite|<video/i.test(article));
+    assert.equal(article.match(/class="story-beat"/g).length, 5);
+    const pkg = json(index+slug+'/'+slug+'-'+lang+'.json');
+    assert.deepEqual(pkg.scenes.map(s => s.id), ['land','profile','reach','market','trace']);
+    assert.deepEqual({...storyText(bilingual), ...(lang === 'fr' ? translations.fr : {})}, storyText(pkg));
+    for (const l of pkg.workspace.layers) {
+      assert(layer(l.id).every(f => f.properties[l.idProperty] && f.properties[l.labelProperty]));
+      if (l.geometry === 'line') assert.equal(l.fillOpacity, 0);
+    }
+    for (const scene of pkg.scenes) {
+      assert(article.includes('data-panel="'+scene.id+'"'));
+      assert(article.includes(scene.title));
+    }
+  }
+}

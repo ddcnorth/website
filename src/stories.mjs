@@ -43,7 +43,7 @@ export function article(story, ui, root, lang) {
   const folder = root + 'assets/stories/' + slug + '/';
   return {
     route: `stories/${slug}/`, article: true, title: title + ' | DDC North', description: summary,
-    content: `    <article class="story" data-assets="${folder}">
+    content: `    <article class="story" data-assets="${folder}"${story.reader ? ` data-reader="${story.reader}"` : ''}>
       <div class="story-heading">
         <div class="wrap">
           <h1>${title}<span class="period">.</span></h1>
@@ -82,7 +82,8 @@ ${[text, ...paragraphs].map((p, j) => media.stepTitles?.[j - 1]
       <section class="story-close section">
         <div class="wrap">
           <h2>${story.takeaway || ui.takeaway}</h2>
-          <p>${story.conclusion}</p>
+          <p>${story.conclusion}</p>${story.invitation ? `
+          <a class="text-link invitation" href="../../#contact">${story.invitation} ${arrow}</a>` : ''}
           <a class="text-link" href="../">${ui.return} ${arrow}</a>
         </div>
         <details class="wrap info-fallback">

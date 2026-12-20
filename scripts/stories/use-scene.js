@@ -74,7 +74,9 @@ export function usePanelZoom(root, viewer, expanded, data, panel) {
       path.dispose()
     }
   }, [])
-  const stage = !viewer || reduce || expanded ? Math.round(progress) : progress
+  // SVG panels have no external viewer. Only a pending WebGL scene (null)
+  // needs the two discrete poster frames during loading.
+  const stage = viewer === null || reduce || expanded ? Math.round(progress) : progress
   useLayoutEffect(() => {
     viewer?.seek(stage)
     data.reading[panel] = progress
