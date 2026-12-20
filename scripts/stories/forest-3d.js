@@ -2,9 +2,18 @@ import { layout, variants } from './crown-layout.mjs'
 import { comparePlots } from './timber-scene'
 import { terrainGrid, contourMaterial } from './terrain-grid'
 export { createWildfire } from './wildfire-scene'
-import { ease, liftStart, mapEnd } from './ground-scroll.mjs'
-import { MOUSE, TOUCH, TextureLoader, Vector3 } from 'three'
-import { createLocalMesh, createLocalScene, createLocalSurface } from '@pgmaps/geo-toolkit/local-scene'
+import { ease, layerTransition, mapEnd } from './ground-scroll.mjs'
+import {
+  ConstantAlphaFactor,
+  CustomBlending,
+  MOUSE,
+  NoBlending,
+  OneMinusConstantAlphaFactor,
+  TOUCH,
+  TextureLoader,
+  Vector3,
+} from 'three'
+import { createLocalScene, createLocalSurface } from '@pgmaps/geo-toolkit/local-scene'
 import {
   surfaces,
   level,
@@ -16,6 +25,17 @@ import {
   surfaceGrid,
 } from './surface-grid.mjs'
 import { createVegetationLayer } from '@pgmaps/geo-toolkit/vegetationLayer'
+
+// Both toolkit shaders output opaque fragments. Blend just the visible
+// fragments in depth order, retaining the atlas cutouts and depth testing.
+function fade(mesh, amount) {
+  mesh.visible = amount > 0
+  const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material
+  material.blending = amount === 1 ? NoBlending : CustomBlending
+  material.blendSrc = ConstantAlphaFactor
+  material.blendDst = OneMinusConstantAlphaFactor
+  material.blendAlpha = amount
+}
 
 // Read the fixed-width survey export from survey.mjs. The site supplies local
 // metres, colours and sprites. The toolkit owns the camera, meshes and layers.
@@ -87,8 +107,6 @@ export async function createForest(host, data, label, lost, signal, { select, in
   const comparison = relief.querySelector('.reveal')
   const stage = relief.querySelector('.surface-canvas')
   const markers = [...stage.querySelectorAll(':scope > .sample-marker')]
-  // Labels and sampling become available once the layers clear their text column.
-  const sampleStart = 1.72
   const view = createLocalScene({ label, onChange: queue, minTilt: 0.33, maxTilt: stackTilt })
   const { canvas, controls, camera } = view
   const parts = []
@@ -98,17 +116,15 @@ export async function createForest(host, data, label, lost, signal, { select, in
     return part.object
   }
   const bareRGB = new Uint8Array(bareColors)
-  const bare = add(createLocalMesh({ positions, indices, colors: bareRGB }))
   const planRGB = new Uint8Array(planColors)
   const terrainLayer = createLocalSurface({ positions, indices, colors: new Uint8Array(forestColors) })
   const floor = add(terrainLayer)
   const contours = contourMaterial(host, signal, queue, 900, 1, 5)
   const imagery = floor.material
-  // A separate blend amount lets the contour plan transition into the forest.
+  // Keep the contour side at full strength while the forest side changes.
   const planContours = contours.clone()
   planContours.uniforms = { ...contours.uniforms, amount: { value: 1 } }
   signal.addEventListener('abort', () => planContours.dispose(), { once: true })
-  bare.material = contours
   let palette = planRGB
   const crowns = add(createVegetationLayer(points.slice(0, data.trees.length), trees, variants, layout))
   // Keep the lower foliage rooted below the surface. Only the upper 70%
@@ -118,30 +134,27 @@ export async function createForest(host, data, label, lost, signal, { select, in
     return { ...p, height, y: p.y + p.height - height }
   })
   const lower = add(createVegetationLayer(foliage, trees, variants, layout))
-  // All three surfaces share the 900 m datum of terrain.bin. Only visual
-  // spacing changes with scroll. Readouts use the original survey samples.
+  lower.renderOrder = crowns.renderOrder = 1
+  // The two upper grids start at the same measured treetops. Only as
+  // they separate do they move to their individually centred display
+  // heights. Applying those offsets too early cuts through clearings.
   const base = -level('ground', 900)
+  const treetops = positions.slice()
+  for (let i = 0; i < canopy.length; i++) treetops[3 * i + 1] += canopy[i] / 100
   const levels = surfaces.map((name, i) => {
     const { y, colors } = surfaceGrid(name, ground, canopy, n, bareRGB)
-    const layer = createLocalSurface(
-      { positions, indices, colors: bareRGB },
-      i === 2 ? undefined : y.map((v) => v + base),
-    )
+    if (name === 'ground') return { mesh: floor, colors }
+    const layer = createLocalSurface({ positions: treetops, indices, colors }, y.map((v) => v + base))
     const mesh = add(layer)
+    mesh.renderOrder = 3 - i
     // Delay recomputing bounds until a point is picked.
     mesh.frustumCulled = false
-    if (name === 'ground') mesh.material = contours
     return { mesh, colors, seek: layer.seek }
   })
-  function separate(amount) {
-    for (const [i, { mesh, colors, seek }] of levels.entries()) {
-      mesh.position.y = ((1 - i) * stackSpacing * amount) / Math.sin(stackTilt)
-      seek(amount, colors, ease(amount * 4))
-    }
-  }
   let frame = 0,
     width = 0,
     selected,
+    lift = layerTransition(0),
     progress = -1
   let overhead,
     plan,
@@ -156,7 +169,7 @@ export async function createForest(host, data, label, lost, signal, { select, in
   controls.touches.TWO = TOUCH.DOLLY_PAN
   function interactions() {
     const flat = progress === 0
-    const comparing = progress > 0.5 && progress < 1.06
+    const comparing = progress > 0.5 && lift.comparison > 0
     controls.enabled = flat || comparing
     controls.mouseButtons.LEFT = flat ? MOUSE.PAN : MOUSE.ROTATE
     controls.touches.ONE = expanded ? (flat ? TOUCH.PAN : TOUCH.ROTATE) : -1
@@ -164,7 +177,9 @@ export async function createForest(host, data, label, lost, signal, { select, in
     canvas.style.touchAction = controls.enabled && expanded ? 'none' : 'pan-y'
     canvas.tabIndex = flat ? 0 : -1
     relief.toggleAttribute('data-comparing', comparing)
-    relief.toggleAttribute('data-sampling', progress >= sampleStart)
+    relief.toggleAttribute('data-sampling', lift.labels > 0)
+    relief.style.setProperty('--comparison-opacity', lift.comparison)
+    relief.style.setProperty('--reading-opacity', lift.labels)
     relief.toggleAttribute('data-plan', flat)
   }
   // Let ordinary wheel and touch movement keep driving the story.
@@ -193,7 +208,6 @@ export async function createForest(host, data, label, lost, signal, { select, in
       data.reading.plan = { centre: plan.target.toArray(), scale: plan.zoom / overhead.zoom }
       onScale(camera.zoom)
     }
-    const stacked = progress > liftStart
     if (progress === 1) {
       forest = {
         ...forest,
@@ -217,36 +231,35 @@ export async function createForest(host, data, label, lost, signal, { select, in
           Math.abs(controls.getPolarAngle() - initial.tilt) > 1e-5 ||
           Math.abs(controls.getAzimuthalAngle() - initial.azimuth) > 1e-5),
     )
-    for (const { mesh } of levels) mesh.visible = stacked
-    if (stacked) {
-      bare.visible = floor.visible = crowns.visible = lower.visible = false
-      separate(ease((progress - liftStart) / (2 - liftStart)))
-      view.render()
-    } else {
-      // Sweep to bare ground before lifting the height grid from the terrain.
-      // Recolour the same vertices under the upright tree instances. There
-      // is no second camera, duplicate raster or translucent overlap.
-      const tint = 1 - ease(progress / 0.48)
-      terrainLayer.seek(0, palette, tint)
-      planContours.uniforms.amount.value = tint
-      floor.material = palette === levels[2].colors && tint > 0 ? planContours : imagery
-      const reveal = ease((progress - mapEnd) / (0.5 - mapEnd))
-      const sweep = ease((progress - 1.06) / (liftStart - 1.06))
-      // When comparing tall crowns, clear the right side before switching its material.
-      const right = peaksOnly && sweep < 0.4
-      let percent = 100 + (split - 100) * reveal
-      if (peaksOnly) percent += (100 - percent) * ease(sweep / 0.4)
-      percent *= 1 - (peaksOnly ? ease((sweep - 0.4) / 0.6) : sweep)
-      view.renderComparison(percent, (side) => {
-        const left = side === 'left'
-        bare.visible = !(left || right)
-        floor.visible = !bare.visible
-        crowns.visible = floor.visible && progress > 0
-        lower.visible = left && progress > 0
-      })
-    }
+    // Both halves share one ground mesh throughout. As the crowns give
+    // way to the measured surface, the forest floor takes on the contours
+    // already visible on the other side. Keep the reader's split in place.
+    const gap = (stackSpacing * lift.separation) / Math.sin(stackTilt)
+    const [surface, height, terrain] = levels
+    floor.position.y = crowns.position.y = lower.position.y = -gap
+    surface.mesh.position.y = gap
+    surface.seek(lift.separation)
+    height.seek(lift.separation)
+    fade(surface.mesh, lift.canopy)
+    fade(height.mesh, lift.height)
+    const foliageOpacity = progress > 0 ? lift.comparison : 0
+    fade(crowns, foliageOpacity)
+    fade(lower, foliageOpacity)
+    const tint = 1 - ease(progress / 0.48)
+    terrainLayer.seek(0, palette, tint)
+    const lines = palette === terrain.colors ? Math.max(tint, lift.canopy) : lift.canopy
+    planContours.uniforms.amount.value = lines
+    const reveal = ease((progress - mapEnd) / (0.5 - mapEnd))
+    const percent = lift.canopy === 1 ? 100 : 100 + (split - 100) * reveal
+    view.renderComparison(percent, (side) => {
+      const left = side === 'left'
+      const forestSide = left || peaksOnly
+      floor.material = !forestSide || lines === 1 ? contours : lines ? planContours : imagery
+      crowns.visible = forestSide && foliageOpacity > 0
+      lower.visible = left && foliageOpacity > 0
+    })
     markers.forEach((dot, i) => {
-      dot.hidden = progress < sampleStart || !selected
+      dot.hidden = !lift.labels || !selected
       if (dot.hidden) return
       const [x, z] = selected
       const { mesh } = levels[i]
@@ -260,6 +273,7 @@ export async function createForest(host, data, label, lost, signal, { select, in
   function seek(value, force = false) {
     if (progress === value && !force) return
     progress = value
+    lift = layerTransition(value)
     if (!width || value < 0) return
     interactions()
     const fit = value === 0 ? overhead.zoom : value === 1 ? home.zoom : null
@@ -276,7 +290,7 @@ export async function createForest(host, data, label, lost, signal, { select, in
     view.resize(w, h, contours.uniforms.ratio.value)
     view.setPlan(false)
     const fit =
-      view.frame(bare.geometry, {
+      view.frame(floor.geometry, {
         width: comparison.clientWidth,
         height: comparison.clientHeight,
         offset: new Vector3(410, 575, 710),
@@ -332,7 +346,7 @@ export async function createForest(host, data, label, lost, signal, { select, in
       if (hit) inspect([Math.floor(hit.x), Math.floor(hit.z)])
       return
     }
-    if (progress < sampleStart) return
+    if (!lift.labels) return
     for (const { mesh } of levels) {
       const hit = view.pick(mesh, event.offsetX, event.offsetY)
       if (!hit) continue

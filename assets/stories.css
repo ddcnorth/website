@@ -649,11 +649,14 @@ body:has(.chapter.expanded) { overflow: hidden; }
 .relief:not([data-plan]) > .map-caption { display: none; }
 .live-3d:not([data-comparing]) .ground-forest,
 .live-3d:not([data-sampling]) .ground-layers { visibility: hidden; }
+.live-3d .ground-forest { opacity: var(--comparison-opacity, 1); }
+.live-3d .ground-layers { opacity: var(--reading-opacity, 1); }
 .live-3d:not(.wildfire, .timber):not([data-comparing]):not([data-plan]) > .map-tools button:not(:first-child) { display: none; }
 .live-3d :is(.ground-forest, .ground-layers) { pointer-events: none; }
 .live-3d .reveal { background: transparent; }
 .live-3d .art-bar button, .live-3d .surface-labels button { pointer-events: auto; }
-.relief[data-view="layers"] .forest-scene canvas { cursor: crosshair; }
+.relief[data-view="layers"] .forest-scene canvas { cursor: default; }
+.relief[data-sampling] .forest-scene canvas { cursor: crosshair; }
 .chapter-copy .story-beat { margin-top: 32px; }
 .story-beat h3 { font-size: clamp(1.45rem, 2.3vw, 2rem); margin-bottom: 14px; }
 @media screen {

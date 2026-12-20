@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { examples, formatReadings, sampleAt, surfaces } from './stories/surface-grid.mjs';
-import { viewAt } from './stories/ground-scroll.mjs';
+import { layerTransition, viewAt } from './stories/ground-scroll.mjs';
 import { layout, variants } from './stories/crown-layout.mjs';
 import { timberPlots } from './stories/timber-plots.mjs';
 import { palette, readScan, landscapeScan, gap, extent, size as gapSize } from './stories/fire-scan.mjs';
@@ -225,6 +225,25 @@ data.trees.forEach(({xy:[x,y],height,area}, i) => {
 });
 
 assert.deepEqual([0, 1, 2].map(viewAt), ['map', 'forest', 'layers']);
+// Both ends must be reachable directly, including in reduced motion.
+const closed = { comparison: 1, canopy: 0, height: 0, separation: 0, labels: 0 };
+assert.deepEqual(layerTransition(0), closed);
+assert.deepEqual(layerTransition(1), closed);
+assert.deepEqual(layerTransition(2), { comparison: 0, canopy: 1, height: 1, separation: 1, labels: 1 });
+// The canopy must already be emerging as the divider disappears. A bare
+// terrain-only frame here used to flash between comparison and layers.
+let last = closed;
+for (let step = 1; step <= 1000; step++) {
+  const frame = layerTransition(1 + step / 1000);
+  assert(frame.comparison > 0 || frame.canopy > 0);
+  assert(frame.canopy >= frame.height && frame.height >= frame.labels);
+  assert(!frame.labels || frame.separation > 0.6);
+  for (const key of Object.keys(frame)) {
+    const delta = (frame[key] - last[key]) * (key === 'comparison' ? -1 : 1);
+    assert(delta >= 0 && delta < 0.01, `Discontinuous ${key} at step ${step}`);
+  }
+  last = frame;
+}
 assert(data.contours.length > 0 && data.contours.every(line => line.startsWith('M') && !line.includes('NaN')));
 const plan = readFileSync(folder + 'plan.rgb');
 assert.equal(plan.length, size * size * 3);
