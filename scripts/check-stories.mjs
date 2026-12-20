@@ -2,6 +2,7 @@ import {storyText, readStoryLanguages} from './stories/language.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { examples, formatReadings, sampleAt, surfaces } from './stories/surface-grid.mjs';
 import { viewAt } from './stories/ground-scroll.mjs';
 import { rate, band, bandLabel, scales } from './stories/metrics.mjs';
 
@@ -43,6 +44,11 @@ for (const lang of ['en', 'fr']) {
   const pkg = json(base + `forest-inventory/forest-inventory-${lang}.json`);
   assert.equal(pkg.workspace.schema, 'story-map-v1');
   assert.equal(pkg.scenes.length, 5);
+  assert.doesNotMatch(article + JSON.stringify(pkg), /\{\{/);
+  for (const [name, value] of Object.entries(formatReadings(data.samples[0], lang))) {
+    assert(article.includes(`<strong data-reading="${name}">${value}</strong>`));
+    assert(pkg.scenes[0].paragraphs[1].includes(value));
+  }
   assert(directory.includes(pkg.title));
   for (const scene of pkg.scenes) {
     assert(article.includes(scene.title));
@@ -118,7 +124,11 @@ for (const cell of data.cells) {
 }
 
 // The stack, single-layer maps and first narrative example share one survey.
-const { examples, sampleAt, surfaces } = await import('./stories/surface-grid.mjs');
+// A point outside the four presets exercises the same centimetre calculation.
+const selected = sampleAt(ground, canopy, 274 * size + 211);
+assert.deepEqual(formatReadings(selected, 'en'), { surface: '974.97 m', height: '22.30 m', ground: '952.67 m' });
+assert.deepEqual(formatReadings(selected, 'fr'), { surface: '974,97 m', height: '22,30 m', ground: '952,67 m' });
+assert.equal(formatReadings({ ...selected, height: 0 }, 'fr').height, '0,00 m');
 const heights = readFileSync(folder+'height.bin');
 assert.equal(heights.length, 2*size*size);
 for (let i=0;i<size*size;i++) {

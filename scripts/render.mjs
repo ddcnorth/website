@@ -1,3 +1,4 @@
+import { formatReadings } from './stories/surface-grid.mjs';
 import {storyText, readStoryLanguages} from './stories/language.mjs';
 import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -72,6 +73,10 @@ async function loadStory(name, lang) {
     const titles = scene.media.stepTitles;
     if (titles && (!scene.media.compare || titles.length !== 2 || scene.paragraphs?.length !== 2)) {
       throw new Error(`Expected two titled comparison paragraphs in ${slug}/${scene.id}`);
+    }
+    if (titles && scene.paragraphs.some(text => text.includes('{{'))) {
+      const { samples } = JSON.parse(await readFile(`assets/stories/${slug}/survey.json`, 'utf8'));
+      scene.media.readings = formatReadings(samples[0], lang);
     }
     if (scene.media.alternate) {
       if (!scene.media.compare || !scene.media.alternateLabel) throw new Error('Incomplete comparison in ' + slug);

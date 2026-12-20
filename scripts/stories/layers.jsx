@@ -1,5 +1,13 @@
-import { useState, useEffect } from 'preact/hooks'
-import { surfaces, examples, level, projectSample, stackWidth, stackSpacing } from './surface-grid.mjs'
+import { useState, useLayoutEffect, useMemo, useRef } from 'preact/hooks'
+import {
+  surfaces,
+  formatReadings,
+  examples,
+  level,
+  projectSample,
+  stackWidth,
+  stackSpacing,
+} from './surface-grid.mjs'
 
 const fr = document.documentElement.lang === 'fr'
 const t = (en, french) => (fr ? french : en)
@@ -8,10 +16,6 @@ export const names = {
   height: t('Canopy height', 'Hauteur de la canopée'),
   ground: t('Ground elevation', 'Altitude du sol'),
 }
-const metres = new Intl.NumberFormat(fr ? 'fr-CA' : 'en-CA', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
 
 // Locate the example on the static render using the same metre projection.
 function marker(name, point, value, n) {
@@ -24,7 +28,8 @@ function marker(name, point, value, n) {
 export function Layers({ data, viewer, open, point, select, pending }) {
   const index = examples.findIndex(([x, y]) => point[0] === x && point[1] === y)
   const [result, update] = useState(null)
-  useEffect(() => {
+  const stage = useRef(null)
+  useLayoutEffect(() => {
     if (viewer?.mark) {
       update({ point, values: viewer.mark(point) })
       return
@@ -50,16 +55,22 @@ export function Layers({ data, viewer, open, point, select, pending }) {
     return () => abort.abort()
   }, [viewer, point, index, data, pending])
   const values = index >= 0 ? data.samples[index] : result?.point === point ? result.values : null
-  const sample = point
-  const reading = (name) => (values ? metres.format(values[name] / 100) + ' m' : '—')
+  const readings = useMemo(() => formatReadings(values, fr ? 'fr' : 'en'), [values])
+  // The server-rendered narrative sits outside the interactive figure.
+  useLayoutEffect(() => {
+    const chapter = stage.current.closest('.chapter')
+    for (const field of chapter.querySelectorAll('[data-reading]')) {
+      field.textContent = readings[field.dataset.reading]
+    }
+  }, [readings])
   return (
     <>
-      <div class="surface-stage">
+      <div class="surface-stage" ref={stage} style={{ '--layer-ratio': stackSpacing / stackWidth }}>
         <div class="surface-labels" aria-live="polite" aria-atomic="true">
           {surfaces.map((name) => (
             <button key={name} onClick={() => open(name)} title={t('Open map', 'Ouvrir la carte')}>
               <span>{names[name]}</span>
-              <strong>{reading(name)}</strong>
+              <strong>{readings[name]}</strong>
             </button>
           ))}
         </div>
@@ -76,7 +87,7 @@ export function Layers({ data, viewer, open, point, select, pending }) {
                     <i
                       class="sample-marker"
                       aria-hidden="true"
-                      style={marker(name, sample, values[name], data.size)}
+                      style={marker(name, point, values[name], data.size)}
                     />
                   )}
                 </div>

@@ -7,7 +7,6 @@ import { groundTrack, viewAt } from './ground-scroll.mjs'
 import { examples } from './surface-grid.mjs'
 import { MapTools, SurveyMap, useExpanded } from './map'
 import { MapSwipe } from '@pgmaps/geo-toolkit/ui/map-swipe'
-import { RendererChoiceField, useStoredEnginePreference } from '@pgmaps/geo-toolkit/ui/renderer-choice'
 import { rendererOrder } from '@pgmaps/geo-toolkit/rendererPreference'
 
 const fr = document.documentElement.lang === 'fr'
@@ -43,7 +42,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
   const [moved, setMoved] = useState(false)
   const bar = zoom ? scaleBarFor(1 / zoom, 80) : null
   const track = useRef(null)
-  const wasGuided = useRef(false)
+  const restored = useRef(null)
   const progress = useRef(1)
   const current = useRef(null)
   const expand = useExpanded(ref)
@@ -52,14 +51,13 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
   const [mode, show] = useState('forest')
   const [mapLayer, setMapLayer] = useState('map')
   const [point, select] = useState(examples[0])
-  const [preference, choose] = useStoredEnginePreference('ddc-forest-renderer', engines)
   const [viewer, setViewer] = useState(null)
   const [failed, setFailed] = useState(false)
   const [position, setPosition] = useState(50)
   const [near, setNear] = useState(false)
   const [reduced, reduce] = useState(motion.matches)
-  const webgl = !!window.WebGL2RenderingContext && rendererOrder(engines, preference).length > 0
-  const guided = steps && webgl && !failed && !reduced
+  const webgl = !!window.WebGL2RenderingContext && rendererOrder(engines, 'auto').length > 0
+  const animate = webgl && !failed && !reduced
   const live = near && !!data && webgl
   const map = mode === 'map'
   const layers = mode === 'layers'
@@ -92,7 +90,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
     const chapter = ref.current.closest('.chapter')
     if (location.hash !== '#' + chapter.id) history.replaceState(history.state, '', '#' + chapter.id)
     const target = views.indexOf(next)
-    if (track.current) track.current.go(target)
+    if (track.current) track.current.go(target, motion.matches || !current.current ? 'instant' : 'smooth')
     else seek(target)
   }
   useEffect(() => {
@@ -128,19 +126,20 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
     const stored = data.reading.mode ?? (requested === '3d' ? 'forest' : requested)
     const index = views.indexOf(stored)
     const chapter = ref.current.closest('.chapter')
-    const leaving = wasGuided.current && !guided
-    wasGuided.current = guided
-    if (!guided) {
-      // When compact controls replace the scroll sequence, keep this chapter on screen.
-      if (leaving && location.hash === '#' + chapter.id)
-        chapter.scrollIntoView({ block: 'start', behavior: 'instant' })
-      seek(index < 0 ? (steps ? 0 : 1) : index)
+    if (!steps) {
+      seek(index < 0 ? 1 : index)
       return
     }
-    const path = bindStoryScroll(groundTrack(ref.current, seek))
+    // Static and reduced-motion readers follow the same text stops, with
+    // discrete changes. A renderer change must not move the reader.
+    const initial = restored.current !== data
+    restored.current = data
+    const path = bindStoryScroll(
+      groundTrack(ref.current, (value) => seek(animate ? value : Math.round(value))),
+    )
     track.current = path
     function restore() {
-      if (location.hash === '#' + chapter.id && index >= 0) path.go(index, 'instant')
+      if (initial && location.hash === '#' + chapter.id && index >= 0) path.go(index, 'instant')
       else path.follow()
     }
     // Let the browser resolve the initial chapter fragment before a deep link.
@@ -151,7 +150,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
       path.dispose()
       track.current = null
     }
-  }, [data, guided])
+  }, [data, steps, animate])
   useEffect(() => {
     if (!live) return
     const abort = new AbortController()
@@ -202,21 +201,22 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
     viewer?.compare(position, switched, expand.expanded)
   }, [viewer, position, switched, expand.expanded])
 
+  function caption(interactive) {
+    return (
+      <div class="map-caption">
+        <strong>{names[mapLayer] || left}</strong>
+        {interactive && (
+          <span>{t('Pick a point to see its layers', 'Choisir un point pour voir ses couches')}</span>
+        )}
+        {mapLayer !== 'map' && (
+          <button onClick={() => setMapLayer('map')}>{t('Show canopy', 'Voir la canopée')}</button>
+        )}
+      </div>
+    )
+  }
+
   return (
-    <div ref={ref} data-view={mode} class={'relief' + (guided ? ' guided' : '') + (viewer ? ' live-3d' : '')}>
-      {data && (
-        <div class="map-mode" role="group" aria-label={t('Survey view', 'Vue du relevé')}>
-          <button aria-pressed={map} onClick={() => change('map')}>
-            {t('Map', 'Carte')}
-          </button>
-          <button aria-pressed={mode === 'forest'} onClick={() => change('forest')}>
-            3D
-          </button>
-          <button aria-pressed={layers} onClick={() => change('layers')}>
-            {t('Layers', 'Couches')}
-          </button>
-        </div>
-      )}
+    <div ref={ref} data-view={mode} class={'relief' + (steps ? ' guided' : '') + (viewer ? ' live-3d' : '')}>
       {data && map && !viewer && webgl && !failed && (
         <div class="plan-placeholder">
           <img src={planImage} alt={names[mapLayer] || left} />
@@ -240,14 +240,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
                     <img src={planImage} alt={names[mapLayer] || left} />
                   </div>
                 )}
-                <div class="map-caption">
-                  <strong>{names[mapLayer] || left}</strong>
-                  {ready && (
-                    <span>
-                      {t('Pick a point to see its layers', 'Choisir un point pour voir ses couches')}
-                    </span>
-                  )}
-                </div>
+                {caption(ready)}
               </>
             )}
           </SurveyMap>
@@ -264,10 +257,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
               <ScaleMark bar={bar} />
             </span>
           )}
-          <div class="map-caption">
-            <strong>{names[mapLayer] || left}</strong>
-            <span>{t('Pick a point to see its layers', 'Choisir un point pour voir ses couches')}</span>
-          </div>
+          {caption(true)}
         </>
       )}
       {(!map || viewer) && (
@@ -310,20 +300,6 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
             open={change}
           />
         </div>
-      )}
-      {data && !map && (
-        <RendererChoiceField
-          className="forest-engine"
-          value={preference}
-          onChange={choose}
-          label={t('View', 'Vue')}
-          automaticLabel={t('Automatic', 'Automatique')}
-          engines={[{ id: engines[0], label: t('Interactive 3D', '3D interactive') }]}
-          ownLabel={t('Static', 'Statique')}
-          note={
-            failed ? t('3D unavailable. Showing images.', '3D indisponible. Images affichées.') : undefined
-          }
-        />
       )}
     </div>
   )
