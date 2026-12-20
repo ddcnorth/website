@@ -24,10 +24,12 @@
 .copy-email:hover { background: color-mix(in srgb, var(--ddc-colour-ice) 15%, transparent); }
 .copy-email:not(.copied) .check, .copy-email.copied .icon:not(.check) { display: none; }
 .copy-status:not(.sr-only) { font-size: var(--ddc-text-sm); margin-top: 6px; }
+.site-footer {
+  border-top: 1px solid color-mix(in srgb, var(--ddc-colour-ice) 36%, transparent);
+}
 .footer-bar {
   min-height: 108px;
   padding-block: var(--ddc-space-24);
-  border-top: 1px solid color-mix(in srgb, var(--ddc-colour-ice) 36%, transparent);
   display: flex;
   align-items: center;
   gap: var(--ddc-space-32);
