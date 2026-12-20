@@ -41,7 +41,7 @@ export function renderPage(lang, copy, headerLogo, assets, page = {}) {
   <link rel="stylesheet" href="${root}assets/foundations.css">
   <link rel="stylesheet" href="${root}${assets.site}">
   <link rel="stylesheet" href="${root}assets/header.css">
-  <link rel="stylesheet" href="${root}assets/footer.css">
+  <link rel="stylesheet" href="${root}${assets.footer}">
   <script src="${root}assets/config.js" defer></script>
   <script src="${root}${assets.header}" defer></script>
   <script src="${root}${assets.behavior}" defer></script>

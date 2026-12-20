@@ -4,6 +4,7 @@ import { gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 import { createCanvas } from '@napi-rs/canvas'
 import proj4 from 'proj4'
+import { isolatedReturns } from './isolated-returns.mjs'
 import { heightColor, readScan, size, gap, landscapeScan } from './fire-scan.mjs'
 
 const input = process.argv[2] || '../../../PGMaps/public/data/lidar/plumas'
@@ -39,12 +40,20 @@ const pixels = 800
 const composite = createCanvas(pixels, pixels)
 const ctx = composite.getContext('2d')
 const detail = {}
+const hidden = {}
 for (const [i, scan] of scans.entries()) {
   const year = i ? 2021 : 2018
   assert(scan.days.every((day) => day.startsWith(String(year))))
   const { maxima, points } = readScan(readFileSync(folder + `fire-scan-${year}.bin`))
   detail[year] = { returns: points.length, tall: maxima.filter((cm) => cm >= 1000).length }
   const area = landscapeScan(readFileSync(folder + `fire-landscape-${year}.bin`))
+  // Save sparse indices so the reader never runs a neighbourhood search.
+  const landscape = isolatedReturns(area.each)
+  const plot = isolatedReturns((visit) => {
+    for (const { x, y, z, height } of points) visit(x, y, z, height)
+  })
+  hidden[year] = { landscape, plot }
+  const omit = new Set(landscape)
   const plan = createCanvas(pixels, pixels)
   const brush = plan.getContext('2d')
   brush.scale(pixels / n, pixels / n)
@@ -55,7 +64,10 @@ for (const [i, scan] of scans.entries()) {
       brush.fillRect(x, n - 1 - y, 1, 1)
     }
   const bands = Array.from({ length: 301 }, () => [])
-  area.each((x, y, z, h) => bands[Math.min(300, Math.round(h * 10))].push(x, n - y))
+  let index = 0
+  area.each((x, y, z, h) => {
+    if (!omit.has(index++)) bands[Math.min(300, Math.round(h * 10))].push(x, n - y)
+  })
   bands.forEach((points, j) => {
     brush.fillStyle = `rgb(${heightColor(j / 10, true).join(',')})`
     for (let i = 0; i < points.length; i += 2)
@@ -73,12 +85,21 @@ for (const [i, scan] of scans.entries()) {
   const image = createCanvas(pixels, pixels)
   const map = image.getContext('2d')
   map.scale(pixels / size, pixels / size)
+  // The colour beneath the visible dots follows the same mask. Project
+  // polygons and reported areas still use every measured maximum.
+  const hide = new Set(plot)
+  const visible = points.filter((_, i) => !hide.has(i))
+  const displayHeight = new Float32Array(size * size)
+  for (const { x, y, height } of visible) {
+    const cell = Math.floor(y) * size + Math.floor(x)
+    displayHeight[cell] = Math.max(displayHeight[cell], height)
+  }
   const features = Array.from(maxima, (cm, k) => {
     const x = k % size,
       y = Math.floor(k / size)
     const world = (n / 2 + south + y) * n + n / 2 + west + x
     assert.equal(cm, canopy[i].readInt16LE(2 * world))
-    map.fillStyle = `rgb(${heightColor(cm / 100).join(',')})`
+    map.fillStyle = `rgb(${heightColor(displayHeight[k]).join(',')})`
     map.fillRect(x, size - 1 - y, 1, 1)
     const ring = [
       [0, 0],
@@ -96,7 +117,7 @@ for (const [i, scan] of scans.entries()) {
     }
   })
   save(`fire-heights-${year}.geojson`, JSON.stringify({ type: 'FeatureCollection', features }))
-  for (const { x, y, height } of points.sort((a, b) => a.height - b.height)) {
+  for (const { x, y, height } of visible.sort((a, b) => a.height - b.height)) {
     map.fillStyle = `rgb(${heightColor(height).join(',')})`
     map.beginPath()
     map.arc(x, size - y, 0.13, 0, Math.PI * 2)
@@ -171,5 +192,6 @@ for (let k = 0; k < n * n; k++) {
     b = canopy[1].readInt16LE(k * 2)
   if (a >= 1000 && b >= 0 && b < 200) summary.drop++
 }
+writeFileSync('wildfire-display.json', JSON.stringify(hidden) + '\n')
 writeFileSync('wildfire-summary.json', JSON.stringify(summary, null, 2) + '\n')
 console.log(centre, summary)

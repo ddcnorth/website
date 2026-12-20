@@ -16,6 +16,7 @@ async function versionedAsset(name) {
 }
 const assets = {
   site: await versionedAsset('assets/site.css'),
+  footer: await versionedAsset('assets/footer.css'),
   header: await versionedAsset('assets/header.js'),
   behavior: await versionedAsset('assets/site.js'),
   globe: await versionedAsset('assets/globe.js'),

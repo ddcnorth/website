@@ -7,6 +7,7 @@ import { viewAt } from './stories/ground-scroll.mjs';
 import { layout, variants } from './stories/crown-layout.mjs';
 import { timberPlots } from './stories/timber-plots.mjs';
 import { palette, readScan, landscapeScan, gap, extent, size as gapSize } from './stories/fire-scan.mjs';
+import { isolatedReturns } from './stories/isolated-returns.mjs';
 import { rate, bandLabel, scales } from './stories/metrics.mjs';
 
 const read = file => readFileSync(file, 'utf8');
@@ -23,6 +24,11 @@ assert.deepEqual(stats, {
   before: 14829, after: 13411, paired: 39997, drop: 1538,
   detail: {2018: {returns: 9920, tall: 90}, 2021: {returns: 18810, tall: 19}},
 });
+const display = json('scripts/stories/wildfire-display.json');
+// Near-ground points remain. Even a nearby pair high above a dense group
+// must be isolated in XYZ, and points across a bin boundary can support it.
+const sample = [[0,0,0,0], [1.9,0,5,5], [2.1,0,5,5], [2,1,5,5], [2,0,6,6], [2,0,60,60], [2,0,61,61]];
+assert.deepEqual(isolatedReturns(visit => sample.forEach(p => visit(...p))), [5,6]);
 const scans = [2018, 2021].map(year => {
   const file = folder + 'fire-heights-' + year;
   const scan = readScan(readFileSync(folder + 'fire-scan-' + year + '.bin'));
@@ -30,6 +36,10 @@ const scans = [2018, 2021].map(year => {
   const landscape = landscapeScan(readFileSync(overview + '.bin'));
   assert.equal(landscape.count, year === 2018 ? 339346 : 363462);
   assert.equal(readFileSync(overview+'.webp').toString('ascii',8,12), 'WEBP');
+  assert.deepEqual(isolatedReturns(landscape.each), display[year].landscape);
+  assert.deepEqual(isolatedReturns(visit => {
+    for (const {x, y, z, height} of scan.points) visit(x, y, z, height);
+  }), display[year].plot);
   assert.equal(landscape.rgb.length, (extent + 1) ** 2 * 3);
   landscape.each((x, y, z, h) => {
     assert(x >= 0 && x <= extent && y >= 0 && y <= extent && h >= .5 && h <= 75);
@@ -140,14 +150,16 @@ for (const lang of ['en', 'fr']) {
     assert(cells.every(f => grid.category.colors[f.properties.band] === palette[Math.min(3, Math.floor(f.properties.cm / 1000))]));
     assert(chapter.paragraphs[0].includes(stats.detail[year].tall+' m²'));
   }
-  assert(chapter.text.includes(tallPatch.length+' m²'));
+  assert(chapter.paragraphs[0].includes(tallPatch.length+' m²'));
+  const fireHtml = article.split('id="search-title"')[1].split('</section>')[0];
+  assert.equal(fireHtml.match(/class="story-beat"/g)?.length, 1);
   assert.doesNotMatch(JSON.stringify(chapter), /crowns-|wildfire-trees|360 trees|337 arbres/);
   const fireLayer = pkg.workspace.layers.find(layer => layer.id === 'wildfire');
   assert(fire.every(f => fireLayer.category.colors[f.properties.change]));
   assert(article.includes('data-panel="wildfire"'));
   for (const n of [stats.before, stats.after]) {
     const percent = (100*n/stats.paired).toFixed(1);
-    assert(chapter.paragraphs[0].includes(lang === 'en' ? percent : percent.replace('.',',')));
+    assert(chapter.text.includes(lang === 'en' ? percent : percent.replace('.',',')));
   }
   assert.doesNotMatch(article + JSON.stringify(pkg), /\{\{/);
   for (const [name, value] of Object.entries(formatReadings(data.samples[0], lang))) {
@@ -173,7 +185,7 @@ for (const lang of ['en', 'fr']) {
   assert.match(article, /data-alternate="[^"]+peaks\.webp"/);
   assert(article.includes('class="chapter-language"'));
   assert.doesNotMatch(article, /class="project-import"|<a[^>]+download[^>]+\.json/);
-  assert.equal(article.match(/class="story-beat"/g).length, 3);
+  assert.equal(article.match(/class="story-beat"/g).length, 4);
   for (const layer of pkg.workspace.layers) {
     const features = json(folder + layer.data.split('/').pop()).features;
     assert(features.every(f => f.properties[layer.labelProperty]));

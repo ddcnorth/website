@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'preact/hooks'
+import { bindStoryScroll } from '@pgmaps/geo-toolkit/stories/scrollTrack'
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import { loadScene } from './compare'
 
 export function useScene(name, root, host, data, label) {
@@ -37,4 +38,47 @@ export function useScene(name, root, host, data, label) {
     }
   }, [data, name, label])
   return { viewer, moved }
+}
+
+// The map is sticky below the same chapter bar on phones and desktops.
+// Hold both endpoints while the corresponding paragraph is being read.
+function panelTrack(root, update) {
+  const chapter = root.closest('.chapter')
+  const copy = chapter.querySelector('.chapter-copy')
+  const nav = document.querySelector('.chapters')
+  return {
+    observe: [chapter, copy, nav],
+    measure() {
+      const rect = chapter.getBoundingClientRect()
+      const start = scrollY + rect.top - nav.offsetHeight
+      return [start, start + Math.max(1, rect.height - innerHeight + nav.offsetHeight)]
+    },
+    transitions: [[0.1, 0.8]],
+    update,
+  }
+}
+
+// A chapter with two stops uses the same camera track in both directions.
+// Expanded maps remain interactive even when opened partway through a zoom.
+export function usePanelZoom(root, viewer, expanded, data, panel) {
+  const [progress, seek] = useState(0)
+  const [reduce, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const path = bindStoryScroll(panelTrack(root.current, seek))
+    path.follow()
+    const update = () => setReduced(motion.matches)
+    motion.addEventListener('change', update)
+    return () => {
+      motion.removeEventListener('change', update)
+      path.dispose()
+    }
+  }, [])
+  const stage = !viewer || reduce || expanded ? Math.round(progress) : progress
+  useLayoutEffect(() => {
+    viewer?.seek(stage)
+    data.reading[panel] = progress
+  }, [viewer, stage, data, progress, panel])
+  useLayoutEffect(() => viewer?.update(expanded), [viewer, expanded])
+  return stage
 }

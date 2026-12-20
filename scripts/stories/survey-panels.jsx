@@ -1,13 +1,12 @@
-import { bindStoryScroll } from '@pgmaps/geo-toolkit/stories/scrollTrack'
 import { render } from 'preact'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useMemo, useRef, useState } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
 import { Wildfire } from './wildfire'
 import { MapTools, SurveyMap, useExpanded } from './map'
 import { Bars, Compare } from './compare'
 import { MapLegend, MapSteppedLegend } from '@pgmaps/geo-toolkit/ui/map-panels'
-import { timberPlots, timberTrack } from './timber-plots.mjs'
-import { useScene } from './use-scene'
+import { timberPlots } from './timber-plots.mjs'
+import { usePanelZoom, useScene } from './use-scene'
 
 const fr = document.documentElement.lang === 'fr'
 const t = (en, french) => (fr ? french : en)
@@ -114,13 +113,14 @@ function Crowns({ data, plan, chart }) {
   )
 }
 
-function SurveyLegend({ title, unit, colors, ticks }) {
+function SurveyLegend({ title, unit, colors, ticks, defaultCollapsed = false }) {
   const bands = colors.map((color, i) => ({ color, label: ticks[i] }))
   return (
     <MapLegend
       position="bottom-right"
       className="survey-legend"
       collapsible
+      defaultCollapsed={defaultCollapsed}
       title={
         <>
           {title} <span>({unit})</span>
@@ -141,25 +141,7 @@ function Timber({ data, chart }) {
   const host = useRef(null)
   const expand = useExpanded(root)
   const { viewer, moved } = useScene('createTimber', root, host, data, timberLabel)
-  const [progress, seek] = useState(0)
-  const [reduce, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-  useEffect(() => {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const path = bindStoryScroll(timberTrack(root.current, seek))
-    path.follow()
-    const update = () => setReduced(motion.matches)
-    motion.addEventListener('change', update)
-    return () => {
-      motion.removeEventListener('change', update)
-      path.dispose()
-    }
-  }, [])
-  const stage = !viewer || reduce || expand.expanded ? Math.round(progress) : progress
-  useLayoutEffect(() => {
-    viewer?.seek(stage)
-    data.reading.timberProgress = progress
-  }, [viewer, stage, data, progress])
-  useLayoutEffect(() => viewer?.update(expand.expanded), [viewer, expand.expanded])
+  const stage = usePanelZoom(root, viewer, expand.expanded, data, 'timberProgress')
   const stands = stage === 1
   const first = stage === 0
   const mapLabel = t(
@@ -254,7 +236,13 @@ export async function enhanceSurvey(article, reading, cameras) {
     chapter.querySelector('.chapter-copy').append(chart)
     const { panel } = figure.dataset
     if (panel === 'crowns') render(<Crowns data={data} plan={plan} chart={chart} />, host)
-    if (panel === 'wildfire') render(<Wildfire data={data} chart={chart} Legend={SurveyLegend} />, host)
+    if (panel === 'wildfire') {
+      const overview = document.createElement('div')
+      const secondStep = chapter.querySelector('.story-beat')
+      if (!secondStep) return
+      secondStep.before(overview)
+      render(<Wildfire data={data} chart={chart} overview={overview} Legend={SurveyLegend} />, host)
+    }
     if (panel === 'timber') render(<Timber data={data} chart={chart} />, host)
     if (host.childElementCount) figure.replaceChildren(host)
   })

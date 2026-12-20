@@ -324,7 +324,6 @@ body:has(#story-info[open]) { overflow: hidden; }
 }
 .stand-stats strong { margin-right: .6em; }
 .stand-stats > span { grid-column: 1 / -1; font-size: .875rem; color: var(--muted); margin-top: 4px; }
-.relief.wildfire .forest-scene { bottom: 54px; }
 .gap-map {
   position: absolute;
   inset: 0;
@@ -334,40 +333,36 @@ body:has(#story-info[open]) { overflow: hidden; }
   pointer-events: none;
   filter: drop-shadow(0 0 2px #051421);
 }
-.gap-map[hidden] { display:none; }
 .wildfire [role="slider"] span:first-child { box-shadow: 0 0 3px var(--canvas); }
 .wildfire .reveal-key {
-  flex: none;
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+  text-shadow: 0 1px 3px var(--map-panel);
   min-height: 54px;
   margin: 0;
   padding-inline: 14px;
   font-size: clamp(.75rem, 1.1vw, .9rem);
 }
+.wildfire:not(.live-3d) .reveal img { padding: 10px 12px 56px; }
 .wildfire .reveal-key strong:last-child { text-align: right; }
 .wildfire .reveal-key span { display: none; }
-.scene-options {
+.terrain-toggle {
   position: absolute;
   top: 16px;
   left: 16px;
   z-index: 2;
-  display: flex;
-  gap: 2px;
-  padding: 3px;
+  padding: 0 12px;
+  min-height: 40px;
+  font-size: .85rem;
   background: var(--canvas);
+  color: var(--ink);
   border-radius: var(--ddc-radius-control);
   box-shadow: 0 1px 7px #00183324;
 }
-.scene-options button {
-  padding-inline: 10px;
-  min-height: 36px;
-  font-size: .85rem;
-  color: var(--ink);
-  border-radius: calc(var(--ddc-radius-control) - 2px);
-}
-.scene-options button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
+.terrain-toggle[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
 @media (max-width: 800px) {
-  .scene-options { top: 9px; left: 9px; }
-  .scene-options button { padding-inline: 5px; font-size: clamp(.71rem, 3.14vw, .8rem); }
+  .terrain-toggle { top: 9px; left: 9px; min-height: 36px; font-size: .8rem; }
   .wildfire .reveal-key { padding-inline: 9px; font-size: clamp(.7rem, 3.4vw, .75rem); }
 }
 .chapter-list .chapter {
@@ -524,7 +519,13 @@ body:has(#story-info[open]) { overflow: hidden; }
   font-size: .8125rem;
   line-height: 1.3;
 }
-.wildfire .survey-legend { bottom: 60px; width: min(218px, 46%); }
+.wildfire .survey-legend { bottom: 55px; width: min(218px, 46%); }
+/* A plan-view fallback puts the highlighted square in the lower right. */
+.wildfire:not(.live-3d) .survey-legend { left: 12px; right: auto; }
+@media (max-width: 800px), (max-height: 660px) {
+  .wildfire .survey-legend { bottom: 48px; }
+  .wildfire [role="slider"] span:last-child { width: 34px; height: 34px; font-size: 1.1rem; top: 14%; }
+}
 .survey-legend button {
   display: flex;
   align-items: center;
@@ -628,7 +629,7 @@ body:has(.chapter.expanded) { overflow: hidden; }
 @media print {
   .chapter-list .chapter-art { height: 420px; position: static; }
   .chapter-list .chapter-copy { min-height: 0; }
-  .map-tools, .scene-options { display: none; }
+  .map-tools, .terrain-toggle { display: none; }
 }
 
 /* The fixed canvas projects into either layout. Both panels stay measurable
@@ -673,12 +674,12 @@ body:has(.chapter.expanded) { overflow: hidden; }
   .chapter:has(.guided) .story-beat { margin-top: 18svh; }
 }
 @media screen {
-  .chapter:has(.timber.guided) .chapter-copy { padding-block: 26svh 15svh; }
-  .chapter:has(.timber.guided) .story-beat { margin-top: 70svh; }
+  .chapter:has(:is(.timber, .wildfire).guided) .chapter-copy { padding-block: 26svh 15svh; }
+  .chapter:has(:is(.timber, .wildfire).guided) .story-beat { margin-top: 70svh; }
 }
 @media screen and (max-width: 800px) and (min-height: 571px) {
-  .chapter:has(.timber.guided) .chapter-copy { padding-block: 30px 34px; }
-  .chapter:has(.timber.guided) .story-beat { margin-top: 44svh; }
+  .chapter:has(:is(.timber, .wildfire).guided) .chapter-copy { padding-block: 30px 34px; }
+  .chapter:has(:is(.timber, .wildfire).guided) .story-beat { margin-top: 44svh; }
   .relief.timber .forest-scene { inset: 30px 0 70px; }
   .timber .stand-stats { bottom: 12px; }
 }
@@ -688,9 +689,9 @@ body:has(.chapter.expanded) { overflow: hidden; }
 .live-3d [role="slider"] { pointer-events: auto; }
 .live-3d .reveal img { visibility: hidden; }
 .live-3d .reveal [data-testid="map-swipe-right"] { background: transparent; }
-.wildfire .second-flight { display: none; }
+.wildfire :is(.second-flight, .context-flight) { display: none; }
 .wildfire.live-3d .reveal { pointer-events: none; }
-.wildfire.live-3d .second-flight { display: block; position: absolute; inset: 0; width: 100%; height: 100%; background: var(--survey-dots); }
+.wildfire.live-3d :is(.second-flight, .context-flight:not([hidden])) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; background: var(--survey-dots); }
 .story-beat [data-reading] { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .map-caption {
   position: absolute;
