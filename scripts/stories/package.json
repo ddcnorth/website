@@ -9,11 +9,14 @@
   },
   "dependencies": {
     "@napi-rs/canvas": "1.1.1",
+    "clsx": "2.1.1",
     "d3": "7.9.0",
     "esbuild": "0.28.2",
+    "lucide-react": "0.562.0",
     "maplibre-gl": "6.18.0",
     "preact": "10.29.8",
     "proj4": "2.20.9",
+    "tailwind-merge": "2.6.0",
     "three": "0.186.1"
   }
 }

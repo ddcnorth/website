@@ -58,6 +58,7 @@ for (const lang of ['en', 'fr']) {
   assert.match(article, /<nav class="chapters"[\s\S]*?class="info-open"[\s\S]*?<\/nav>/);
   assert.match(article, /data-alternate="[^"]+peaks\.webp"/);
   assert(article.includes('class="chapter-language"'));
+  assert.doesNotMatch(article, /class="project-import"|<a[^>]+download[^>]+\.json/);
   assert.equal(article.match(/class="story-beat"/g).length, 2);
   for (const layer of pkg.workspace.layers) {
     const features = json(folder + layer.data.split('/').pop()).features;

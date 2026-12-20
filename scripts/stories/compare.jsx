@@ -5,7 +5,7 @@ import { scaleBarFor } from '@pgmaps/geo-toolkit/map/map-scale'
 import { bindStoryScroll } from '@pgmaps/geo-toolkit/stories/scrollTrack'
 import { groundTrack, viewAt } from './ground-scroll.mjs'
 import { examples } from './surface-grid.mjs'
-import { Expand, SurveyMap, useExpanded } from './map'
+import { MapTools, SurveyMap, useExpanded } from './map'
 import { MapSwipe } from '@pgmaps/geo-toolkit/ui/map-swipe'
 import { RendererChoiceField, useStoredEnginePreference } from '@pgmaps/geo-toolkit/ui/renderer-choice'
 import { rendererOrder } from '@pgmaps/geo-toolkit/rendererPreference'
@@ -40,6 +40,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
   const ref = useRef(null)
   const host = useRef(null)
   const [zoom, setZoom] = useState(0)
+  const [moved, setMoved] = useState(false)
   const bar = zoom ? scaleBarFor(1 / zoom, 80) : null
   const track = useRef(null)
   const wasGuided = useRef(false)
@@ -170,6 +171,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
         return lib.createForest(host.current, data, image.alt, fail, abort.signal, {
           select,
           onScale: setZoom,
+          onMoved: setMoved,
           inspect(point) {
             select(point)
             change('layers')
@@ -252,6 +254,9 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
         </div>
       )}
       <div class="forest-scene" ref={host} />
+      <span class="keyboard-map" aria-hidden="true">
+        {t('Arrow keys to pan', 'Flèches pour déplacer la carte')}
+      </span>
       {map && viewer && (
         <>
           {bar && (
@@ -266,22 +271,11 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
         </>
       )}
       {(!map || viewer) && (
-        <div class="map-tools">
-          <Expand {...expand} />
-          {viewer && !layers && (
-            <>
-              <button aria-label={t('Zoom in', 'Zoom avant')} onClick={() => viewer.zoom(1.4)}>
-                +
-              </button>
-              <button aria-label={t('Zoom out', 'Zoom arrière')} onClick={() => viewer.zoom(1 / 1.4)}>
-                −
-              </button>
-              <button aria-label={t('Reset view', 'Recentrer')} onClick={viewer.reset}>
-                ↺
-              </button>
-            </>
-          )}
-        </div>
+        <MapTools
+          expand={expand}
+          zoom={viewer && !layers && ((delta) => viewer.zoom(1.4 ** delta))}
+          reset={moved && viewer?.reset}
+        />
       )}
       <div class="ground-forest" inert={mode !== 'forest'}>
         <Compare
