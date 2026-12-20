@@ -9,15 +9,23 @@
   },
   "region": { "en": "Quesnel, BC", "fr": "Quesnel (C.-B.)" },
   "summary": {
-    "en": "A laser survey picked out 1,821 treetops over 10 metres tall in nine hectares of forest. Where should a field crew look for trees the survey may have missed?",
-    "fr": "Un relevé laser a permis de repérer 1 821 cimes à plus de 10 mètres du sol sur neuf hectares de forêt. Où l’équipe de terrain devrait-elle chercher les arbres qui ont pu passer inaperçus ?"
+    "en": "A laser survey picked out 1,821 treetops over 10 metres tall in nine hectares of forest. What can those peaks tell us about the trees below, and what would a crew need to check on the ground?",
+    "fr": "Un relevé laser a permis de repérer 1 821 cimes à plus de 10 mètres du sol sur neuf hectares de forêt. Que révèlent ces cimes sur les arbres et que faut-il vérifier sur le terrain ?"
   },
   "cover": "forest.webp",
   "sourceNote": {
-    "en": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots.",
-    "fr": "Le relevé couvre neuf hectares près de Quesnel sur la tuile 093B096 de LidarBC, acquise en mai 2024. Le relief utilise des mesures de hauteur espacées d’un mètre. Les arbres illustrés reprennent la position, la hauteur et la superficie estimée du houppier de chaque cime détectée au-dessus de 10 mètres. Le feuillage plus bas suit les hauteurs mesurées de plus de 3 mètres à 10 mètres inclusivement. Il peut s’agir de jeunes arbres, d’arbustes ou de branches. Les formes et les couleurs ne permettent pas de distinguer les essences. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes."
+    "en": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire comparison uses a separate four-hectare plot in Plumas National Forest, California. USGS 3DEP flights in July 2018 and November 2021 bracket the July 2021 fire. The view shows 150,000 sampled returns per flight, coloured from USDA aerial photographs taken in 2018 and 2022. Percentages use all 39,997 one-metre squares with data in both flights. Survey density and season also differ. This plot contributes nothing to the inventory totals.",
+    "fr": "Le relevé couvre neuf hectares près de Quesnel sur la tuile 093B096 de LidarBC, acquise en mai 2024. Le relief utilise des mesures de hauteur espacées d’un mètre. Les arbres illustrés reprennent la position, la hauteur et la superficie estimée du houppier de chaque cime détectée au-dessus de 10 mètres. Le feuillage plus bas suit les hauteurs mesurées de plus de 3 mètres à 10 mètres inclusivement. Il peut s’agir de jeunes arbres, d’arbustes ou de branches. Les formes et les couleurs ne permettent pas de distinguer les essences. L’inventaire repose sur 130 placettes de référence en Colombie-Britannique. Les estimations de 30 cellules dépassent la plage de valeurs observées dans ces placettes. La comparaison avant et après le feu porte sur quatre hectares distincts dans la forêt nationale de Plumas, en Californie. Les survols de juillet 2018 et de novembre 2021 du programme 3DEP de l’USGS encadrent le feu de juillet 2021. La vue montre 150 000 retours par survol, colorés à partir de photos aériennes de l’USDA de 2018 et de 2022. Les pourcentages reposent sur les 39 997 carrés d’un mètre de côté couverts par les deux relevés. La densité et la saison des relevés diffèrent aussi. Cette parcelle est exclue des totaux de l’inventaire."
   },
   "links": [
+    {
+      "label": { "en": "USGS 3D Elevation Program", "fr": "Programme 3DEP de l’USGS" },
+      "href": "https://www.usgs.gov/3d-elevation-program"
+    },
+    {
+      "label": { "en": "USDA aerial photography", "fr": "Photographies aériennes de l’USDA" },
+      "href": "https://planetarycomputer.microsoft.com/dataset/naip"
+    },
     {
       "label": { "en": "Contains information licensed under the Open Government Licence – British Columbia", "fr": "Contient des renseignements visés par la Licence du gouvernement ouvert de la Colombie-Britannique" },
       "href": "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
@@ -64,8 +72,8 @@
         "fr": "Chaque point pâle indique une cime à plus de 10 mètres du sol. La plus haute cime s’élève à 38,8 mètres du sol. Son houppier couvre environ 104 mètres carrés."
       },
       "paragraphs": [{
-        "en": "The survey found 1,821 peaks. Two neighbouring crowns can blend into one, and a smaller tree can sit entirely under a larger one. Look at cell H024 along the western edge.",
-        "fr": "Le relevé a permis de repérer 1 821 sommets. Deux houppiers voisins peuvent se confondre et un grand arbre peut en cacher un plus petit. Regardez la cellule H024 en bordure ouest."
+        "en": "In H024, the outlined plot on the western edge, the survey found 19 peaks. A model based on field plots predicts about 28 live stems over 10 metres tall. A smaller tree can disappear under a larger crown.",
+        "fr": "Dans H024, la parcelle délimitée à l’ouest, le relevé montre 19 cimes. Un modèle fondé sur des mesures de terrain prévoit environ 28 tiges vivantes de plus de 10 mètres. Un arbre plus petit peut disparaître sous un grand houppier."
       }],
       "media": {
         "image": "crowns.webp", "panel": "crowns",
@@ -77,31 +85,30 @@
     },
     {
       "id": "search",
-      "label": { "en": "Hidden trees", "fr": "Arbres cachés" },
-      "title": { "en": "A gap in the count", "fr": "Des arbres en moins ?" },
+      "label": { "en": "Wildfire", "fr": "Incendie" },
+      "title": { "en": "What’s still standing after a fire?", "fr": "Que reste-t-il debout après le feu ?" },
       "text": {
-        "en": "In cell H024, we can see 19 peaks. Based on similar plots measured in the field, the model predicts about 28 live stems taller than 10 metres in these 400 square metres.",
-        "fr": "Dans la cellule H024, on distingue 19 cimes. D’après des placettes semblables mesurées sur le terrain, le modèle prévoit environ 28 tiges vivantes de plus de 10 mètres sur ces 400 mètres carrés."
+        "en": "In a different forest, a wildfire swept through these four hectares in July 2021. Compare the green crowns in the 2018 photo with the same hillside in 2022. Even where the green has faded, many trees still stand.",
+        "fr": "Dans une autre forêt, un incendie a traversé ces quatre hectares en juillet 2021. Comparez les cimes vertes de la photo de 2018 au même versant en 2022. Même là où le vert a disparu, de nombreux arbres sont encore debout."
       },
       "paragraphs": [{
-        "en": "A finer search flags eight places to check. A branch can also produce a peak, so these eight stay out of the inventory totals.",
-        "fr": "Une recherche plus fine signale huit endroits à vérifier. Comme une branche peut aussi former un sommet, ces huit indices restent exclus des totaux de l’inventaire."
+        "en": "In 2018, laser pulses hit something at least 10 metres tall in 37.1% of the area. By November 2021, that share was 33.5%. A dead tree can still return a pulse. Height alone can’t tell us which trees survived.",
+        "fr": "En 2018, le laser a détecté des objets à au moins 10 mètres du sol sur 37,1 % de la surface. En novembre 2021, cette part était de 33,5 %. Même un arbre mort peut réfléchir une impulsion. La hauteur seule ne permet pas de savoir quels arbres ont survécu."
       }],
       "media": {
-        "image": "search.webp", "panel": "search",
-        "alt": { "en": "H024 with 19 peaks coloured by height and eight possible additional locations in orange.", "fr": "Cellule H024 avec 19 cimes colorées selon leur hauteur et huit emplacements à vérifier en orange." }
+        "image": "wildfire.webp", "panel": "wildfire",
+        "alt": { "en": "The same hillside in aerial photographs from 2018 on the left and 2022 on the right, before and after a wildfire.", "fr": "Le même versant avant et après un incendie sur les photos aériennes de 2018 à gauche et de 2022 à droite." }
       },
-      "visibleLayerIds": ["survey", "peaks", "candidates"],
-      "highlights": [{ "layerId": "survey", "property": "id", "values": ["H024"], "color": "#cd6448", "dimOpacity": 0.08, "label": "H024" }],
-      "camera": { "center": [-122.8068212, 52.9926832], "zoom": 18.3 }
+      "visibleLayerIds": ["wildfire"],
+      "camera": { "center": [-121.22617224, 39.97050828], "zoom": 16.4 }
     },
     {
       "id": "timber",
       "label": { "en": "Timber", "fr": "Bois" },
       "title": { "en": "How much wood is here?", "fr": "Quel volume de bois ?" },
       "text": {
-        "en": "H024 holds an estimated 264 cubic metres of net timber per hectare. The average across the modelled area is 174. Counting trees alone misses the difference in their size.",
-        "fr": "Le volume net estimé dans H024 atteint 264 mètres cubes par hectare, contre 174 en moyenne pour la zone modélisée. Un simple dénombrement des arbres ne tient pas compte de leur taille."
+        "en": "Back in the nine-hectare inventory, H024 holds an estimated 264 cubic metres of net timber per hectare. The average across the modelled area is 174. Counting trees alone misses the difference in their size.",
+        "fr": "De retour dans les neuf hectares de l’inventaire, on estime le volume net de H024 à 264 mètres cubes par hectare, contre 174 en moyenne pour la zone modélisée. Un simple dénombrement des arbres ne tient pas compte de leur taille."
       },
       "paragraphs": [{
         "en": "Multiply each cell’s rate by its area inside the survey, then add the results. That gives about 1,441 cubic metres across 8.265 of the nine hectares. Grey cells have no estimate.",
@@ -135,8 +142,8 @@
     }
   ],
   "conclusion": {
-    "en": "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and check the eight flagged locations. Those observations can tell us how much the canopy hid.",
-    "fr": "Commencer par H024. Compter les tiges vivantes de plus de 10 mètres, mesurer leur diamètre et vérifier les huit emplacements signalés. Ces observations permettront de savoir ce que cachait la canopée."
+    "en": "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and look for smaller trees hidden beneath the canopy. Those observations can tell us how much the canopy hid.",
+    "fr": "Commencer par H024. Compter les tiges vivantes de plus de 10 mètres, mesurer leur diamètre et chercher les petits arbres cachés sous la canopée. Ces observations permettront de savoir ce que cachait la canopée."
   },
   "project": {
     "owner": "DDC North Inc.",
@@ -155,7 +162,8 @@
     "layers": [
       { "id": "survey", "label": { "en": "Inventory cells", "fr": "Cellules d’inventaire" }, "data": "cells.geojson", "labelProperty": "id", "fillColor": "#288674" },
       { "id": "peaks", "label": { "en": "Peak locations", "fr": "Position des cimes" }, "data": "peaks.geojson", "labelProperty": { "en": "name", "fr": "nameFr" }, "fillColor": "#FFFFFF", "fillOpacity": 1, "lineWidth": 0.45 },
-      { "id": "candidates", "label": { "en": "Locations to check", "fr": "Lieux à vérifier" }, "data": "candidates.geojson", "labelProperty": "name", "fillColor": "#FF8545", "fillOpacity": 1, "lineWidth": 0.6 },
+      { "id": "wildfire", "label": { "en": "Area at least 10 m high · change in percentage points", "fr": "Surface à 10 m ou plus · variation en points de pourcentage" }, "data": "wildfire.geojson", "labelProperty": { "en": "label", "fr": "labelFr" }, "fillColor": "#286254",
+        "category": { "property": "change", "colors": { "Δ < −10": "#ae473b", "−10 ≤ Δ < −2": "#ec9964", "−2 ≤ Δ < 2": "#e4e1ce", "2 ≤ Δ < 10": "#64bca9", "Δ ≥ 10": "#286254" } } },
       { "id": "timber", "label": { "en": "Net timber (m³/ha)", "fr": "Volume net (m³/ha)" }, "data": "cells.geojson", "labelProperty": { "en": "timberLabel", "fr": "timberLabelFr" }, "fillColor": "#389981",
         "category": { "property": "timber", "colors": { "0 – <90": "#183950", "90 – <180": "#266763", "180 – <270": "#389981", "270 – <360": "#99d78f", "≥ 360": "#ffdb80" }, "fallback": "#d7dce1" } },
       { "id": "carbon", "label": { "en": "Carbon at 47% (t C/ha)", "fr": "Carbone à 47 % (t C/ha)" }, "data": "cells.geojson", "labelProperty": { "en": "carbonLabel", "fr": "carbonLabelFr" }, "fillColor": "#4187b2",

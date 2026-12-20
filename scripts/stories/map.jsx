@@ -30,7 +30,7 @@ const locale = fr ? {
 
 // The raster and all vector overlays share one camera. Project the survey's
 // metre grid onto the same three anchors on every frame, including resize.
-function createMap({ Map }, host, data, detail, onPick, onReady, camera, planImage, onMoved) {
+function createMap({ Map }, host, data, onPick, onReady, camera, planImage, onMoved) {
   const container = host.querySelector('.basemap')
   const scale = host.querySelector('.distance')
   const legend = host.querySelector('.survey-legend')
@@ -40,7 +40,7 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
     attributionControl: false, renderWorldCopies: false, cooperativeGestures: true,
     dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0,
     bearingSnap: 0,
-    style: detail ? { version: 8, sources: {}, layers: [] } : {
+    style: {
       version: 8,
       sources: { canopy: { type: 'image', url: new URL(planImage, location.href).href, coordinates: corners } },
       layers: [{ id: 'canopy', type: 'raster', source: 'canopy', paint: { 'raster-fade-duration': 0 } }],
@@ -49,8 +49,6 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
   map.touchZoomRotate.disableRotation()
   map.keyboard.disableRotation()
   const [nw, ne, , sw] = corners
-  const toGeo = ([x,y]) => nw.map((v,i) => v + ((ne[i]-v)*x + (sw[i]-v)*y) / size)
-  const target = detail ? data.plot.ring.map(toGeo) : corners
   let framing = false
   function home() {
     framing = true
@@ -58,7 +56,7 @@ function createMap({ Map }, host, data, detail, onPick, onReady, camera, planIma
     onMoved(false)
     // Keep the whole survey above the overlay at its default zoom.
     if (legend) map.setPadding({bottom: Math.min(legend.offsetHeight + 10, container.clientHeight / 3)})
-    fitMapToPoints(map, target, { minSpan: 0, pad: detail ? .17 : .015, padding: 12, maxZoom: 21, duration: 0 })
+    fitMapToPoints(map, corners, { minSpan: 0, pad: .015, padding: 12, maxZoom: 21, duration: 0 })
     // Keep the survey axes horizontal, including after a reset or resize.
     const a = map.project(nw), b = map.project(ne)
     map.setBearing(map.getBearing() + Math.atan2(b.y-a.y, b.x-a.x) * 180 / Math.PI)
@@ -158,7 +156,7 @@ export function useExpanded(ref) {
 }
 
 // The static SVG remains usable before the module loads and on non-WebGL devices.
-export function SurveyMap({ data, detail = false, view = 'ground', pick, children, legend, expansion, planImage = data.plan }) {
+export function SurveyMap({ data, view = 'ground', pick, children, legend, expansion, planImage = data.plan }) {
   const ref = useRef(null)
   const onPick = useRef(pick)
   onPick.current = pick
@@ -182,7 +180,7 @@ export function SurveyMap({ data, detail = false, view = 'ground', pick, childre
       near = entry.isIntersecting
       if (!near) return dispose()
       loadMap().then(lib => {
-        if (near && !instance.current) instance.current = createMap(lib, host, data, detail, onPick, setReady, camera, planImage, setMoved)
+        if (near && !instance.current) instance.current = createMap(lib, host, data, onPick, setReady, camera, planImage, setMoved)
       }).catch(() => observer.disconnect())
     }, { rootMargin: '40% 0px' })
     observer.observe(host)
@@ -191,7 +189,7 @@ export function SurveyMap({ data, detail = false, view = 'ground', pick, childre
       observer.disconnect()
       dispose()
     }
-  }, [data, detail, planImage])
+  }, [data, planImage])
   useEffect(() => {
     const map = instance.current?.map
     if (!map) return
@@ -210,7 +208,6 @@ export function SurveyMap({ data, detail = false, view = 'ground', pick, childre
       />
       {legend}
       <span class="keyboard-map" aria-hidden="true">{t('Arrow keys to pan','Flèches pour déplacer la carte')}</span>
-      {detail && <span class="keyboard-peaks" aria-hidden="true">{t('Arrow keys for treetops','Flèches pour parcourir les cimes')}</span>}
       <span class="distance" aria-hidden="true" />
       {children(ready)}
     </div>

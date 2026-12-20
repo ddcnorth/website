@@ -1,3 +1,5 @@
+import { terrainGrid, contourMaterial } from './terrain-grid'
+export { createWildfire } from './wildfire-scene'
 import { ease, liftStart, mapEnd } from './ground-scroll.mjs'
 import { MOUSE, TOUCH, TextureLoader, Vector3 } from 'three'
 import { createLocalMesh, createLocalScene, createLocalSurface } from '@pgmaps/geo-toolkit/local-scene'
@@ -18,19 +20,8 @@ import { createVegetationLayer } from '@pgmaps/geo-toolkit/vegetationLayer'
 function unpack(buffer, n, variants) {
   const cells = n * n
   const raw = new DataView(buffer)
-  const xyz = new Float32Array(cells * 3)
-  const triangles = new Uint32Array(6 * (n - 1) ** 2)
   const elevation = (i) => raw.getUint16(i * 2, true) / 100
-  let offset = 0
-  for (let i = 0; i < cells; i++) {
-    const col = i % n,
-      row = Math.floor(i / n)
-    xyz.set([col + 0.5, elevation(i), row + 0.5], i * 3)
-    if (col + 1 < n && row + 1 < n) {
-      triangles.set([i, i + n, i + 1, i + 1, i + n, i + n + 1], offset)
-      offset += 6
-    }
-  }
+  const grid = terrainGrid(n, elevation)
   const points = []
   for (let i = cells * 2; i < buffer.byteLength; i += 10) {
     const at = (j) => raw.getUint16(i + j, true)
@@ -47,7 +38,7 @@ function unpack(buffer, n, variants) {
       variant: at(8) % variants,
     })
   }
-  return { positions: xyz, indices: triangles, points }
+  return { ...grid, points }
 }
 
 async function load(root, name, signal) {
@@ -99,6 +90,13 @@ export async function createForest(host, data, label, lost, signal, { select, in
   const planRGB = new Uint8Array(planColors)
   const terrainLayer = createLocalSurface({ positions, indices, colors: new Uint8Array(forestColors) })
   const floor = add(terrainLayer)
+  const contours = contourMaterial(host, signal, queue, 900, 1, 5)
+  const imagery = floor.material
+  // A separate blend amount lets the contour plan transition into the forest.
+  const planContours = contours.clone()
+  planContours.uniforms = { ...contours.uniforms, amount: { value: 1 } }
+  signal.addEventListener('abort', () => planContours.dispose(), { once: true })
+  bare.material = contours
   let palette = planRGB
   const crowns = add(createVegetationLayer(points.slice(0, data.trees.length), trees, variants))
   const lower = add(createVegetationLayer(points.slice(data.trees.length), cover, variants))
@@ -114,6 +112,7 @@ export async function createForest(host, data, label, lost, signal, { select, in
     const mesh = add(layer)
     // Delay recomputing bounds until a point is picked.
     mesh.frustumCulled = false
+    if (name === 'ground') mesh.material = contours
     return { mesh, colors, seek: layer.seek }
   })
   function separate(amount) {
@@ -209,7 +208,10 @@ export async function createForest(host, data, label, lost, signal, { select, in
       // Sweep to bare ground before lifting the height grid from the terrain.
       // Recolour the same vertices under the upright tree instances. There
       // is no second camera, duplicate raster or translucent overlap.
-      terrainLayer.seek(0, palette, 1 - ease(progress / 0.48))
+      const tint = 1 - ease(progress / 0.48)
+      terrainLayer.seek(0, palette, tint)
+      planContours.uniforms.amount.value = tint
+      floor.material = palette === levels[2].colors && tint > 0 ? planContours : imagery
       const reveal = ease((progress - mapEnd) / (0.5 - mapEnd))
       const sweep = ease((progress - 1.06) / (liftStart - 1.06))
       // When comparing tall crowns, clear the right side before switching its material.
@@ -252,7 +254,8 @@ export async function createForest(host, data, label, lost, signal, { select, in
       h = host.clientHeight
     if (!w || !h) return
     width = w
-    view.resize(w, h, Math.min(devicePixelRatio, 2))
+    contours.uniforms.ratio.value = Math.min(devicePixelRatio, 2)
+    view.resize(w, h, contours.uniforms.ratio.value)
     view.setPlan(false)
     const fit =
       view.frame(bare.geometry, {

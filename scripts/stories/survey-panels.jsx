@@ -1,12 +1,13 @@
 import { render } from 'preact'
 import { useMemo, useState } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
+import { Wildfire } from './wildfire'
 import { SurveyMap } from './map'
 import { Bars, Compare } from './compare'
 import { polygonCentroid, polygonContains } from 'd3'
 import { LegendItem, MapLegend, MapSteppedLegend } from '@pgmaps/geo-toolkit/ui/map-panels'
 import { areaRadiusScale, paletteInterpolator } from '@pgmaps/geo-toolkit/scales'
-import { band, heightColors, rate, scales, symbolSize } from './metrics.mjs'
+import { band, rate, scales, symbolSize } from './metrics.mjs'
 
 const fr = document.documentElement.lang === 'fr'
 const t = (en, french) => (fr ? french : en)
@@ -116,7 +117,7 @@ function Crowns({ data, plan, chart }) {
 const noEstimate = '#d7dce1'
 const missingLabel = t('No estimate', 'Sans estimation')
 
-function SurveyLegend({ title, unit, colors, ticks, cells = false, missing = false, candidates = false }) {
+function SurveyLegend({ title, unit, colors, ticks, cells = false, missing = false }) {
   const bands = colors.map((color, i) => ({ color, label: ticks[i] }))
   return (
     <MapLegend
@@ -138,147 +139,7 @@ function SurveyLegend({ title, unit, colors, ticks, cells = false, missing = fal
       {missing && (
         <LegendItem className="legend-key" color={noEstimate} swatchShape="circle" label={missingLabel} />
       )}
-      {candidates && (
-        <LegendItem
-          className="legend-key legend-checks"
-          color="#fb8549"
-          swatchShape="square"
-          label={t('To check', 'À vérifier')}
-        />
-      )}
     </MapLegend>
-  )
-}
-
-const heightColor = paletteInterpolator({ colors: heightColors })
-function Search({ data, chart }) {
-  const [show, toggle] = useState(data.reading.show ?? false)
-  data.reading.show = show
-  const peaks = useMemo(() => data.trees.filter((tree) => tree.cell === data.focus), [data])
-  const contours = useMemo(() => data.contours.join(' '), [data.contours])
-  const [peak, select] = useState(() => peaks.find((item) => item.id === data.reading.detailPeak))
-  data.reading.detailPeak = peak?.id
-  function pick(x, y) {
-    const distance = (tree) => Math.hypot(tree.xy[0] - x, tree.xy[1] - y)
-    const nearest = peaks.reduce((a, b) => (distance(a) < distance(b) ? a : b))
-    select(distance(nearest) < 1.6 ? nearest : undefined)
-  }
-  return (
-    <>
-      {createPortal(
-        <Bars
-          rows={[
-            { label: t('Visible peaks', 'Cimes visibles'), amount: peaks.length, display: peaks.length },
-            {
-              label: t('Estimated stems over 10 m', 'Tiges estimées de plus de 10 m'),
-              amount: data.plot.stems,
-              display: value(data.plot.stems),
-            },
-          ]}
-          caption={'H024 · 400 m²'}
-        />,
-        chart,
-      )}
-      <SurveyMap
-        view="search"
-        data={data}
-        detail
-        pick={pick}
-        legend={
-          <SurveyLegend
-            colors={heightColors}
-            ticks={[10, 20, 30, '40+']}
-            title={t('Height', 'Hauteur')}
-            unit="m"
-            candidates={show}
-          />
-        }
-      >
-        {(live) => (
-          <div class="plot peak-plot">
-            <svg
-              viewBox={live ? '0 0 300 300' : '-1.85 121.26 30 30'}
-              onClick={(event) => selectPoint(event, pick)}
-              tabIndex={0}
-              onKeyDown={(event) => {
-                if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
-                event.preventDefault()
-                const by = event.key === 'ArrowRight' ? 1 : -1
-                select(peaks[peak ? (peaks.indexOf(peak) + by + peaks.length) % peaks.length : 0])
-              }}
-              role="img"
-              aria-label={t(
-                'Detected peaks by height over ground contours',
-                'Hauteur des cimes détectées sur les courbes de niveau',
-              )}
-            >
-              <rect width="300" height="300" fill="#edf2eb" />
-              <path d={contours} stroke="#a5bcae" stroke-width=".05" fill="none" />
-              <path d={`M${points(data.plot)}Z`} fill="#ffffff88" stroke="#215745" stroke-width=".11" />
-              {peaks.map((tree) => (
-                <circle
-                  key={tree.id}
-                  cx={tree.xy[0]}
-                  cy={tree.xy[1]}
-                  r=".64"
-                  stroke="white"
-                  stroke-width=".09"
-                  fill={heightColor((tree.height - 10) / 30)}
-                />
-              ))}
-              {peak && (
-                <circle
-                  cx={peak.xy[0]}
-                  cy={peak.xy[1]}
-                  r=".78"
-                  stroke="#0b2b4a"
-                  fill="none"
-                  stroke-width=".1"
-                />
-              )}
-              {show &&
-                data.candidates.map(([x, y]) => (
-                  <path
-                    key={x + '-' + y}
-                    d={`M${x} ${y - 0.51}l.51 .51-.51 .51-.51-.51Z`}
-                    fill="#fb8549"
-                    stroke="#652a11"
-                    stroke-width=".075"
-                  />
-                ))}
-            </svg>
-          </div>
-        )}
-      </SurveyMap>
-      <div class="art-bar">
-        <output>
-          <strong>
-            {peaks.length} {t('peaks', 'cimes')}
-          </strong>
-          {show && (
-            <>
-              {' '}
-              · {data.candidates.length} {t('to check', 'à vérifier')}
-            </>
-          )}
-          {peak && (
-            <>
-              <br />
-              {peak.id} · {value(peak.height)} m
-            </>
-          )}
-        </output>
-        <button class="candidate-toggle" aria-pressed={show} onClick={() => toggle(!show)}>
-          {show ? t('Hide locations', 'Masquer les lieux') : t('Show 8 locations', 'Voir les 8 lieux')}
-        </button>
-      </div>
-      <p class="plot-note">
-        {t(
-          'Select a circle for peak height. Orange diamonds need field checks.',
-          'Choisissez un cercle pour lire la hauteur. Les losanges orange restent à vérifier.',
-        )}
-      </p>
-    </>
   )
 }
 
@@ -385,7 +246,7 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
       {(canopy || !cells) && <image href={plan} width="300" height="300" />}
       {!canopy && !cells && (
         <>
-          <rect width="300" height="300" fill="#f1f4ef" fill-opacity=".62" />
+          <rect width="300" height="300" class="map-wash" />
           {data.cells.map(symbol)}
         </>
       )}
@@ -396,7 +257,7 @@ function Inventory({ data, metric, selected, choose, plan, chart }) {
             key={cell.id}
             points={points(cell)}
             fill={cellColor(cell)}
-            stroke="#ffffff90"
+            stroke="var(--cell-edge)"
             stroke-width=".45"
           />
         ))}
@@ -531,7 +392,7 @@ export async function enhanceSurvey(article, scenes, reading, cameras) {
     chapter.querySelector('.chapter-copy').append(chart)
     const { panel } = figure.dataset
     if (panel === 'crowns') render(<Crowns data={data} plan={plan} chart={chart} />, host)
-    if (panel === 'search') render(<Search data={data} chart={chart} />, host)
+    if (panel === 'wildfire') render(<Wildfire data={data} chart={chart} />, host)
     if (panel === 'inventory') {
       inventory.push({ host, metric: scenes[index].visibleLayerIds[0], chart })
       choose(data.cells.find((cell) => cell.id === reading.cell) ?? data.plot)

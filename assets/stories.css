@@ -290,6 +290,41 @@ body:has(#story-info[open]) { overflow: hidden; }
   --story-bar: 60px;
   --story-height: calc(100dvh - var(--story-bar));
   --map-panel: var(--field);
+  --cell-edge: #ffffff90;
+  --wash: #f1f4ef;
+}
+[data-theme="dark"] .story {
+  --wash: var(--canvas);
+  --cell-edge: #0b2b4abf;
+}
+.map-wash { fill: var(--wash); fill-opacity: .62; }
+.relief.wildfire .forest-scene { bottom: 54px; }
+.wildfire [role="slider"] span:first-child { box-shadow: 0 0 3px var(--canvas); }
+.wildfire .reveal-key {
+  flex: none;
+  min-height: 54px;
+  margin: 0;
+  padding-inline: 14px;
+  font-size: clamp(.75rem, 1.1vw, .9rem);
+}
+.wildfire .reveal-key strong:last-child { text-align: right; }
+.wildfire .reveal-key span { display: none; }
+.wildfire .terrain-toggle {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding-inline: 12px;
+  min-height: 42px;
+  font-size: .85rem;
+  background: var(--canvas);
+  color: var(--ink);
+  border-radius: var(--ddc-radius-control);
+  box-shadow: 0 1px 7px #00183324;
+}
+.wildfire .terrain-toggle[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
+@media (max-width: 800px) {
+  .wildfire .terrain-toggle { top: 9px; left: 9px; min-height: 36px; font-size: .8rem; }
+  .wildfire .reveal-key { padding-inline: 9px; }
 }
 .chapter-list .chapter {
   grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
@@ -368,9 +403,8 @@ body:has(#story-info[open]) { overflow: hidden; }
 .mapped .plot, .mapped .reveal { pointer-events: none; }
 /* Show a keyboard cue inside the map without framing the whole viewport. */
 .map-frame .maplibregl-canvas:focus-visible,
-.forest-scene canvas:focus-visible,
-.peak-plot svg:focus-visible { outline: none; }
-.keyboard-map, .keyboard-peaks {
+.forest-scene canvas:focus-visible { outline: none; }
+.keyboard-map {
   display: none;
   position: absolute;
   z-index: 3;
@@ -386,8 +420,7 @@ body:has(#story-info[open]) { overflow: hidden; }
   font-size: .8125rem;
 }
 .basemap:has(canvas:focus-visible) ~ .keyboard-map,
-.forest-scene:has(canvas:focus-visible) ~ .keyboard-map,
-.map-frame:has(.peak-plot svg:focus-visible) .keyboard-peaks { display: block; }
+.forest-scene:has(canvas:focus-visible) ~ .keyboard-map { display: block; }
 .chapter.expanded .maplibregl-canvas-container { touch-action: none; }
 .mapped .reveal [role="slider"] { pointer-events: auto; }
 .mapped .plot svg, .mapped .reveal svg {
@@ -475,7 +508,6 @@ body:has(#story-info[open]) { overflow: hidden; }
 .survey-legend:has(.legend-key) button::before { content: ''; position: absolute; inset: 0 0 auto; height: 36px; }
 .legend-key > div { display: flex; align-items: center; gap: 6px; height: 36px; }
 .legend-key span:first-child { width: 10px; height: 10px; border: 1px solid #68747d; border-radius: 50%; }
-.legend-checks span:first-child { border-color: #652a11; border-radius: 0; transform: rotate(45deg); }
 .legend-bands, .legend-gradient { padding: 0 12px 9px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .legend-bands > div:first-child, .legend-gradient > div:first-child { height: 9px; border-radius: 2px; overflow: hidden; }
 .legend-bands > div:first-child { display: grid; gap: 1px; }
@@ -608,7 +640,7 @@ body:has(.chapter.expanded) { overflow: hidden; }
 .relief:not([data-plan]) > .map-caption { display: none; }
 .live-3d:not([data-comparing]) .ground-forest,
 .live-3d:not([data-sampling]) .ground-layers { visibility: hidden; }
-.live-3d:not([data-comparing]):not([data-plan]) > .map-tools button:not(:first-child) { display: none; }
+.live-3d:not(.wildfire):not([data-comparing]):not([data-plan]) > .map-tools button:not(:first-child) { display: none; }
 .live-3d :is(.ground-forest, .ground-layers) { pointer-events: none; }
 .live-3d .reveal { background: transparent; }
 .live-3d .art-bar button, .live-3d .surface-labels button { pointer-events: auto; }
@@ -676,7 +708,7 @@ body:has(.chapter.expanded) { overflow: hidden; }
 }
 .inventory-options .map-mode button { border: none; min-height: 34px; }
 .chapter-art .inventory-options .compare-toggle { margin: 0; padding: 0; border: none; }
-[data-panel="search"] .map-frame { background: #edf2eb; }
+
 @media (max-width: 800px) {
   .chapter-art .inventory-options { margin-top: 0; }
   .inventory-options .map-mode button, .inventory-options .cycle button { padding-inline: 8px; }

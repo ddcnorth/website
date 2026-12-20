@@ -5,8 +5,8 @@
   "kind": "map-story",
   "title": "What the canopy hides",
   "region": "Quesnel, BC",
-  "summary": "A laser survey picked out 1,821 treetops over 10 metres tall in nine hectares of forest. Where should a field crew look for trees the survey may have missed?",
-  "sourceNote": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots.",
+  "summary": "A laser survey picked out 1,821 treetops over 10 metres tall in nine hectares of forest. What can those peaks tell us about the trees below, and what would a crew need to check on the ground?",
+  "sourceNote": "The survey covers nine hectares near Quesnel on LidarBC tile 093B096, flown in May 2024. The relief uses one-metre height measurements. The tree illustrations use the position, height and estimated crown area of each detected peak over 10 metres. Lower foliage follows the survey grid above 3 metres and up to 10 metres. It may include young trees, shrubs or branches. Shapes and colours do not identify species. The inventory draws on 130 reference plots in British Columbia. Estimates for 30 cells extend beyond the range of those plots. The wildfire comparison uses a separate four-hectare plot in Plumas National Forest, California. USGS 3DEP flights in July 2018 and November 2021 bracket the July 2021 fire. The view shows 150,000 sampled returns per flight, coloured from USDA aerial photographs taken in 2018 and 2022. Percentages use all 39,997 one-metre squares with data in both flights. Survey density and season also differ. This plot contributes nothing to the inventory totals.",
   "owner": "DDC North Inc.",
   "updated": "2026-12-19",
   "status": "Worked example",
@@ -23,12 +23,20 @@
   ],
   "links": [
     {
+      "label": "USGS 3D Elevation Program",
+      "href": "https://www.usgs.gov/3d-elevation-program"
+    },
+    {
+      "label": "USDA aerial photography",
+      "href": "https://planetarycomputer.microsoft.com/dataset/naip"
+    },
+    {
       "label": "Contains information licensed under the Open Government Licence – British Columbia",
       "href": "https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc"
     }
   ],
   "details": [
-    "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and check the eight flagged locations. Those observations can tell us how much the canopy hid."
+    "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and look for smaller trees hidden beneath the canopy. Those observations can tell us how much the canopy hid."
   ],
   "layers": [
     {
@@ -44,8 +52,8 @@
       "checked": false
     },
     {
-      "id": "candidates",
-      "label": "Locations to check",
+      "id": "wildfire",
+      "label": "Area at least 10 m high · change in percentage points",
       "type": "boundary",
       "checked": false
     },
@@ -92,7 +100,7 @@
       "title": "Count the peaks",
       "text": "Each pale dot marks a canopy peak over 10 metres above the ground. The highest rises 38.8 metres above the ground. Its crown covers an estimated 104 square metres.",
       "paragraphs": [
-        "The survey found 1,821 peaks. Two neighbouring crowns can blend into one, and a smaller tree can sit entirely under a larger one. Look at cell H024 along the western edge."
+        "In H024, the outlined plot on the western edge, the survey found 19 peaks. A model based on field plots predicts about 28 live stems over 10 metres tall. A smaller tree can disappear under a larger crown."
       ],
       "visibleLayerIds": [
         "survey",
@@ -114,45 +122,31 @@
     },
     {
       "id": "search",
-      "label": "Hidden trees",
-      "title": "A gap in the count",
-      "text": "In cell H024, we can see 19 peaks. Based on similar plots measured in the field, the model predicts about 28 live stems taller than 10 metres in these 400 square metres.",
+      "label": "Wildfire",
+      "title": "What’s still standing after a fire?",
+      "text": "In a different forest, a wildfire swept through these four hectares in July 2021. Compare the green crowns in the 2018 photo with the same hillside in 2022. Even where the green has faded, many trees still stand.",
       "paragraphs": [
-        "A finer search flags eight places to check. A branch can also produce a peak, so these eight stay out of the inventory totals."
+        "In 2018, laser pulses hit something at least 10 metres tall in 37.1% of the area. By November 2021, that share was 33.5%. A dead tree can still return a pulse. Height alone can’t tell us which trees survived."
       ],
       "visibleLayerIds": [
-        "survey",
-        "peaks",
-        "candidates"
-      ],
-      "highlights": [
-        {
-          "layerId": "survey",
-          "property": "id",
-          "values": [
-            "H024"
-          ],
-          "color": "#cd6448",
-          "dimOpacity": 0.08,
-          "label": "H024"
-        }
+        "wildfire"
       ],
       "camera": {
         "center": [
-          -122.8068212,
-          52.9926832
+          -121.22617224,
+          39.97050828
         ],
-        "zoom": 18.3
+        "zoom": 16.4
       },
-      "kicker": "03 · Hidden trees",
-      "focus": "Hidden trees",
+      "kicker": "03 · Wildfire",
+      "focus": "Wildfire",
       "placeIds": []
     },
     {
       "id": "timber",
       "label": "Timber",
       "title": "How much wood is here?",
-      "text": "H024 holds an estimated 264 cubic metres of net timber per hectare. The average across the modelled area is 174. Counting trees alone misses the difference in their size.",
+      "text": "Back in the nine-hectare inventory, H024 holds an estimated 264 cubic metres of net timber per hectare. The average across the modelled area is 174. Counting trees alone misses the difference in their size.",
       "paragraphs": [
         "Multiply each cell’s rate by its area inside the survey, then add the results. That gives about 1,441 cubic metres across 8.265 of the nine hectares. Grey cells have no estimate."
       ],
@@ -177,7 +171,7 @@
       "text": "If carbon makes up 47% of dry aboveground biomass, the estimate is 477.7 tonnes of carbon. At 50%, it rises to 508.2 tonnes. The same trees stand in both maps.",
       "paragraphs": [
         "These estimates exclude roots and soil. They describe carbon in the trees at the time of the flight. Measuring growth would take another survey.",
-        "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and check the eight flagged locations. Those observations can tell us how much the canopy hid."
+        "Send the crew to H024 first. Count the live stems taller than 10 metres, measure their diameters and look for smaller trees hidden beneath the canopy. Those observations can tell us how much the canopy hid."
       ],
       "visibleLayerIds": [
         "carbon"
@@ -266,14 +260,24 @@
       },
       {
         "idProperty": "id",
-        "fillOpacity": 1,
+        "fillOpacity": 0.88,
         "lineColor": "#0b2b4a",
         "lineOpacity": 0.65,
-        "lineWidth": 0.6,
-        "id": "candidates",
-        "labelProperty": "name",
-        "fillColor": "#FF8545",
-        "data": "https://ddcnorth.com/assets/stories/forest-inventory/candidates.geojson"
+        "lineWidth": 0.7,
+        "id": "wildfire",
+        "labelProperty": "label",
+        "fillColor": "#286254",
+        "category": {
+          "property": "change",
+          "colors": {
+            "Δ < −10": "#ae473b",
+            "−10 ≤ Δ < −2": "#ec9964",
+            "−2 ≤ Δ < 2": "#e4e1ce",
+            "2 ≤ Δ < 10": "#64bca9",
+            "Δ ≥ 10": "#286254"
+          }
+        },
+        "data": "https://ddcnorth.com/assets/stories/forest-inventory/wildfire.geojson"
       },
       {
         "idProperty": "id",
