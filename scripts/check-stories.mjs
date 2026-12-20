@@ -1,4 +1,5 @@
 import {storyText, readStoryLanguages} from './stories/language.mjs';
+import { dateLabel, kilograms, roadBudget, tonnes, tripMinutes } from './stories/decision-model.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -277,7 +278,7 @@ for (const name of surfaces) {
 }
 
 // Keep the website readings, fallback illustrations and the portable project
-// tied to the same station coordinates, census totals and handover records.
+// tied to the same station coordinates, census totals and recycling weights.
 {
   const slug = 'from-map-to-decision';
   const dir = 'assets/stories/' + slug + '/';
@@ -285,7 +286,7 @@ for (const name of surfaces) {
   assert(read('assets/story-map/decision-live.js').includes('./maplibre-gl.mjs'));
   assert(read('assets/stories.js').includes('decision-live.js'));
   const layer = id => json(dir + id + '.geojson').features;
-  const {stations, road, market, totals, records} = model;
+  const {stations, road, market, totals} = model;
   const points = layer('road')[0].geometry.coordinates;
   assert.equal(stations.length, 81);
   assert.equal(points.length, stations.length);
@@ -317,20 +318,41 @@ for (const name of surfaces) {
   assert.equal(households(() => true), market.total);
   assert.equal(households(d => d.gap), market.unreached);
   assert.deepEqual([market.minutes,market.unreached,market.gain,market.unreached-market.gain], [8,9285,4280,5005]);
-  const stops = layer('stops').map(f => f.geometry.coordinates);
-  layer('delivery').forEach(({geometry},i) => {
-    assert.deepEqual(geometry.coordinates[0], stops[i]);
-    assert.deepEqual(geometry.coordinates.at(-1), stops[i+1]);
-  });
-  const handovers = layer('stops').map(f => f.properties);
-  for (const [key, locale] of [['label','en-CA'],['labelFr','fr-CA']]) {
-    [0,2,3].forEach((record, i) => assert(handovers[i][key].includes(records[record].kg.toLocaleString(locale) + ' kg')));
+  assert.equal(roadBudget(road, 40).change, 0);
+  assert.equal(Math.round(roadBudget(road, 40).total), 52684);
+  assert.equal(Math.round(roadBudget(road, 50).change), 8529);
+  assert.equal(Math.round(roadBudget(road, 50).total), 61213);
+  assert.equal(roadBudget(road, 20).other, roadBudget(road, 80).other);
+  for (const [time, expected] of [[1,[14,19,24]], [2,[15,20,25]], [7,[20,25,30]]]) {
+    assert.deepEqual(totals.map((_,i) => tripMinutes(model,i,time)), expected);
   }
-  assert.match(handovers[1].label, /No weigh-in/);
-  assert.match(handovers[1].labelFr, /Pesée manquante/);
-  assert.equal(records[1].status, 'missing');
-  assert.deepEqual(records.map(r => r.kg), [11000,undefined,10000,7400]);
-  assert.equal(records[2].kg - records[3].kg, 2600);
+  assert(!('records' in model));
+  const {days,sites} = json(dir+'recycling.json');
+  assert.deepEqual(days, ['2020-05-28','2020-05-29']);
+  assert.deepEqual(sites.map(s => s.id), ['north','south']);
+  assert.deepEqual(sites.map(s => s.pounds.map(weights => weights.length)), [[39,37],[13,13]]);
+  assert.deepEqual(sites.map(s => s.pounds.map(weights => weights.reduce((a,b) => a+b,0))),
+    [[436180,358980],[146940,112600]]);
+  const receivers = layer('receivers');
+  assert.equal(receivers.length, 2);
+  sites.forEach(({id,position,pounds},i) => {
+    assert.deepEqual(Object.keys(sites[i]).sort(), ['id','position','pounds']);
+    assert.deepEqual(receivers[i].geometry.coordinates, position);
+    assert.equal(receivers[i].properties.id, id);
+    pounds.forEach((weights,j) => {
+      assert(weights.every((w,k) => Number.isInteger(w) && w>0 && (!k || weights[k-1]<=w)));
+      const mass = tonnes(weights).toFixed(2);
+      for (const fr of [false,true]) {
+        const label = receivers[i].properties[fr ? 'labelFr' : 'label'];
+        assert(label.includes(dateLabel(days[j],fr)+' · '+weights.length+
+          (fr ? ' livraisons · '+mass.replace('.',',') : ' loads · '+mass)+' t'));
+      }
+    });
+  });
+  const [first,second] = sites[1].pounds;
+  assert.equal(Math.round(kilograms(second[0])), 145);
+  assert.equal((tonnes(first) - tonnes(second)).toFixed(2), '15.58');
+  const source = json('src/stories/'+slug+'.json');
   const bilingual = json('stories/'+slug+'/'+slug+'.json');
   const {translations} = readStoryLanguages(bilingual, bilingual);
   for (const lang of ['en','fr']) {
@@ -348,7 +370,12 @@ for (const name of surfaces) {
       assert(layer(l.id).every(f => f.properties[l.idProperty] && f.properties[l.labelProperty]));
       if (l.geometry === 'line') assert.equal(l.fillOpacity, 0);
     }
+    assert.deepEqual(pkg.scenes.at(-1).visibleLayerIds, ['city','receivers']);
+    assert.equal(article.match(/class="next-decision"/g).length, 5);
     for (const scene of pkg.scenes) {
+      const decision = source.scenes.find(s => s.id === scene.id).decision[lang];
+      assert(scene.paragraphs.includes(decision));
+      assert(article.includes('<p class="next-decision">'+decision+'</p>'));
       assert(article.includes('data-panel="'+scene.id+'"'));
       assert(article.includes(scene.title));
     }

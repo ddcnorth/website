@@ -3,6 +3,8 @@ import { geoPath, geoTransform, select, zoom, zoomIdentity } from 'd3'
 import { scaleBarFor } from '@pgmaps/geo-toolkit/map/map-scale'
 import { ScaleMark } from '@pgmaps/geo-toolkit/map/ScaleMark'
 import { MapTools, loadStoryMap } from './map'
+import { Receiver } from './delivery'
+import { dateLabel } from './decision-model.mjs'
 
 // Keep the offline vector drawing operational while a live map loads.
 // Release distant contexts so long stories also work on smaller devices.
@@ -15,7 +17,7 @@ function useLiveMap(props) {
   useLayoutEffect(() => {
     latest.current = props
     instance.current?.update(props)
-  }, [props.stage, props.band, props.expanded])
+  }, [props.stage, props.band, props.expanded, props.approach, props.day])
   useLayoutEffect(() => {
     if (!window.WebGL2RenderingContext) return
     let generation = 0
@@ -26,6 +28,11 @@ function useLiveMap(props) {
       setReady(false)
       setTools(null)
     }
+    // Start the next map while its preceding chapter is still being read.
+    // A height in px avoids the width-relative percentage in rootMargin.
+    const link = navigator.connection
+    const conserve = link?.saveData || /2g/.test(link?.effectiveType)
+    const ahead = conserve ? 0 : Math.round(window.innerHeight * 1.25)
     const observer = new IntersectionObserver(
       async ([entry]) => {
         if (!entry.isIntersecting) return release()
@@ -43,7 +50,7 @@ function useLiveMap(props) {
           if (generation === token) release()
         }
       },
-      { rootMargin: '180px 0px' },
+      { rootMargin: `90px 0px ${ahead}px 0px` },
     )
     observer.observe(host.current)
     return () => {
@@ -158,8 +165,16 @@ function neighbourhoods(data, proposal) {
   }
 }
 
-export function DistrictMap({ data, label, proposal, stage, band, expand, t, num }) {
-  const live = useLiveMap({ data, label, panel: proposal ? 'market' : 'reach', stage, band, expanded: expand.expanded })
+export function DistrictMap({ data, label, proposal, stage, band, approach, expand, t, num }) {
+  const live = useLiveMap({
+    data,
+    label,
+    panel: proposal ? 'market' : 'reach',
+    stage,
+    band,
+    approach,
+    expanded: expand.expanded,
+  })
   const geo = useMemo(() => neighbourhoods(data, proposal), [data, proposal])
   const progress = band === Math.round(stage * 2) ? stage : band / 2
   const bounds = proposal
@@ -253,76 +268,51 @@ export function DistrictMap({ data, label, proposal, stage, band, expand, t, num
   )
 }
 
-function trip(data) {
-  const { path, xy } = projection(data.stops.features[1].geometry.coordinates)
-  const legs = data.delivery.features.map((f) => ({ d: path(f) }))
+// The report contains receipts at two centres, with no pickup locations or truck paths.
+function cityPlan(data) {
+  const { path, xy } = projection(data.recycling.sites[0].position)
   return {
-    bounds: path.bounds(data.delivery),
-    stops: data.stops.features.map((f) => xy(f.geometry.coordinates)),
-    roads: path({ type: 'MultiLineString', coordinates: data.background }),
-    legs,
+    shape: path(data.city),
+    bounds: path.bounds(data.receivers),
+    points: data.recycling.sites.map((site) => xy(site.position)),
   }
 }
 
-export function DeliveryMap({ data, label, stage, expand, t, num, fr }) {
-  const live = useLiveMap({ data, label, panel: 'trace', stage, expanded: expand.expanded })
-  const geo = useMemo(() => trip(data), [data])
-  const map = useMap(expand.expanded, geo.bounds)
-  const { transform } = map
-  const names = data.stops.features.map(({ properties: p }) => (fr ? p.nameFr ?? p.labelFr : p.name ?? p.label))
-  const [pickup, , invoice, received] = data.records
-  const weight = (n) => num(n) + ' kg'
-  const labels = [weight(pickup.kg), t('No weigh-in', 'Pesée manquante'), weight(received.kg)]
-  const progress = [1, stage]
+export function DeliveryMap({ data, label, day, selectDay, expand, t }) {
+  const live = useLiveMap({ data, label, panel: 'trace', day, expanded: expand.expanded })
+  const city = useMemo(() => cityPlan(data), [data])
+  const map = useMap(expand.expanded, city.bounds)
   return (
     <>
       <MapHost live={live} />
       <div class="delivery-map" hidden={live.ready}>
         <svg ref={map.ref} class="decision-map" role="img" aria-label={label}>
-          <g transform={transform.toString()} stroke-linejoin="round" stroke-linecap="round" fill="none">
-            <path d={geo.roads} stroke="var(--subtle)" stroke-opacity=".42" stroke-width="1.5" />
-            {geo.legs.map(({ d }, i) => {
-              const done = progress[i]
-              return (
-                <>
-                  <path d={d} stroke-width="5" stroke="var(--line)" />
-                  <path
-                    d={d}
-                    stroke-width="5"
-                    stroke={i ? 'var(--rust)' : 'var(--river)'}
-                    pathLength="1"
-                    stroke-dasharray={done + ' 2'}
-                  />
-                </>
-              )
-            })}
-          </g>
+          <path
+            transform={map.transform.toString()}
+            d={city.shape}
+            fill-rule="evenodd"
+            stroke="var(--river)"
+            stroke-opacity=".7"
+            fill="var(--river)"
+            fill-opacity=".12"
+          />
         </svg>
-        {geo.stops.map((stop, i) => {
-          const [left, top] = transform.apply(stop)
-          return (
-            <div class={'delivery-stop stop-' + i} style={{ left, top }} data-reached={i < 2 || stage === 1}>
-              <span>
-                {names[i]}
-                <strong>{labels[i]}</strong>
-              </span>
-            </div>
-          )
+        {city.points.map((p, i) => {
+          const [left, top] = map.transform.apply(p)
+          return <Receiver key={i} position={{ left, top }} site={data.recycling.sites[i]} day={day} />
         })}
       </div>
-      <div class="decision-stat">
-        <span>{t('Fictional shipment', 'Livraison fictive')}</span>
-        <strong>{stage < 0.5 ? t('Glass', 'Verre') : weight(invoice.kg - received.kg)}</strong>
-        {stage >= 0.5 && <span>{t('to reconcile', 'à expliquer')}</span>}
+      <div class="report-days" role="group" aria-label={t('Delivery date in 2020', 'Date de livraison en 2020')}>
+        {data.recycling.days.map((date, i) => (
+          <button key={date} type="button" aria-pressed={day === i} onClick={() => selectDay(i)}>
+            <time dateTime={date}>{dateLabel(date, document.documentElement.lang === 'fr')}</time>
+          </button>
+        ))}
       </div>
       <div class="decision-key">
         <span>
-          <i style={{ background: 'var(--river)' }} />
-          {t('Collected', 'Collecte')} · {weight(pickup.kg)}
-        </span>
-        <span>
-          <i style={{ background: 'var(--rust)' }} />
-          {t('Invoiced', 'Facture')} · {weight(invoice.kg)}
+          <i class="limit-key" />
+          {t('City boundary · 2020', 'Limite municipale · 2020')}
         </span>
       </div>
       <Tools map={map} expand={expand} live={live} />

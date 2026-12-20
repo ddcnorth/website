@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { createCanvas } from '@napi-rs/canvas'
 import { contours, geoPath, interpolateRgb, piecewise } from 'd3'
 import proj4 from 'proj4'
+import { dateLabel, tonnes } from './decision-model.mjs'
 
 const src = (process.env.TECH_DEMO || '../../../tech-demo') + '/src/'
 const read = (name) => JSON.parse(readFileSync(src + name + '.json'))
@@ -229,44 +230,22 @@ save(
     ),
   ),
 )
-const trace = demo('trace-glass')
-const legs = trace.legs.map((l, i) =>
-  feature(
-    'LineString',
-    l.coordinates,
-    'leg' + i,
-    i ? 'To glassworks' : 'To cooperative',
-    i ? 'Vers la verrerie' : 'Vers la coopérative',
-    { km: l.km },
-  ),
-)
-save('delivery.geojson', collection(legs))
-const stops = [trace.legs[0].coordinates[0], ...trace.legs.map((l) => l.coordinates.at(-1))]
-// A selection in the full map needs the same evidence as the on-map
-// labels. The invoice is a separate record from the missing weigh-in.
-const [pickup, weighIn, invoice, receipt] = trace.records
-assert.equal(weighIn.status, 'missing')
-const weight = (record, lang) => record.kg.toLocaleString(lang) + ' kg'
-const handovers = [
-  ['Collection', 'Collecte', weight(pickup, 'en-CA'), weight(pickup, 'fr-CA')],
-  [
-    'Cooperative',
-    'Coopérative',
-    'No weigh-in · Invoiced ' + weight(invoice, 'en-CA'),
-    'Pesée manquante · Facture de ' + weight(invoice, 'fr-CA'),
-  ],
-  ['Glassworks', 'Verrerie', 'Received ' + weight(receipt, 'en-CA'), 'Reçu ' + weight(receipt, 'fr-CA')],
-]
-save(
-  'stops.geojson',
-  collection(
-    stops.map((p, i) => {
-      const [name, nameFr, note, noteFr] = handovers[i]
-      return feature('Point', p, 'stop' + i, name + ' · ' + note, nameFr + ' · ' + noteFr, { name, nameFr })
-    }),
-  ),
-)
-const background = Object.values(read('pages/dev-trace/porto-alegre-routes')).map((l) => l.coordinates)
+const recycling = JSON.parse(readFileSync(folder + 'recycling.json', 'utf8'))
+const cityBoundary = JSON.parse(readFileSync(folder + 'city.geojson', 'utf8'))
+const sites = recycling.sites.map(({ id, position, pounds }, i) => {
+  const label = (fr) => {
+    const name = fr ? ['Centre nord', 'Centre sud'][i] : ['North centre', 'South centre'][i]
+    const days = pounds.map((weights, j) => {
+      const mass = tonnes(weights).toFixed(2)
+      const date = dateLabel(recycling.days[j], fr)
+      return date + ' · ' + weights.length + (fr ? ' livraisons · ' + mass.replace('.', ',') : ' loads · ' + mass) + ' t'
+    })
+    return [name, ...days].join(' / ')
+  }
+  return feature('Point', position, id, label(false), label(true))
+})
+save('receivers.geojson', collection(sites))
+const surfaceCost = costs.find((c) => c.item === 'Surfacing')
 const { length, maxGradePercent, cutVolumeM3, fillVolumeM3, estimatedCost } = analysis
 save('decisions.json', {
   extent,
@@ -278,7 +257,8 @@ save('decisions.json', {
     cutVolumeM3,
     fillVolumeM3,
     estimatedCost,
-    surfacing: costs.find((c) => c.item === 'Surfacing').amount,
+    surfacing: surfaceCost.amount,
+    surfaceVolume: surfaceCost.quantity,
   },
   start: road[0],
   totals: reach.totals,
@@ -292,8 +272,6 @@ save('decisions.json', {
     unreached: electronic.unreached,
     gain: best.gain,
   },
-  records: trace.records.map(({ kg, status }) => ({ kg, status })),
-  background,
 })
 // The no-script maps are local drawings of the very same geometries.
 const projector =
@@ -339,13 +317,24 @@ for (const markets of [false, true]) {
   circle(c, ...project(markets ? location : road[0]), 12, '#c94f30')
   webp(markets ? 'market' : 'reach', c)
 }
-const delivery = paint(1200),
-  projectCity = projector([-51.2, -29.979], 8100)
-for (const line of background) stroke(delivery, line.map(projectCity), '#7a95a860', 4)
-for (const [i, l] of legs.entries())
-  stroke(delivery, l.geometry.coordinates.map(projectCity), i ? '#cd6448' : '#218779', 11)
-for (const stop of stops) {
-  circle(delivery, ...projectCity(stop), 22, 'white')
-  circle(delivery, ...projectCity(stop), 15, '#0b2b4a')
+const delivery = paint(1200)
+const projectCity = projector([-97.755, 30.28], 2370)
+for (const polygon of cityBoundary.features[0].geometry.coordinates) {
+  delivery.beginPath()
+  for (const ring of polygon) {
+    const [head, ...tail] = ring.map(projectCity)
+    delivery.moveTo(...head)
+    tail.forEach((point) => delivery.lineTo(...point))
+    delivery.closePath()
+  }
+  delivery.fillStyle = '#90c3bd77'
+  delivery.fill('evenodd')
+  delivery.strokeStyle = '#196962'
+  delivery.lineWidth = 2
+  delivery.stroke()
+}
+for (const { id, position } of recycling.sites) {
+  circle(delivery, ...projectCity(position), 23, 'white')
+  circle(delivery, ...projectCity(position), 16, id === 'north' ? '#0b2b4a' : '#b04325')
 }
 webp('trace', delivery)

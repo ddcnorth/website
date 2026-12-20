@@ -2,12 +2,15 @@
 // markers, theme styles and camera helpers as the full project reader.
 import { render } from 'preact'
 import { useEffect, useRef, useMemo, useState, useLayoutEffect } from 'preact/hooks'
-import { Map, MapMarker, MarkerContent, MapRoute, useMap } from '@pgmaps/geo-toolkit/map/map'
+import { Map, MapMarker, MarkerContent, useMap } from '@pgmaps/geo-toolkit/map/map'
 import { MapFillLayer } from '@pgmaps/geo-toolkit/map/layers/fill'
 import { MapCircleLayer } from '@pgmaps/geo-toolkit/map/layers/circle'
 import { pointBounds } from '@pgmaps/geo-toolkit/map/map-fit'
 import { greatCircleMeters, scaleBarFor } from '@pgmaps/geo-toolkit/map/map-scale'
 import { ScaleMark } from '@pgmaps/geo-toolkit/map/ScaleMark'
+
+import { Receiver } from './delivery'
+import { tripMinutes } from './decision-model.mjs'
 
 const fr = document.documentElement.lang === 'fr'
 const t = (a, b) => (fr ? b : a)
@@ -35,7 +38,7 @@ function Camera({ data, panel, progress, expanded, onReady, onTools }) {
   const view = useRef(null)
   const [bar, setBar] = useState()
   const range = useMemo(() => {
-    if (panel === 'trace') return [bounds(data.delivery)]
+    if (panel === 'trace') return [bounds(data.receivers)]
     if (panel === 'market') return [bounds(data.districts)]
     // Fit the current catchment, then pull back to include the full census area.
     return [
@@ -70,7 +73,7 @@ function Camera({ data, panel, progress, expanded, onReady, onTools }) {
       const mobile = h < 540
       const pad =
         panel === 'trace'
-          ? { top: mobile ? 87 : 114, bottom: mobile ? 86 : 108, left: 70, right: 70 }
+          ? { top: mobile ? 78 : 120, bottom: mobile ? 80 : 132, left: 58, right: 58 }
           : {
               top: mobile ? 41 : 64,
               bottom: (mobile ? 68 : 84) + (panel === 'reach' ? (mobile ? 62 : 82) : 0),
@@ -153,7 +156,7 @@ function Pin({ point, children }) {
     </MapMarker>
   )
 }
-function Districts({ data, panel, stage, band, colors }) {
+function Districts({ data, panel, stage, band, approach, colors }) {
   const proposal = panel === 'market'
   const [area, select] = useState()
   const dots = useMemo(
@@ -169,14 +172,14 @@ function Districts({ data, panel, stage, band, colors }) {
   const active = proposal ? ['get', 'gap'] : ['all', ['>=', ['get', 'band'], 0], ['<=', ['get', 'band'], band]]
   const reveal = Math.min(1, Math.max(0, (stage - 0.2) / 0.55))
   const current = area && data.districts.features.find((f) => String(f.properties.id) === area)?.properties
-  const minutes = current && data.totals[current.band]?.minutes
+  const minutes = current && current.band >= 0 && tripMinutes(data, current.band, approach)
   const status = proposal
     ? current?.gap
       ? t('Over 8 min from existing stores', 'À plus de 8 min des magasins actuels')
       : t('Within 8 min of an existing store', 'À 8 min ou moins d’un magasin actuel')
     : minutes
       ? t('Within ', 'En ') + minutes + ' min'
-      : t('Beyond 25 min', 'À plus de 25 min')
+      : t('Beyond ', 'À plus de ') + tripMinutes(data, data.totals.length - 1, approach) + ' min'
   return (
     <>
       <MapFillLayer
@@ -266,60 +269,21 @@ function Districts({ data, panel, stage, band, colors }) {
   )
 }
 
-// Follow the road route by distance. A short segment at the end of
-// the highlighted portion makes the position continuous when scrolling back.
-function routeAt(points) {
-  const lengths = [0]
-  const ll = ([lng, lat]) => ({ lng, lat })
-  for (let i = 1; i < points.length; i++)
-    lengths.push(lengths[i - 1] + greatCircleMeters(ll(points[i - 1]), ll(points[i])))
-  return (progress) => {
-    if (progress >= 1) return points
-    const d = lengths.at(-1) * progress
-    const i = lengths.findIndex((x) => x > d)
-    const f = (d - lengths[i - 1]) / (lengths[i] - lengths[i - 1])
-    return [...points.slice(0, i), points[i].map((n, j) => points[i - 1][j] + (n - points[i - 1][j]) * f)]
-  }
-}
-function Shipment({ data, stage, colors }) {
-  const [first, second] = data.delivery.features.map((f) => f.geometry.coordinates)
-  const slice = useMemo(() => routeAt(second), [second])
-  const highlighted = useMemo(() => slice(stage), [slice, stage])
-  const [pickup, , invoice, received] = data.records
-  const weight = (record) => number(record.kg) + ' kg'
-  const labels = [weight(pickup), t('No weigh-in', 'Pesée manquante'), weight(received)]
+function Receivers({ data, colors, day }) {
   return (
     <>
-      <MapRoute coordinates={first} color={colors.canvas} width={8} opacity={1} interactive={false} />
-      <MapRoute coordinates={second} color={colors.canvas} width={8} opacity={1} interactive={false} />
-      <MapRoute coordinates={second} color={colors.subtle} width={3} dashArray={[1, 2]} interactive={false} />
-      <MapRoute coordinates={first} color={colors.river} width={5} opacity={1} interactive={false} />
-      <MapRoute
-        coordinates={highlighted}
-        color={colors.rust}
-        width={5}
-        opacity={stage ? 1 : 0}
-        opacityTransitionMs={0}
+      <MapFillLayer
+        data={data.city}
         interactive={false}
+        fillColor={colors.river}
+        fillOpacity={0.09}
+        lineColor={colors.river}
+        lineOpacity={0.72}
+        lineWidth={1.2}
       />
-      {stage > 0 && stage < 1 && (
-        <Pin point={highlighted.at(-1)}>
-          <span class="shipment-pin" />
-        </Pin>
-      )}
-      {data.stops.features.map(({ geometry, properties }, i) => (
-        <Pin key={properties.id} point={geometry.coordinates}>
-          <div class={'delivery-stop stop-' + i} data-reached={i < 2 || stage === 1}>
-            <span>
-              {fr ? properties.nameFr ?? properties.labelFr : properties.name ?? properties.label}
-              <strong>{labels[i]}</strong>
-              {i === 1 && stage >= 0.5 && (
-                <small>
-                  {t('Invoice', 'Facture')} · {weight(invoice)}
-                </small>
-              )}
-            </span>
-          </div>
+      {data.recycling.sites.map((site) => (
+        <Pin key={site.id} point={site.position}>
+          <Receiver site={site} day={day} />
         </Pin>
       ))}
     </>
@@ -363,7 +327,7 @@ function LiveMap(props) {
       showLoadingOverlay={false}
       rtlTextPlugin={false}
       locale={{ ...locale, 'Map.Title': props.label }}
-      center={trace ? data.stops.features[1].geometry.coordinates : data.start}
+      center={trace ? data.recycling.sites[1].position : data.start}
       zoom={10}
       minZoom={6}
       maxZoom={18}
@@ -376,7 +340,7 @@ function LiveMap(props) {
       onCreateError={onError}
     >
       <Camera {...props} progress={progress} />
-      {trace ? <Shipment {...props} colors={colors} /> : <Districts {...props} colors={colors} />}
+      {trace ? <Receivers {...props} colors={colors} /> : <Districts {...props} colors={colors} />}
     </Map>
   )
 }
