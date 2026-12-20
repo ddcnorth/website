@@ -4,8 +4,8 @@
     "fr": "De la carte à la décision"
   },
   "summary": {
-    "en": "A crew needs a road. A neighbourhood needs a store. A recycling centre needs to plan its next shift. Which numbers would you trust before committing money or time?",
-    "fr": "Une équipe a besoin d’une route. Un quartier pourrait accueillir un magasin. Un centre de tri doit planifier son prochain quart. Sur quels chiffres vous appuieriez-vous avant d’engager du temps ou de l’argent?"
+    "en": "Follow a crew’s route from a wooded plateau into town. See who could reach a new store in eight minutes, then compare two days of deliveries at a recycling centre.",
+    "fr": "Suivez le trajet d’une équipe depuis un plateau boisé jusqu’en ville. Voyez qui pourrait rejoindre un nouveau magasin en huit minutes, puis comparez deux journées de livraison dans un centre de tri."
   },
   "cover": "hillside.webp",
   "reader": "decisions",
@@ -30,13 +30,13 @@
         "fr": "Une montée sous les arbres"
       },
       "text": {
-        "en": "A crew needs a route from an existing track to a wooded plateau 34 metres higher. The treetops hide the slope a truck would have to climb.",
-        "fr": "Une équipe doit rejoindre un plateau boisé, 34 mètres au-dessus de la piste actuelle. La cime des arbres cache la pente que le camion devra gravir."
+        "en": "A crew needs to get a truck from an existing track to a wooded plateau 34 metres above it. How steep would the climb be?",
+        "fr": "Une équipe doit amener un camion sur un plateau boisé qui surplombe la piste de 34 mètres. Quelle pente le camion devra-t-il gravir?"
       },
       "paragraphs": [
         {
-          "en": "The planner measures the slope over 40 m at a time to smooth out small bumps. The steepest section of this 569 m route reaches a 9.3% grade, below the 12% limit in the design.",
-          "fr": "Le calcul de la pente sur des tronçons de 40 m atténue les petites bosses. Sur les 569 m du tracé, la pente maximale atteint 9,3 %, sous la limite de 12 % fixée pour ce projet."
+          "en": "The proposed route is 569 metres long. The steepest 40-metre stretch has a grade of 9.3%, below the 12% limit for this road.",
+          "fr": "Le tracé proposé s’étend sur 569 mètres à flanc de colline. Sur des tronçons de 40 mètres, la pente la plus forte atteint 9,3 %. La limite prévue est de 12 %."
         }
       ],
       "media": {
@@ -64,8 +64,8 @@
         "zoom": 15.6
       },
       "decision": {
-        "en": "Walk this route to check soil and drainage. Where would the crew have to dig or bring in fill?",
-        "fr": "Parcourez le tracé pour vérifier le sol et le drainage. Où faudra-t-il creuser ou ajouter du remblai?"
+        "en": "The next step is to walk the route, check the soil and look for places where water collects.",
+        "fr": "La pente respecte la limite prévue. Sur place, l’équipe pourra examiner le sol et repérer les endroits où l’eau s’accumule."
       }
     },
     {
@@ -75,17 +75,17 @@
         "fr": "Route"
       },
       "title": {
-        "en": "Where the ground needs work",
-        "fr": "Où déplacer la terre"
+        "en": "Where to dig and where to fill",
+        "fr": "Où creuser et où remblayer"
       },
       "text": {
-        "en": "At 290 m from the track, the proposed road sits 49 cm below the ground. The crew would dig here. At 400 m, the road sits 88 cm above the ground. Here they would add fill.",
-        "fr": "À 290 m du début du tracé, la chaussée prévue passe 49 cm sous le sol. Il faudrait creuser. À 400 m, elle passe 88 cm au-dessus du sol. Il faudrait remblayer."
+        "en": "At 290 metres from the track, the crew would cut 49 centimetres into the hillside. At the 400-metre mark, they would need 88 centimetres of fill.",
+        "fr": "À 290 mètres de la piste, l’équipe devrait creuser sur 49 centimètres. À 400 mètres, il faudrait ajouter 88 centimètres de remblai."
       },
       "paragraphs": [
         {
-          "en": "Across 81 cross sections, the design calls for about 393 m³ of excavation and 937 m³ of fill. The largest expense is the surface. At $40 per cubic metre, it accounts for $34,117 of the $52,684 estimate.",
-          "fr": "D’après les 81 profils en travers, il faudrait excaver environ 393 m³ de terre et ajouter 937 m³ de remblai. Le revêtement coûte le plus cher. À 40 $ le mètre cube, il représente 34 117 $ sur un total estimé de 52 684 $."
+          "en": "The crew would need to dig out about 393 m³ of soil and place 937 m³ of fill. Surfacing is the largest cost. At $40 per cubic metre, it accounts for $34,117 of the $52,684 estimate.",
+          "fr": "D’après les 81 profils en travers, il faudrait excaver 393 m³ de terre et ajouter 937 m³ de remblai. Le revêtement coûte le plus cher. À 40 $ le mètre cube, il représente 34 117 $ sur un total estimé de 52 684 $."
         }
       ],
       "media": {
@@ -114,8 +114,8 @@
         "zoom": 15.6
       },
       "decision": {
-        "en": "Get a local quote for the surface. Before approving the cost, check how many households the crew could reach in 20 minutes.",
-        "fr": "Demandez un prix local pour le revêtement. Avant d’approuver la dépense, vérifiez combien de ménages l’équipe pourrait rejoindre en 20 minutes."
+        "en": "Before approving the road, the planner needs a local price for surfacing and a clear picture of who the road would serve.",
+        "fr": "Avant d’approuver le projet, il reste à obtenir un devis local pour le revêtement et à déterminer qui la route desservirait."
       }
     },
     {
@@ -125,17 +125,17 @@
         "fr": "Trajet"
       },
       "title": {
-        "en": "Five extra minutes",
-        "fr": "Cinq minutes de plus"
+        "en": "Who could the crew reach?",
+        "fr": "Combien de ménages peut-on rejoindre?"
       },
       "text": {
-        "en": "Suppose the road is built. Allow two minutes to drive down to the track, then follow the road network. In 15 minutes from the plateau, the model puts 9,845 households within reach.",
-        "fr": "Supposons que la route soit construite. Prévoyons deux minutes pour descendre jusqu’à la piste, puis suivons le réseau routier. En 15 minutes au départ du plateau, on pourrait rejoindre 9 845 ménages selon le modèle."
+        "en": "From the plateau, the crew could reach an estimated 9,845 households in {{short}}. That includes {{approach}} on the proposed road down to the junction.",
+        "fr": "Depuis le plateau, l’équipe pourrait rejoindre environ 9 845 ménages en {{short}}. Ce trajet comprend {{approach}} sur la route proposée pour descendre jusqu’au carrefour."
       },
       "paragraphs": [
         {
-          "en": "With two minutes on the new road, 20 minutes puts 24,200 households within reach. That’s a gain of 14,355. Extending the trip to 25 minutes adds just 3,330.",
-          "fr": "En comptant deux minutes sur la nouvelle route, on peut rejoindre 24 200 ménages en 20 minutes. C’est un gain de 14 355 ménages. En portant le trajet à 25 minutes, on en ajoute seulement 3 330."
+          "en": "In {{middle}}, the crew could reach 24,200 households, a gain of 14,355. Extending the drive to {{long}} adds another 3,330.",
+          "fr": "En {{middle}}, l’équipe pourrait rejoindre 24 200 ménages, soit 14 355 de plus. En prolongeant le trajet à {{long}}, elle en rejoindrait 3 330 de plus."
         }
       ],
       "media": {
@@ -147,8 +147,8 @@
         },
         "stepTitles": [
           {
-            "en": "Most of the gain comes early",
-            "fr": "Le premier gain est le plus grand"
+            "en": "Five more minutes on the road",
+            "fr": "Cinq minutes de plus"
           }
         ]
       },
@@ -165,8 +165,8 @@
         "zoom": 10.25
       },
       "decision": {
-        "en": "Time the drive at rush hour before promising a response time. Now consider the trip in reverse. How far do residents have to drive for a service?",
-        "fr": "Chronométrez le trajet à l’heure de pointe avant de promettre un délai d’intervention. Et si on se plaçait du côté des résidents? Combien de temps doivent-ils rouler pour obtenir un service?"
+        "en": "A rush-hour drive would help the crew check these estimates. Travel time also matters to residents choosing where to shop.",
+        "fr": "Un trajet à l’heure de pointe permettrait de vérifier ces estimations. Le temps de trajet compte aussi pour les résidents qui choisissent où faire leurs achats."
       }
     },
     {
@@ -180,13 +180,13 @@
         "fr": "Où ouvrir un commerce"
       },
       "text": {
-        "en": "In the same city, 9,285 households live more than an eight-minute drive from all five listed electronics stores. Where could one more store make the biggest difference?",
-        "fr": "Dans la même ville, 9 285 ménages sont à plus de huit minutes en voiture des cinq magasins d’électronique répertoriés. Où un magasin de plus aurait-il le plus d’effet?"
+        "en": "For 9,285 households, even the closest of the five electronics stores is more than eight minutes away by car. Where would a sixth store help the most?",
+        "fr": "Pour 9 285 ménages, le plus proche des cinq magasins d’électronique se trouve à plus de huit minutes en voiture. Où un sixième magasin serait-il le plus utile?"
       },
       "paragraphs": [
         {
-          "en": "We tested a store at the centre of each of 135 census areas. The strongest candidate would bring 4,280 more households within eight minutes, leaving 5,005 outside.",
-          "fr": "Nous avons testé un emplacement au centre de chacun des 135 secteurs de recensement. Le meilleur choix rapprocherait 4 280 ménages du service. Il en resterait 5 005 à plus de huit minutes."
+          "en": "We compared 135 possible sites, one at the centre of each census area. The best location would bring 4,280 more households within an eight-minute drive. That leaves 5,005 farther away.",
+          "fr": "Nous avons comparé 135 emplacements, un au centre de chaque secteur de recensement. Le mieux situé mettrait 4 280 ménages de plus à huit minutes ou moins en voiture. Il en resterait 5 005 au-delà de cette limite."
         }
       ],
       "media": {
@@ -217,8 +217,8 @@
         "zoom": 10.25
       },
       "decision": {
-        "en": "Check the store list and ask residents what they would use before signing a lease. Once a site is running, how do you know how much work to plan for?",
-        "fr": "Vérifiez la liste des commerces et consultez les résidents avant de signer un bail. Une fois le site en activité, comment prévoir la charge de travail?"
+        "en": "This site is worth a visit. Before signing a lease, a retailer would still need to know how many nearby households would shop there.",
+        "fr": "Cet emplacement mérite une visite. Avant de signer un bail, le détaillant devrait encore estimer combien de ménages du quartier feraient leurs achats sur place."
       }
     },
     {
@@ -228,17 +228,17 @@
         "fr": "Livraison"
       },
       "title": {
-        "en": "Thirteen loads on both days",
-        "fr": "Treize chargements chaque jour"
+        "en": "Two days, 13 loads each",
+        "fr": "Treize livraisons par jour"
       },
       "text": {
-        "en": "Two recycling centres offer a way to test that question. On May 28 and 29, 2020, the city recorded 13 deliveries of mixed recyclables each day at the southern centre. Would you plan the same shift for both days?",
-        "fr": "Prenons le cas de deux centres de tri. Les 28 et 29 mai 2020, la ville a enregistré chaque jour 13 livraisons de matières recyclables mélangées au centre sud. Prévoiriez-vous le même quart de travail les deux jours?"
+        "en": "At the southern recycling centre, trucks delivered 13 loads on May 28, 2020, and another 13 the next day. Did the sorting crew have the same amount of work both days?",
+        "fr": "Au centre de tri du sud, les camions ont livré 13 chargements le 28 mai 2020 et autant le lendemain. L’équipe avait-elle autant de matières à trier les deux jours?"
       },
       "paragraphs": [
         {
-          "en": "The southern centre received 66.65 tonnes on May 28 and 51.07 tonnes the next day. That’s 15.58 fewer tonnes to sort, even with the same number of arrivals. One load on the second day weighed just 145 kg.",
-          "fr": "Le centre sud a reçu 66,65 tonnes le 28 mai et 51,07 tonnes le lendemain. Cela fait 15,58 tonnes de moins à trier pour autant de livraisons. Le deuxième jour, l’un des chargements pesait à peine 145 kg."
+          "en": "The centre received 66.65 tonnes on May 28 and 51.07 tonnes on May 29. The lightest load on the second day weighed just 145 kg.",
+          "fr": "Le centre a reçu 66,65 tonnes le 28 mai et 51,07 tonnes le 29 mai. Le deuxième jour, le chargement le plus léger pesait à peine 145 kg."
         }
       ],
       "media": {
@@ -250,8 +250,8 @@
         },
         "stepTitles": [
           {
-            "en": "What crossed the scale?",
-            "fr": "Combien pesaient les chargements?"
+            "en": "How much came off the trucks?",
+            "fr": "Quelle quantité a-t-on déchargée?"
           }
         ]
       },
@@ -267,8 +267,8 @@
         "zoom": 9.52
       },
       "decision": {
-        "en": "Use arrivals to plan unloading and tonnes to plan sorting. Check several weeks of weights before setting a regular shift.",
-        "fr": "Planifiez le déchargement selon le nombre de livraisons et le tri selon le tonnage. Consultez plusieurs semaines de pesées avant de fixer l’horaire habituel."
+        "en": "On May 29, the crew handled the same number of deliveries but had 15.58 fewer tonnes to sort. A supervisor could use several weeks of counts and weights to plan staffing for each job.",
+        "fr": "Le 29 mai, l’équipe a effectué autant de déchargements, avec 15,58 tonnes de moins à trier. Plusieurs semaines de relevés permettraient de prévoir les effectifs à affecter à chaque tâche."
       }
     }
   ],

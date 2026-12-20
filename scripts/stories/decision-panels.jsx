@@ -1,11 +1,11 @@
 import { render } from 'preact'
-import { useRef, useState, useEffect } from 'preact/hooks'
+import { useRef, useState, useEffect, useLayoutEffect } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
 import { Bars } from './compare'
 import { MapTools, useExpanded } from './map'
 import { usePanelZoom, useScene } from './use-scene'
 import { DistrictMap, DeliveryMap } from './decision-maps'
-import { dateLabel, kilograms, roadBudget, tonnes, tripMinutes } from './decision-model.mjs'
+import { dateLabel, kilograms, roadBudget, tonnes, travelReadings, tripMinutes } from './decision-model.mjs'
 
 const revision = new URL(document.currentScript?.src || location.href).search
 const fr = document.documentElement.lang === 'fr'
@@ -289,7 +289,7 @@ function Delivery({ data, stage, label, expand, chart }) {
   const [day, selectDay] = useReading(Math.round(stage))
   return (
     <>
-      <DeliveryMap {...{ data, label, day, selectDay, expand, t }} />
+      <DeliveryMap {...{ data, label, day, selectDay, expand, stage, t }} />
       {createPortal(<Weights {...{ data, day, selectDay }} />, chart)}
     </>
   )
@@ -304,13 +304,36 @@ function Coverage({ panel, stage, data, expand, label, chart }) {
   const added = proposal && comparison >= 0.5
   const count = proposal ? market.unreached - (added ? market.gain : 0) : totals[band].households
   const time = (i) => tripMinutes(data, i, approach.value)
+  useLayoutEffect(() => {
+    if (proposal) return
+    const readings = travelReadings(data, approach.value)
+    for (const field of chart.closest('.chapter-copy').querySelectorAll('[data-reading]')) {
+      field.textContent = readings[field.dataset.reading]
+    }
+  }, [approach.value, proposal, chart, data])
   return (
     <>
       <DistrictMap
         {...{ proposal, band, data, expand, t, num, label }}
         stage={proposal ? comparison : stage}
         approach={approach.value}
-      />
+      >
+        {!proposal && (
+          <div
+            class="reach-bands"
+            role="group"
+            aria-label={t('Households by drive time', 'Ménages par durée du trajet')}
+          >
+            {totals.map(({ minutes, households }, i) => (
+              <button type="button" key={minutes} aria-pressed={i === band} onClick={() => select(i)}>
+                <span>{time(i)} min</span>
+                <strong>{num(households)}</strong>
+                <i style={{ width: (100 * households) / totals.at(-1).households + '%' }} />
+              </button>
+            ))}
+          </div>
+        )}
+      </DistrictMap>
       <div class="decision-stat">
         <span>
           {proposal
@@ -354,7 +377,7 @@ function Coverage({ panel, stage, data, expand, label, chart }) {
             <>
               <Assumption
                 control={approach}
-                label={t('Time on the new road', 'Temps sur la nouvelle route')}
+                label={t('Time to the junction', 'Trajet jusqu’au carrefour')}
                 format={(v) => v + ' min'}
               />
               <div class="scenario-result" role="status">
@@ -362,29 +385,15 @@ function Coverage({ panel, stage, data, expand, label, chart }) {
                   {time(band)} min · {num(count)} {t('households', 'ménages')}
                 </strong>
                 <span>
-                  {t('Same coverage. The trip includes ', 'Même zone desservie. Le trajet comprend ')}
                   {approach.value}
-                  {t(' min to the track and ', ' min pour rejoindre la piste et ')}
+                  {t(' min to the junction + ', ' min jusqu’au carrefour + ')}
                   {totals[band].minutes - data.newRoadMinutes}
-                  {t(' min on existing roads.', ' min sur les routes existantes.')}
+                  {t(' min on existing roads', ' min sur les routes existantes')}
                 </span>
               </div>
             </>,
             chart,
           )}
-          <div
-            class="reach-bands"
-            role="group"
-            aria-label={t('Households by drive time', 'Ménages par durée du trajet')}
-          >
-            {totals.map(({ minutes, households }, i) => (
-              <button type="button" key={minutes} aria-pressed={i === band} onClick={() => select(i)}>
-                <span>{time(i)} min</span>
-                <strong>{num(households)}</strong>
-                <i style={{ width: (100 * households) / totals.at(-1).households + '%' }} />
-              </button>
-            ))}
-          </div>
         </>
       )}
     </>

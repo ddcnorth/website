@@ -74,7 +74,7 @@ ${scenes.map(({ id, title, text, paragraphs = [], decision, media, href, visible
             <h2 id="${id}-title">${title}</h2>
 ${[text, ...paragraphs].map((p, j) => media.stepTitles?.[j - 1]
   ? `            <div class="story-beat"><h3>${media.stepTitles[j - 1]}</h3><p>${sampleText(p, media, true)}</p>${decision && j === paragraphs.length ? `<p class="next-decision">${decision}</p>` : ''}</div>`
-  : `            <p>${p}</p>`).join('\n')}${href ? `
+  : `            <p>${sampleText(p, media, true)}</p>`).join('\n')}${href ? `
             <a class="text-link exercise" href="${href}" target="_blank" rel="noopener">${ui.exercise} ${arrow}</a>` : ''}
           </div>
         </section>`).join('\n')}
@@ -118,7 +118,7 @@ export function projectPackage(story, lang, origin = 'https://ddcnorth.com') {
   const { slug, title, summary, sourceNote, region, links, conclusion, project } = story;
   const { layers, places = [], map, ...metadata } = project;
   const scenes = story.scenes.map(({ media, href, decision, ...scene }, i) => ({
-    ...scene,
+    ...scene, text: sampleText(scene.text, media),
     paragraphs: scene.paragraphs?.map(p => sampleText(p, media)).concat(decision ? [decision] : []),
     kicker: number(i) + ' · ' + scene.label, focus: scene.label, placeIds: scene.placeIds ?? [],
   }));

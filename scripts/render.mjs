@@ -1,3 +1,4 @@
+import { travelReadings } from './stories/decision-model.mjs';
 import { formatReadings } from './stories/surface-grid.mjs';
 import {storyText, readStoryLanguages} from './stories/language.mjs';
 import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -78,7 +79,9 @@ async function loadStory(name, lang) {
         (scene.media.compare ? titles.length !== 2 : !scene.media.panel || !titles.length))) {
       throw new Error(`Invalid chapter steps in ${slug}/${scene.id}`);
     }
-    if (titles && scene.paragraphs.some(text => text.includes('{{'))) {
+    if (scene.media.panel === 'reach' && story.reader === 'decisions') {
+      scene.media.readings = travelReadings(JSON.parse(await readFile(`assets/stories/${slug}/decisions.json`, 'utf8')));
+    } else if (titles && scene.paragraphs.some(text => text.includes('{{'))) {
       const { samples } = JSON.parse(await readFile(`assets/stories/${slug}/survey.json`, 'utf8'));
       scene.media.readings = formatReadings(samples[0], lang);
     }
