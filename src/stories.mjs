@@ -125,11 +125,15 @@ export function projectPackage(story, lang, origin = 'https://ddcnorth.com') {
   return {
     version: 1, defaultLocale: lang, slug: `ddcnorth-${slug}-${lang}`, kind: 'map-story', title, region, summary,
     sourceNote, ...metadata, links, details: [conclusion],
-    layers: layers.map(({ id, label }) => ({ id, label, type: 'boundary', checked: scenes[0].visibleLayerIds.includes(id) })),
+    layers: layers.map(({ id, label, geometry }) => ({ id, label, type: geometry === 'point' ? 'point' : 'boundary', checked: scenes[0].visibleLayerIds.includes(id) })),
     scenes, files: [{ label: title, detail: 'story-map-v1' }],
     workspace: {
       type: 'story-map', schema: 'story-map-v1', accent: '#0b2b4a', map, places,
-      options: { layout: 'sidecar', sidecarVariant: 'docked', storyCover: false, chapterNavigation: true, sectionUrl: true },
+      options: {
+        layout: 'sidecar', sidecarVariant: 'docked', storyCover: false, chapterNavigation: true, sectionUrl: true,
+        // Leave the comparison slider accessible in a narrow sidecar.
+        legendCollapsed: scenes.some(scene => scene.comparison) ? 'always' : 'auto',
+      },
       layers: layers.map(({ label, data, ...layer }) => ({
         idProperty: 'id', fillOpacity: layer.category ? 0.88 : 0.36, lineColor: '#0b2b4a', lineOpacity: 0.65,
         lineWidth: 0.7, ...layer, data: `${origin}/assets/stories/${slug}/${data}`,

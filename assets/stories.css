@@ -309,22 +309,29 @@ body:has(#story-info[open]) { overflow: hidden; }
 }
 .wildfire .reveal-key strong:last-child { text-align: right; }
 .wildfire .reveal-key span { display: none; }
-.wildfire .terrain-toggle {
+.fire-layers {
   position: absolute;
   top: 16px;
   left: 16px;
-  padding-inline: 12px;
-  min-height: 42px;
-  font-size: .85rem;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
   background: var(--canvas);
-  color: var(--ink);
   border-radius: var(--ddc-radius-control);
   box-shadow: 0 1px 7px #00183324;
 }
-.wildfire .terrain-toggle[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
+.fire-layers button {
+  padding-inline: 10px;
+  min-height: 36px;
+  font-size: .85rem;
+  color: var(--ink);
+  border-radius: calc(var(--ddc-radius-control) - 2px);
+}
+.fire-layers button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
 @media (max-width: 800px) {
-  .wildfire .terrain-toggle { top: 9px; left: 9px; min-height: 36px; font-size: .8rem; }
-  .wildfire .reveal-key { padding-inline: 9px; }
+  .fire-layers { top: 9px; left: 9px; }
+  .fire-layers button { padding-inline: 7px; font-size: .8rem; }
+  .wildfire .reveal-key { padding-inline: 9px; font-size: clamp(.7rem, 3.4vw, .75rem); }
 }
 .chapter-list .chapter {
   grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
