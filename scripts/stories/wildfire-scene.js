@@ -1,74 +1,41 @@
-import { BufferAttribute, BufferGeometry, MOUSE, Points, ShaderMaterial, TOUCH, Vector3 } from 'three'
-import { createLocalMesh, createLocalScene } from '@pgmaps/geo-toolkit/local-scene'
+import { BufferAttribute, BufferGeometry, Points, ShaderMaterial, Vector3 } from 'three'
+import { createLocalMesh } from '@pgmaps/geo-toolkit/local-scene'
 import { contourMaterial, terrainGrid } from './terrain-grid'
-import { size as n, readScan, heightColor } from './fire-scan.mjs'
+import { size, extent, gap, readScan, landscapeScan, heightColor } from './fire-scan.mjs'
+import { pairViewport } from './pair-viewport'
 
-// Use the highest observed return in each half-metre cell for the relief.
-// Leave gaps open across empty cells and abrupt drops. Nothing is extended
-// down to the ground from a treetop.
-function upperSurface(points, positions, colors) {
-  const width = n * 2
-  const top = new Int32Array(width * width).fill(-1)
-  points.forEach(({ x, y, height }, i) => {
-    if (height < 0.5) return
-    const k = Math.floor(y * 2) * width + Math.floor(x * 2)
-    if (top[k] === -1 || points[top[k]].height < height) top[k] = i
-  })
-  const faces = []
-  function join(a, b, c) {
-    if (a < 0 || b < 0 || c < 0) return
-    const heights = [points[a].z, points[b].z, points[c].z]
-    if (Math.max(...heights) - Math.min(...heights) <= 2.5) faces.push(a, b, c)
-  }
-  for (let y = 0; y < width - 1; y++)
-    for (let x = 0; x < width - 1; x++) {
-      const k = y * width + x
-      const a = top[k],
-        b = top[k + 1],
-        c = top[k + width],
-        d = top[k + width + 1]
-      if (a < 0 || d < 0) {
-        join(a, b, c)
-        join(b, c, d)
-      } else {
-        join(a, b, d)
-        join(a, c, d)
-      }
-    }
-  return createLocalMesh({ positions, colors, indices: new Uint32Array(faces) })
-}
-
-function flight(buffer, terrainMaterial) {
-  const { ground, points } = readScan(new Uint8Array(buffer))
-  const side = n + 1
-  const grid = terrainGrid(side, (i) => ground[(n - Math.floor(i / side)) * side + (i % side)])
+function flight(scan, overview, contour) {
+  const n = overview ? extent : size,
+    side = n + 1
+  const { ground } = scan
   const colors = new Uint8Array(side * side * 3)
-  for (let i = 0; i < side * side; i++) {
-    const slope = i >= side ? grid.positions[i * 3 + 1] - grid.positions[(i - side) * 3 + 1] : 0
-    colors.set(
-      heightColor(0).map((v) => v * Math.max(0.55, Math.min(1.25, 1 + slope * 0.55))),
-      3 * i,
-    )
-  }
+  const grid = terrainGrid(side, (i) => {
+    const post = (n - Math.floor(i / side)) * side + (i % side)
+    if (overview) colors.set(scan.rgb.subarray(3 * post, 3 * post + 3), 3 * i)
+    else colors.set(heightColor(0), 3 * i)
+    return ground[post]
+  })
   const terrain = createLocalMesh({ ...grid, colors })
   const plain = terrain.object.material
-  const xyz = new Float32Array(points.length * 3),
-    rgb = new Uint8Array(points.length * 3)
-  points.forEach(({ x, y, z, height }, i) => {
+  const count = overview ? scan.count : scan.points.length
+  const xyz = new Float32Array(count * 3)
+  const rgb = new Uint8Array(count * 3)
+  const heights = new Float32Array(count)
+  let i = 0
+  const ramp = Array.from({ length: 301 }, (_, k) => heightColor(k / 10, overview))
+  function add(x, y, z, h) {
     xyz.set([x + 0.5, z, n + 0.5 - y], 3 * i)
-    rgb.set(heightColor(height), 3 * i)
-  })
-  const canopy = upperSurface(points, xyz, rgb)
+    rgb.set(ramp[Math.min(300, Math.round(h * 10))], 3 * i)
+    heights[i++] = h
+  }
+  if (overview) scan.each(add)
+  else for (const { x, y, z, height } of scan.points) add(x, y, z, height)
+  // The only triangles in this scene belong to the ground grid. Laser
+  // returns above it are independent points, including in the full plot.
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(xyz, 3))
   geometry.setAttribute('color', new BufferAttribute(rgb, 3, true))
-  geometry.setAttribute(
-    'height',
-    new BufferAttribute(
-      Float32Array.from(points, (p) => p.height),
-      1,
-    ),
-  )
+  geometry.setAttribute('height', new BufferAttribute(heights, 1))
   const material = new ShaderMaterial({
     vertexColors: true,
     uniforms: { diameter: { value: 1 }, contours: { value: false } },
@@ -85,18 +52,26 @@ function flight(buffer, terrainMaterial) {
   const cloud = new Points(geometry, material)
   return {
     terrain: terrain.object,
-    canopy: canopy.object,
     cloud,
-    show(visible, layers, diameter) {
-      terrain.object.visible = visible
-      terrain.object.material = layers.contours ? terrainMaterial : plain
-      canopy.object.visible = visible && !layers.raw
-      cloud.visible = visible
-      material.uniforms.contours.value = layers.contours
+    footprint: overview
+      ? [
+          [0, 0],
+          [size, 0],
+          [size, size],
+          [0, size],
+        ].map(([dx, dy]) => {
+          const x = n / 2 + gap.east + dx,
+            y = n / 2 + gap.north + dy
+          return [x + 0.5, ground[y * side + x], n + 0.5 - y]
+        })
+      : null,
+    show(visible, lines, diameter) {
+      terrain.object.visible = cloud.visible = visible
+      terrain.object.material = lines ? contour : plain
+      material.uniforms.contours.value = lines
       material.uniforms.diameter.value = diameter
     },
     dispose() {
-      canopy.dispose()
       geometry.dispose()
       material.dispose()
       terrain.dispose()
@@ -105,109 +80,84 @@ function flight(buffer, terrainMaterial) {
 }
 
 export async function createWildfire(host, root, label, lost, signal, onMoved) {
-  const buffers = await Promise.all(
-    [2018, 2021].map(async (year) => {
-      const res = await fetch(root + 'fire-scan-' + year + '.bin', { signal })
-      if (!res.ok) throw new Error('Missing flight')
-      return res.arrayBuffer()
-    }),
+  const scans = await Promise.all(
+    ['landscape', 'scan'].flatMap((name) =>
+      [2018, 2021].map(async (year) => {
+        const res = await fetch(root + 'fire-' + name + '-' + year + '.bin', { signal })
+        if (!res.ok) throw new Error('Missing flight')
+        const bytes = new Uint8Array(await res.arrayBuffer())
+        return name === 'landscape' ? landscapeScan(bytes) : readScan(bytes)
+      }),
+    ),
   )
   signal.throwIfAborted()
-  const view = createLocalScene({ label, onChange: queue, maxTilt: 1.34 })
-  const { canvas, camera, controls } = view
-  const material = contourMaterial(host, signal, queue, 1837, 5, 20)
-  const pair = buffers.map((bytes) => flight(bytes, material))
-  for (const f of pair) view.scene.add(f.terrain, f.canopy, f.cloud)
-  let frame = 0,
-    split = 50,
-    layers = { raw: false, contours: false },
-    expanded = false,
-    home,
-    ratio = 1
-  function queue() {
-    if (!frame) frame = requestAnimationFrame(draw)
-  }
-  function draw() {
-    frame = 0
-    if (!home) return
-    onMoved(
-      Math.abs(home.zoom - camera.zoom) > 0.001 ||
-        controls.target.distanceTo(home.target) > 0.01 ||
-        Math.abs(controls.getPolarAngle() - home.tilt) > 0.001 ||
-        Math.abs(controls.getAzimuthalAngle() - home.azimuth) > 0.001,
-    )
-    const diameter = ratio * Math.max(1.5, Math.min(15, camera.zoom * (layers.raw ? 0.12 : 0.25)))
-    view.renderComparison(split, (side) => {
-      pair[0].show(side === 'left', layers, diameter)
-      pair[1].show(side === 'right', layers, diameter)
-    })
-  }
-  function size() {
-    const w = host.clientWidth,
-      h = host.clientHeight
-    if (!w || !h) return
-    ratio = Math.min(2, devicePixelRatio || 1)
-    material.uniforms.ratio.value = ratio
-    view.resize(w, h, ratio)
-    const saved = home && {
-      target: controls.target.clone(),
-      azimuth: controls.getAzimuthalAngle(),
-      tilt: controls.getPolarAngle(),
-      scale: camera.zoom / home.zoom,
-    }
-    const fit =
-      view.frame(pair[0].cloud.geometry, { width: w, height: h - 90, offset: new Vector3(420, 730, 840) }) *
-      0.87
-    home = {
-      target: controls.target.clone(),
-      zoom: fit,
-      tilt: controls.getPolarAngle(),
-      azimuth: controls.getAzimuthalAngle(),
-    }
-    controls.minZoom = fit * 0.65
-    controls.maxZoom = fit * 6
-    view.move(saved ? { ...saved, zoom: saved.scale * fit } : home, 0)
-  }
-  controls.mouseButtons.LEFT = MOUSE.ROTATE
-  controls.mouseButtons.RIGHT = MOUSE.PAN
-  controls.touches.TWO = TOUCH.DOLLY_PAN
-  function gesture() {
-    controls.touches.ONE = expanded ? TOUCH.ROTATE : -1
-    canvas.style.touchAction = expanded ? 'none' : 'pan-y'
-  }
-  function wheel(e) {
-    if (!expanded && !e.ctrlKey && !e.metaKey) e.stopImmediatePropagation()
-  }
-  canvas.addEventListener('wheel', wheel, { capture: true, signal })
-  canvas.addEventListener('webglcontextlost', lost, { signal })
-  const resize = new ResizeObserver(size)
-  signal.addEventListener(
-    'abort',
-    () => {
-      resize.disconnect()
-      cancelAnimationFrame(frame)
-      pair.forEach((f) => f.dispose())
-      view.dispose()
+  // MapSwipe clips the second flight in the compositor. Only camera or
+  // layer changes need to redraw the two full point clouds.
+  const second = host.parentElement.querySelector('.second-flight')
+  const frame = second.getContext('2d')
+  if (!frame) throw new Error('Missing comparison canvas')
+  let detail = false,
+    lines = false
+  const marker = host.querySelector('.gap-boundary')
+  const contour = contourMaterial(host, signal, () => viewer.update(), 1837, 5, 20)
+  const flights = scans.map((s, i) => flight(s, i < 2, contour))
+  let mounted = false
+  const viewer = pairViewport(host, label, lost, signal, onMoved, {
+    framing: (w, h) =>
+      detail
+        ? {
+            geometry: flights[2].cloud.geometry,
+            width: w,
+            height: h - 90,
+            offset: new Vector3(420, 730, 840),
+            scale: 0.87,
+          }
+        : {
+            geometry: flights[0].terrain.geometry,
+            width: w,
+            height: h - 104,
+            offset: new Vector3(340, 570, 780),
+            shift: 10,
+            scale: 0.94,
+          },
+    render(view, ratio) {
+      if (!mounted) {
+        flights.forEach((f) => view.scene.add(f.terrain, f.cloud))
+        mounted = true
+      }
+      contour.uniforms.ratio.value = ratio
+      const diameter =
+        ratio *
+        (detail
+          ? Math.max(1.5, Math.min(10, view.camera.zoom * 0.12))
+          : Math.max(1.5, Math.min(7, view.camera.zoom * 0.86)))
+      if (!detail)
+        marker.setAttribute('points', flights[0].footprint.map((p) => view.project(p).join(',')).join(' '))
+      const draw = (active) => {
+        flights.forEach((flight, i) => flight.show(i === active, lines, diameter))
+        view.render()
+      }
+      draw(detail ? 3 : 1)
+      const { canvas } = view
+      if (second.width !== canvas.width || second.height !== canvas.height) {
+        second.width = canvas.width
+        second.height = canvas.height
+      }
+      frame.globalCompositeOperation = 'copy'
+      frame.drawImage(canvas, 0, 0)
+      draw(detail ? 2 : 0)
     },
-    { once: true },
-  )
-  host.append(canvas)
-  resize.observe(host)
-  gesture()
-  size()
+    dispose() {
+      flights.forEach((f) => f.dispose())
+    },
+  })
   return {
-    zoom: (delta) =>
-      view.focus(
-        controls.target.clone(),
-        Math.min(controls.maxZoom, Math.max(controls.minZoom, camera.zoom * 1.4 ** delta)),
-      ),
-    reset: () => view.move(home, 0),
-    compare(percent, options, full) {
-      split = percent
-      layers = options
-      expanded = full
-      gesture()
-      queue()
+    ...viewer,
+    compare(options, full) {
+      const refit = options.detail !== detail
+      detail = options.detail
+      lines = options.contours
+      viewer.update(full, refit)
     },
   }
 }

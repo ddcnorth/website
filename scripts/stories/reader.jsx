@@ -22,6 +22,10 @@ if (dialog.showModal) {
 }
 
 const chapters = [...article.querySelectorAll('.chapter')]
+// Preserve old bookmarks to the closing chapter of this story.
+if (location.hash === '#carbon' && !document.getElementById('carbon') && article.querySelector('#timber [data-panel="timber"]')) {
+  history.replaceState(history.state, '', '#timber')
+}
 // Chart insertion and web fonts can move the initial fragment by a full
 // paragraph on small screens. Ground manages its own three scroll positions.
 const linkedPanel = chapters.find(c => '#' + c.id === location.hash && c.querySelector('[data-panel]'))
@@ -84,7 +88,7 @@ for (const figure of article.querySelectorAll('[data-compare]')) {
 }
 
 if (article.querySelector('[data-panel]')) {
-  const enhanced = enhanceSurvey(article, scenes, reading, cameras).then(data => {
+  const enhanced = enhanceSurvey(article, reading, cameras).then(data => {
     if (data) reliefs.forEach(draw => draw(data))
   }).catch(() => {
     // The article and static maps are complete even if the data request fails.

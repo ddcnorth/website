@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 import { createCanvas } from '@napi-rs/canvas'
 import proj4 from 'proj4'
-import { heightColor, readScan, size } from './fire-scan.mjs'
+import { heightColor, readScan, size, gap, landscapeScan } from './fire-scan.mjs'
 
 const input = process.argv[2] || '../../../PGMaps/public/data/lidar/plumas'
 const folder = '../../assets/stories/forest-inventory/'
@@ -13,8 +13,7 @@ const { scans, site, z } = JSON.parse(gunzipSync(readFileSync(`${input}/forest.j
 assert.equal(z, 1837)
 const canopy = scans.map((scan) => Buffer.from(scan.canopy, 'base64'))
 const n = 200
-const west = 52,
-  south = -35
+const { east: west, north: south } = gap
 
 // Regional 500 m MODIS dates provide context only. Do not assign a fire
 // date or cause to any individual laser return in the close-up.
@@ -45,6 +44,32 @@ for (const [i, scan] of scans.entries()) {
   assert(scan.days.every((day) => day.startsWith(String(year))))
   const { maxima, points } = readScan(readFileSync(folder + `fire-scan-${year}.bin`))
   detail[year] = { returns: points.length, tall: maxima.filter((cm) => cm >= 1000).length }
+  const area = landscapeScan(readFileSync(folder + `fire-landscape-${year}.bin`))
+  const plan = createCanvas(pixels, pixels)
+  const brush = plan.getContext('2d')
+  brush.scale(pixels / n, pixels / n)
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const k = 3 * (y * (n + 1) + x)
+      brush.fillStyle = `rgb(${area.rgb.subarray(k, k + 3).join(',')})`
+      brush.fillRect(x, n - 1 - y, 1, 1)
+    }
+  const bands = Array.from({ length: 301 }, () => [])
+  area.each((x, y, z, h) => bands[Math.min(300, Math.round(h * 10))].push(x, n - y))
+  bands.forEach((points, j) => {
+    brush.fillStyle = `rgb(${heightColor(j / 10, true).join(',')})`
+    for (let i = 0; i < points.length; i += 2)
+      brush.fillRect(points[i] - 0.33, points[i + 1] - 0.33, 0.66, 0.66)
+  })
+  for (const [color, width] of [
+    ['#12334c', 1.8],
+    ['#fff', 0.9],
+  ]) {
+    brush.strokeStyle = color
+    brush.lineWidth = width
+    brush.strokeRect(n / 2 + west, n / 2 - south - size, size, size)
+  }
+  save(`fire-landscape-${year}.webp`, plan.toBuffer('image/webp', 91))
   const image = createCanvas(pixels, pixels)
   const map = image.getContext('2d')
   map.scale(pixels / size, pixels / size)
@@ -79,11 +104,11 @@ for (const [i, scan] of scans.entries()) {
   }
   save(`fire-heights-${year}.webp`, image.toBuffer('image/webp', 95))
   const x = (i * pixels) / 2
-  ctx.drawImage(image, x, 0, pixels / 2, pixels, x, 0, pixels / 2, pixels)
+  ctx.drawImage(plan, x, 0, pixels / 2, pixels, x, 0, pixels / 2, pixels)
 }
 ctx.fillStyle = '#fff'
 ctx.fillRect(pixels / 2 - 1, 0, 2, pixels)
-save('fire-heights.webp', composite.toBuffer('image/webp', 95))
+save('fire-landscape.webp', composite.toBuffer('image/webp', 95))
 
 // Summary polygons use cells measured in both surveys only.
 const features = []

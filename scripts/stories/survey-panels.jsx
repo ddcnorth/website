@@ -1,13 +1,12 @@
 import { render } from 'preact'
-import { useMemo, useState } from 'preact/hooks'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
 import { Wildfire } from './wildfire'
-import { SurveyMap } from './map'
+import { MapTools, SurveyMap, useExpanded } from './map'
 import { Bars, Compare } from './compare'
-import { polygonCentroid, polygonContains } from 'd3'
-import { LegendItem, MapLegend, MapSteppedLegend } from '@pgmaps/geo-toolkit/ui/map-panels'
-import { areaRadiusScale, paletteInterpolator } from '@pgmaps/geo-toolkit/scales'
-import { band, rate, scales, symbolSize } from './metrics.mjs'
+import { MapLegend, MapSteppedLegend } from '@pgmaps/geo-toolkit/ui/map-panels'
+import { timberPlots } from './timber-plots.mjs'
+import { useScene } from './use-scene'
 
 const fr = document.documentElement.lang === 'fr'
 const t = (en, french) => (fr ? french : en)
@@ -114,10 +113,7 @@ function Crowns({ data, plan, chart }) {
   )
 }
 
-const noEstimate = '#d7dce1'
-const missingLabel = t('No estimate', 'Sans estimation')
-
-function SurveyLegend({ title, unit, colors, ticks, cells = false, missing = false }) {
+function SurveyLegend({ title, unit, colors, ticks }) {
   const bands = colors.map((color, i) => ({ color, label: ticks[i] }))
   return (
     <MapLegend
@@ -130,239 +126,115 @@ function SurveyLegend({ title, unit, colors, ticks, cells = false, missing = fal
         </>
       }
     >
-      <MapSteppedLegend
-        className={cells ? 'legend-bands' : 'legend-gradient'}
-        variant={cells ? 'strip' : 'gradient'}
-        bands={bands}
-        labels={ticks}
-      />
-      {missing && (
-        <LegendItem className="legend-key" color={noEstimate} swatchShape="circle" label={missingLabel} />
-      )}
+      <MapSteppedLegend className="legend-gradient" variant="gradient" bands={bands} labels={ticks} />
     </MapLegend>
   )
 }
 
-function Inventory({ data, metric, selected, choose, plan, chart }) {
-  const [compare, toggle] = useState(data.reading.compare ?? false)
-  data.reading.compare = compare
-  const [fraction, setFraction] = useState(data.reading.fraction ?? data.fraction)
-  data.reading.fraction = fraction
-  const [cells, setCells] = useState(data.reading[metric + 'Cells'] ?? false)
-  data.reading[metric + 'Cells'] = cells
-  const scale = scales[metric]
-  const color = useMemo(() => paletteInterpolator(scale), [scale])
-  // Hold the radius scale fixed while switching carbon assumptions.
-  const sizes = useMemo(
-    () =>
-      areaRadiusScale(
-        data.cells.map((c) => rate(c, metric, 0.5)),
-        symbolSize,
-      ),
-    [data, metric],
-  )
-  const centres = useMemo(() => data.cells.map((c) => polygonCentroid(c.ring)), [data.cells])
-  const result = rate(selected, metric, fraction)
-  const cellColor = (cell) => scale.colors[band(rate(cell, metric, fraction), metric)] ?? noEstimate
-  const timber = metric === 'timber'
-  const amount = (n) => (n == null ? missingLabel : value(n) + ' ' + scale.unit)
-  const rows = timber
-    ? [
-        { label: selected.id, amount: result, display: amount(result) },
-        {
-          label: t('Site average', 'Moyenne du site'),
-          amount: data.meanVolume,
-          display: amount(data.meanVolume),
-        },
-      ]
-    : [data.fraction, 0.5].map((f) => ({
-        label: t('Carbon at ', 'Carbone à ') + Math.round(100 * f) + (fr ? ' %' : '%'),
-        amount: data.biomass * f,
-        display: value(data.biomass * f) + ' t C',
-      }))
-  const caption = timber
-    ? null
-    : t('Difference across the site', 'Écart pour le site') +
-      ' · +' +
-      value(data.biomass * (0.5 - data.fraction)) +
-      ' t C'
-  function pick(x, y) {
-    // A boundary cell can be narrower than its symbol. Prefer a direct hit.
-    let cell
-    if (!cells) {
-      let nearest = Infinity
-      centres.forEach(([cx, cy], i) => {
-        const d = Math.hypot(x - cx, y - cy)
-        if (
-          d < nearest &&
-          d <= (sizes.radius(rate(data.cells[i], metric, fraction)) || symbolSize.minRadius)
-        ) {
-          nearest = d
-          cell = data.cells[i]
-        }
-      })
-    }
-    cell ??= data.cells.find(({ ring }) => polygonContains(ring, [x, y]))
-    if (cell) choose(cell)
-  }
-  const mode = (
-    <div class="map-mode" role="group" aria-label={t('Inventory view', 'Vue de l’inventaire')}>
-      <button aria-pressed={!cells} onClick={() => setCells(false)}>
-        {t('Map', 'Carte')}
-      </button>
-      <button aria-pressed={cells} onClick={() => setCells(true)}>
-        {t('Cells', 'Cellules')}
-      </button>
-    </div>
-  )
-  function symbol(cell, i) {
-    const [cx, cy] = centres[i]
-    const n = rate(cell, metric, fraction)
-    const r = sizes.radius(n) || symbolSize.minRadius
-    return (
-      <g key={cell.id}>
-        <circle
-          {...{ cx, cy, r }}
-          stroke={n == null ? '#68747d' : '#ffffff'}
-          stroke-width=".52"
-          fill={n == null ? noEstimate : color(n / (scale.step * 4))}
-        />
-        {cell === selected && (
-          <>
-            <circle {...{ cx, cy }} r={r + 1.3} fill="none" stroke="#0b2030" stroke-width="2.4" />
-            <circle {...{ cx, cy }} r={r + 1.3} fill="none" stroke="#ff985f" stroke-width="1.45" />
-          </>
-        )}
-      </g>
-    )
-  }
-  const map = (canopy = false) => (
-    <svg
-      viewBox="0 0 300 300"
-      onClick={(event) => selectPoint(event, pick)}
-      role="img"
-      aria-label={canopy ? t('Canopy', 'Canopée') : t('Inventory by survey cell', 'Inventaire par cellule')}
-    >
-      {(canopy || !cells) && <image href={plan} width="300" height="300" />}
-      {!canopy && !cells && (
-        <>
-          <rect width="300" height="300" class="map-wash" />
-          {data.cells.map(symbol)}
-        </>
-      )}
-      {!canopy &&
-        cells &&
-        data.cells.map((cell) => (
-          <polygon
-            key={cell.id}
-            points={points(cell)}
-            fill={cellColor(cell)}
-            stroke="var(--cell-edge)"
-            stroke-width=".45"
-          />
-        ))}
-      {(canopy || cells) && (
-        <>
-          <polygon
-            points={points(selected)}
-            fill="none"
-            stroke="#0b2030"
-            stroke-width="3"
-            pointer-events="none"
-          />
-          <polygon
-            points={points(selected)}
-            fill="none"
-            stroke="#ff985f"
-            stroke-width="1.8"
-            pointer-events="none"
-          />
-        </>
-      )}
-    </svg>
-  )
+const timberLabel = t(
+  'The 19 treetops in each plot at the same scale',
+  'Les 19 cimes de chaque placette à la même échelle',
+)
+function Timber({ data, chart }) {
+  const root = useRef(null)
+  const host = useRef(null)
+  const expand = useExpanded(root)
+  const { viewer, moved } = useScene('createTimber', root, host, data, timberLabel)
+  const [map, showMap] = useState(data.reading.locations ?? false)
+  const stands = viewer && !map
+  useEffect(() => {
+    data.reading.locations = map
+    viewer?.update(expand.expanded)
+  }, [viewer, map, expand.expanded, data])
+  const caption = t('Estimated net timber per 400 m² plot', 'Volume net estimé par placette de 400 m²')
   return (
     <>
-      {createPortal(<Bars rows={rows} caption={caption} />, chart)}
-      <SurveyMap
-        view={metric}
-        data={data}
-        pick={pick}
-        legend={
-          <SurveyLegend
-            title={timber ? t('Timber', 'Bois') : t('Carbon', 'Carbone')}
-            unit={scale.unit}
-            colors={scale.colors}
-            ticks={scale.colors.map((_, i) => i * scale.step + (i === scale.colors.length - 1 ? '+' : ''))}
-            cells={cells}
-            missing
-          />
-        }
-      >
-        {() =>
-          compare ? (
-            <Compare
-              square
-              left={map(true)}
-              right={map()}
-              leftLabel={t('Canopy', 'Canopée')}
-              rightLabel={t('Timber', 'Bois')}
-            />
-          ) : (
-            <div class="plot">{map()}</div>
-          )
-        }
-      </SurveyMap>
-      <div class="art-bar">
-        <output>
-          <strong>
-            {selected.id} · {amount(result)}
-          </strong>
-          {!timber && (
-            <>
-              <br />
-              {t('Site total', 'Total du site')} · <strong>{value(data.biomass * fraction)} t C</strong>
-            </>
-          )}
-          {selected.outside && result != null && (
-            <>
-              <br />
-              {t('Extrapolated', 'Extrapolation')}
-            </>
-          )}
-        </output>
-        <Cycle
-          items={data.cells}
-          index={data.cells.indexOf(selected)}
-          choose={choose}
-          name={t('Cell', 'Cellule')}
-        />
-      </div>
-      <div class="art-bar inventory-options">
-        {mode}
-        {timber ? (
-          <button class="compare-toggle" aria-pressed={compare} onClick={() => toggle(!compare)}>
-            {compare ? t('Timber only', 'Bois seul') : t('Compare canopy', 'Comparer la canopée')}
-          </button>
-        ) : (
-          <label class="carbon-share">
-            {t('Carbon share of dry biomass', 'Part de carbone dans la biomasse sèche')}
-            <select value={fraction} onChange={(event) => setFraction(Number(event.currentTarget.value))}>
-              {[data.fraction, 0.5].map((f) => (
-                <option value={f} key={f}>
-                  {Math.round(100 * f)}
-                  {fr ? ' %' : '%'}
-                </option>
+      {createPortal(
+        <Bars
+          caption={caption}
+          rows={data.plots.map(({ id, volume }) => ({
+            label: id,
+            amount: volume,
+            display: value(volume) + ' m³',
+          }))}
+        />,
+        chart,
+      )}
+      <div ref={root} class={'relief timber' + (stands ? ' live-3d' : '')}>
+        <div class="forest-scene" ref={host}>
+          {data.plots.map((plot) => (
+            <span key={plot.id} class="mean-line" aria-hidden="true" hidden={moved} />
+          ))}
+        </div>
+        {stands ? (
+          <>
+            <div class="stand-stats">
+              {data.plots.map(({ id, height }) => (
+                <div key={id}>
+                  <strong>{id}</strong>
+                  <span>{value(height)} m</span>
+                </div>
               ))}
-            </select>
-          </label>
+              <span>
+                {!moved && <i aria-hidden="true" />}
+                {t('Mean treetop height', 'Hauteur moyenne des cimes')}
+              </span>
+            </div>
+            <MapTools expand={expand} zoom={viewer.zoom} reset={moved && viewer.reset} />
+          </>
+        ) : (
+          <SurveyMap data={data} view="timber" expansion={expand} interactive={map}>
+            {() => (
+              <div class="plot">
+                <svg
+                  viewBox="0 0 300 300"
+                  role="img"
+                  aria-label={t(
+                    'H024 and H066 in the nine-hectare forest',
+                    'H024 et H066 dans les neuf hectares de forêt',
+                  )}
+                >
+                  <image href={data.plan} width={data.size} height={data.size} />
+                  {data.plots.map((plot) => (
+                    <g key={plot.id}>
+                      <polygon points={points(plot)} stroke="#081e2e" stroke-width="4" fill="#ffc48b44" />
+                      <polygon points={points(plot)} stroke="#ffbd85" stroke-width="2" fill="none" />
+                      <text
+                        x={plot.x + 17}
+                        y={plot.z + 4}
+                        font-size="11"
+                        font-weight="600"
+                        stroke="#081e2e"
+                        stroke-linejoin="round"
+                        stroke-width="3"
+                        paint-order="stroke"
+                        fill="white"
+                      >
+                        {plot.id}
+                      </text>
+                    </g>
+                  ))}
+                </svg>
+              </div>
+            )}
+          </SurveyMap>
+        )}
+        {viewer && (
+          <div class="scene-options" role="group" aria-label={t('Compare plots', 'Comparer les placettes')}>
+            <button aria-pressed={!map} onClick={() => showMap(false)}>
+              {t('3D plots', 'Placettes 3D')}
+            </button>
+            <button aria-pressed={map} onClick={() => showMap(true)}>
+              {t('Locations', 'Carte')}
+            </button>
+          </div>
         )}
       </div>
     </>
   )
 }
 
-export async function enhanceSurvey(article, scenes, reading, cameras) {
+export async function enhanceSurvey(article, reading, cameras) {
   const root = article.dataset.assets
   const response = await fetch(root + 'survey.json')
   if (!response.ok) return
@@ -371,20 +243,9 @@ export async function enhanceSurvey(article, scenes, reading, cameras) {
   data.plot = data.cells.find((cell) => cell.id === data.focus)
   const plan = root + 'plan.webp'
   data.plan = plan
-  const modelled = data.cells.filter((c) => c.ha && c.net != null && c.stems != null)
-  data.meanVolume =
-    modelled.reduce((sum, cell) => sum + cell.ha * cell.net, 0) /
-    modelled.reduce((sum, cell) => sum + cell.ha, 0)
+  data.plots = timberPlots(data)
   data.meanHeight = data.trees.reduce((sum, tree) => sum + tree.height, 0) / data.trees.length
-  const inventory = []
-  // Both inventory views share the selection. Each retains its own controls.
-  function choose(selected) {
-    reading.cell = selected.id
-    for (const { host, metric, chart } of inventory) {
-      render(<Inventory {...{ data, metric, selected, choose, plan, chart }} />, host)
-    }
-  }
-  article.querySelectorAll('.chapter').forEach((chapter, index) => {
+  article.querySelectorAll('.chapter').forEach((chapter) => {
     const figure = chapter.querySelector('[data-panel]')
     if (!figure) return
     const host = document.createElement('div')
@@ -393,10 +254,7 @@ export async function enhanceSurvey(article, scenes, reading, cameras) {
     const { panel } = figure.dataset
     if (panel === 'crowns') render(<Crowns data={data} plan={plan} chart={chart} />, host)
     if (panel === 'wildfire') render(<Wildfire data={data} chart={chart} Legend={SurveyLegend} />, host)
-    if (panel === 'inventory') {
-      inventory.push({ host, metric: scenes[index].visibleLayerIds[0], chart })
-      choose(data.cells.find((cell) => cell.id === reading.cell) ?? data.plot)
-    }
+    if (panel === 'timber') render(<Timber data={data} chart={chart} />, host)
     if (host.childElementCount) figure.replaceChildren(host)
   })
   return data

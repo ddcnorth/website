@@ -2,9 +2,13 @@
 // X and Y are local millimetres. Elevation and height are centimetres.
 export const size = 20
 export const palette = ['#52738c', '#0c8273', '#63b069', '#fae88a']
-const stops = palette.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)))
+export const landscapeColors = ['#123b36', '#176145', '#43884d', '#a1be61']
+const ramps = [palette, landscapeColors].map((colors) =>
+  colors.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))),
+)
 
-export function heightColor(height) {
+export function heightColor(height, landscape = false) {
+  const stops = ramps[+landscape]
   const t = Math.max(0, Math.min(3, height / 10))
   const i = Math.min(2, Math.floor(t))
   return stops[i].map((v, j) => Math.round(v + (stops[i + 1][j] - v) * (t - i)))
@@ -30,4 +34,27 @@ export function readScan(bytes) {
   }
   if (maxima.includes(-1)) throw new Error('Missing data inside the comparison')
   return { ground, points, maxima }
+}
+
+// The landscape keeps one measured return per occupied 60 cm cube above
+// 50 cm. Positions and terrain use the same survey datum as the close-up.
+export const extent = 200
+export const gap = { east: 52, north: -35 }
+export function landscapeScan(bytes) {
+  const posts = (extent + 1) ** 2
+  const start = 5 * posts
+  if (bytes.byteLength <= start || (bytes.byteLength - start) % 8) throw new Error('Incomplete landscape')
+  const raw = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const cm = (i) => raw.getInt16(i, true) / 100
+  const ground = Float32Array.from({ length: posts }, (_, i) => cm(2 * i))
+  const rgb = bytes.subarray(2 * posts, start)
+  return {
+    ground,
+    rgb,
+    count: (bytes.length - start) / 8,
+    each(visit) {
+      for (let k = start; k < bytes.length; k += 8)
+        visit(cm(k) + extent / 2, cm(k + 2) + extent / 2, cm(k + 4), cm(k + 6))
+    },
+  }
 }

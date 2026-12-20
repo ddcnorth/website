@@ -156,7 +156,7 @@ export function useExpanded(ref) {
 }
 
 // The static SVG remains usable before the module loads and on non-WebGL devices.
-export function SurveyMap({ data, view = 'ground', pick, children, legend, expansion, planImage = data.plan }) {
+export function SurveyMap({ data, view = 'ground', pick, children, legend, expansion, planImage = data.plan, interactive = true }) {
   const ref = useRef(null)
   const onPick = useRef(pick)
   onPick.current = pick
@@ -175,7 +175,7 @@ export function SurveyMap({ data, view = 'ground', pick, children, legend, expan
       instance.current = null
       setReady(false)
     }
-    if (!data.corners || !window.WebGL2RenderingContext) return
+    if (!interactive || !data.corners || !window.WebGL2RenderingContext) return
     const observer = new IntersectionObserver(([entry]) => {
       near = entry.isIntersecting
       if (!near) return dispose()
@@ -189,7 +189,7 @@ export function SurveyMap({ data, view = 'ground', pick, children, legend, expan
       observer.disconnect()
       dispose()
     }
-  }, [data, planImage])
+  }, [data, planImage, interactive])
   useEffect(() => {
     const map = instance.current?.map
     if (!map) return
