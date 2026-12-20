@@ -62,7 +62,7 @@ ${scenes.map((s, i) => `          <a href="#${s.id}"><span aria-hidden="true">${
         </div>
       </nav>
       <div class="chapter-list">
-${scenes.map(({ id, title, text, paragraphs = [], media, href, visibleLayerIds = [] }, i) => `        <section class="chapter section" data-side="${media.side === 'left' ? 'left' : 'right'}" id="${id}" aria-labelledby="${id}-title" data-layers="${visibleLayerIds.join(' ')}">
+${scenes.map(({ id, title, text, paragraphs = [], decision, media, href, visibleLayerIds = [] }, i) => `        <section class="chapter section" data-side="${media.side === 'left' ? 'left' : 'right'}" id="${id}" aria-labelledby="${id}-title" data-layers="${visibleLayerIds.join(' ')}">
           <figure class="chapter-art"${media.panel ? ` data-panel="${media.panel}"` : ''}${media.compare ? ` data-compare="${folder}${media.compare}" data-left="${media.left}" data-right="${media.right}"` : ''}${media.alternate ? ` data-alternate="${folder}${media.alternate}" data-alternate-label="${media.alternateLabel}"` : ''}>
             <div class="story-image">
               <img src="${folder}${media.image}" alt="${media.alt}"${i ? ' loading="lazy"' : ''}>${media.compare ? `
@@ -73,7 +73,7 @@ ${scenes.map(({ id, title, text, paragraphs = [], media, href, visibleLayerIds =
             <p class="story-label">${number(i)} / ${scenes[i].label}</p>
             <h2 id="${id}-title">${title}</h2>
 ${[text, ...paragraphs].map((p, j) => media.stepTitles?.[j - 1]
-  ? `            <div class="story-beat"><h3>${media.stepTitles[j - 1]}</h3><p>${sampleText(p, media, true)}</p></div>`
+  ? `            <div class="story-beat"><h3>${media.stepTitles[j - 1]}</h3><p>${sampleText(p, media, true)}</p>${decision && j === paragraphs.length ? `<p class="next-decision">${decision}</p>` : ''}</div>`
   : `            <p>${p}</p>`).join('\n')}${href ? `
             <a class="text-link exercise" href="${href}" target="_blank" rel="noopener">${ui.exercise} ${arrow}</a>` : ''}
           </div>
@@ -117,9 +117,9 @@ ${story.links.map(link => `            <p><a href="${link.href}">${link.label}</
 export function projectPackage(story, lang, origin = 'https://ddcnorth.com') {
   const { slug, title, summary, sourceNote, region, links, conclusion, project } = story;
   const { layers, places = [], map, ...metadata } = project;
-  const scenes = story.scenes.map(({ media, href, ...scene }, i) => ({
+  const scenes = story.scenes.map(({ media, href, decision, ...scene }, i) => ({
     ...scene,
-    paragraphs: scene.paragraphs?.map(p => sampleText(p, media)),
+    paragraphs: scene.paragraphs?.map(p => sampleText(p, media)).concat(decision ? [decision] : []),
     kicker: number(i) + ' · ' + scene.label, focus: scene.label, placeIds: scene.placeIds ?? [],
   }));
   const last = scenes[scenes.length - 1];

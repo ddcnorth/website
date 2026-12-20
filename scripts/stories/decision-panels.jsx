@@ -5,7 +5,9 @@ import { Bars } from './compare'
 import { MapTools, useExpanded } from './map'
 import { usePanelZoom, useScene } from './use-scene'
 import { DistrictMap, DeliveryMap } from './decision-maps'
+import { dateLabel, kilograms, roadBudget, tonnes, tripMinutes } from './decision-model.mjs'
 
+const revision = new URL(document.currentScript?.src || location.href).search
 const fr = document.documentElement.lang === 'fr'
 const t = (en, french) => (fr ? french : en)
 const num = (n, digits = 0) =>
@@ -58,10 +60,140 @@ function Hillside({ data, label, root, expand, panel }) {
 }
 
 // Keep a manual reading until the reader moves along the story again.
-function useReading(stage, automatic) {
+function useReading(stage, automatic = stage) {
   const [manual, set] = useState(null)
   useEffect(() => set(null), [stage])
   return [manual ?? automatic, set]
+}
+
+// Only the inputs change. All outputs come from the original survey and
+// network bands. Carry the chosen values across the language handoff.
+function useAssumption(data, key, base, min, max) {
+  const saved = data.reading[key]
+  const [value, set] = useState(Number.isFinite(saved) && saved >= min && saved <= max ? saved : base)
+  return {
+    value,
+    base,
+    min,
+    max,
+    change(n) {
+      data.reading[key] = n
+      set(n)
+    },
+  }
+}
+
+function Assumption({ control, label, format }) {
+  const { value, base, min, max, change } = control
+  return (
+    <div class="assumption">
+      <label>
+        <span>
+          {label}
+          <strong>{format(value)}</strong>
+        </span>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step="1"
+          value={value}
+          aria-label={label}
+          aria-valuetext={format(value)}
+          onInput={(e) => change(e.currentTarget.valueAsNumber)}
+        />
+      </label>
+      <div>
+        <span>{format(min)}</span>
+        <button type="button" disabled={base === value} onClick={() => change(base)}>
+          {t('Reset to ', 'Rétablir ')}
+          {format(base)}
+        </button>
+        <span>{format(max)}</span>
+      </div>
+    </div>
+  )
+}
+
+function Budget({ data }) {
+  const { road } = data
+  const rate = useAssumption(data, 'surfaceRate', Math.round(road.surfacing / road.surfaceVolume), 20, 80)
+  const { surfacing, other, total, change } = roadBudget(road, rate.value)
+  const delta =
+    change === 0
+      ? t('Original estimate', 'Estimation initiale')
+      : price(Math.abs(change)) +
+        (change > 0 ? t(' above the estimate', ' de plus que prévu') : t(' below the estimate', ' de moins que prévu'))
+  return (
+    <>
+      <Assumption control={rate} label={t('Surface price per m³', 'Prix du revêtement par m³')} format={price} />
+      <Bars
+        rows={[
+          { label: t('Surfacing', 'Revêtement'), amount: surfacing, display: price(surfacing) },
+          { label: t('Other work', 'Autres travaux'), amount: other, display: price(other) },
+        ]}
+      />
+      <div class="scenario-result" role="status">
+        <strong>
+          {t('Total', 'Total')} · {price(total)} CAD
+        </strong>
+        <span>{delta}</span>
+      </div>
+    </>
+  )
+}
+
+function Weights({ data, day, selectDay }) {
+  const { pounds } = data.recycling.sites.find((site) => site.id === 'south')
+  const [rank, choose] = useState(0)
+  const maximum = Math.max(...pounds.flat())
+  const weights = pounds[day]
+  const reading = num(kilograms(weights[rank])) + ' kg'
+  const ranking = t('Load ', 'Chargement ') + (rank + 1) + t(' of ', ' sur ') + weights.length
+  return (
+    <div class="weigh-chart">
+      <div class="weigh-heading">
+        <strong>{t('South centre', 'Centre sud')}</strong>
+        <span>{t('Tonnes received', 'Tonnes reçues')}</span>
+      </div>
+      <div class="day-summary">
+        {pounds.map((list, i) => (
+          <button type="button" key={i} onClick={() => selectDay(i)} aria-pressed={day === i}>
+            {dateLabel(data.recycling.days[i], fr)}
+            <strong>{num(tonnes(list), 2)} t</strong>
+          </button>
+        ))}
+      </div>
+      <div class="load-profile">
+        {weights.map((lb, i) => (
+          <i key={i} data-active={rank === i} style={{ height: (100 * lb) / maximum + '%' }} />
+        ))}
+        <input
+          type="range"
+          min="0"
+          max={weights.length - 1}
+          step="1"
+          value={rank}
+          onInput={(e) => choose(e.currentTarget.valueAsNumber)}
+          aria-label={t(
+            'Inspect loads from lightest to heaviest',
+            'Examiner les chargements du plus léger au plus lourd',
+          )}
+          aria-valuetext={ranking + ' · ' + reading}
+        />
+      </div>
+      <div class="weigh-reading" role="status">
+        <span>{ranking}</span>
+        <strong>{reading}</strong>
+      </div>
+      <p>
+        {t(
+          'Drag across the loads, from lightest to heaviest.',
+          'Faites glisser le curseur du chargement le plus léger au plus lourd.',
+        )}
+      </p>
+    </div>
+  )
 }
 
 function Profile({ data, stage, label, expand, chart }) {
@@ -148,57 +280,42 @@ function Profile({ data, stage, label, expand, chart }) {
         </div>
       </div>
       <MapTools expand={expand} />
-      {createPortal(
-        <Bars
-          rows={[
-            { label: t('Surfacing', 'Revêtement'), amount: road.surfacing, display: price(road.surfacing) },
-            {
-              label: t('Other work', 'Autres travaux'),
-              amount: road.estimatedCost - road.surfacing,
-              display: price(road.estimatedCost - road.surfacing),
-            },
-          ]}
-          caption={t('Estimated total', 'Total estimé') + ' · ' + price(road.estimatedCost) + ' CAD'}
-        />,
-        chart,
-      )}
+      {createPortal(<Budget data={data} />, chart)}
     </>
   )
 }
 
-function Decisions({ panel, data, label, root, expand, chart }) {
-  const stage = usePanelZoom(root, undefined, expand.expanded, data, panel + 'Progress')
-  const [band, select] = useReading(stage, Math.round(stage * 2))
-  const { totals, market, records } = data
-  if (panel === 'profile') return <Profile {...{ data, stage, label, expand, chart }} />
-  if (panel === 'trace')
-    return (
-      <>
-        <DeliveryMap {...{ data, stage, label, expand, t, num, fr }} />
-        {createPortal(
-          <Bars
-            rows={[t('Invoiced', 'Facturé'), t('Received', 'Reçu')].map((label, i) => ({
-              label,
-              amount: records[i + 2].kg,
-              display: num(records[i + 2].kg) + ' kg',
-            }))}
-            caption={t('Difference', 'Écart') + ' · ' + num(records[2].kg - records[3].kg) + ' kg'}
-          />,
-          chart,
-        )}
-      </>
-    )
-  const proposal = panel === 'market'
-  const added = proposal && stage >= 0.5
-  const count = proposal ? market.unreached - (added ? market.gain : 0) : totals[band].households
+function Delivery({ data, stage, label, expand, chart }) {
+  const [day, selectDay] = useReading(Math.round(stage))
   return (
     <>
-      <DistrictMap {...{ proposal, band, data, stage, expand, t, num, label }} />
+      <DeliveryMap {...{ data, label, day, selectDay, expand, t }} />
+      {createPortal(<Weights {...{ data, day, selectDay }} />, chart)}
+    </>
+  )
+}
+
+function Coverage({ panel, stage, data, expand, label, chart }) {
+  const { totals, market } = data
+  const [band, select] = useReading(Math.round(stage * 2))
+  const approach = useAssumption(data, 'approach', data.newRoadMinutes, 1, 7)
+  const [comparison, compare] = useReading(Math.round(stage), stage)
+  const proposal = panel === 'market'
+  const added = proposal && comparison >= 0.5
+  const count = proposal ? market.unreached - (added ? market.gain : 0) : totals[band].households
+  const time = (i) => tripMinutes(data, i, approach.value)
+  return (
+    <>
+      <DistrictMap
+        {...{ proposal, band, data, expand, t, num, label }}
+        stage={proposal ? comparison : stage}
+        approach={approach.value}
+      />
       <div class="decision-stat">
         <span>
           {proposal
             ? t('Beyond 8 min', 'À plus de 8 min')
-            : t('Households within', 'Ménages en') + ' ' + totals[band].minutes + ' min'}
+            : t('Households within', 'Ménages en') + ' ' + time(band) + ' min'}
         </span>
         <strong>
           {num(count)}
@@ -207,36 +324,78 @@ function Decisions({ panel, data, label, root, expand, chart }) {
       </div>
       {proposal ? (
         createPortal(
-          <Bars
-            rows={[
-              {
-                label: t('Outside today’s coverage', 'Hors zone actuelle'),
-                amount: market.unreached,
-                display: num(market.unreached),
-              },
-              {
-                label: t('With one more store', 'Avec un magasin de plus'),
-                amount: market.unreached - market.gain,
-                display: num(market.unreached - market.gain),
-              },
-            ]}
-            caption={t('Additional households served', 'Ménages de plus desservis') + ' · ' + num(market.gain)}
-          />,
+          <>
+            <Bars
+              rows={[
+                {
+                  label: t('Outside today’s coverage', 'Hors zone actuelle'),
+                  amount: market.unreached,
+                  display: num(market.unreached),
+                },
+                {
+                  label: t('With one more store', 'Avec un magasin de plus'),
+                  amount: market.unreached - market.gain,
+                  display: num(market.unreached - market.gain),
+                },
+              ]}
+              caption={t('Additional households served', 'Ménages de plus desservis') + ' · ' + num(market.gain)}
+            />
+            <button class="compare-stores" type="button" onClick={() => compare(added ? 0 : 1)}>
+              {added
+                ? t('Show the five existing stores', 'Voir les cinq magasins actuels')
+                : t('Add the proposed store', 'Ajouter le magasin proposé')}
+            </button>
+          </>,
           chart,
         )
       ) : (
-        <div class="reach-bands" role="group" aria-label={t('Households by drive time', 'Ménages par durée du trajet')}>
-          {totals.map(({ minutes, households }, i) => (
-            <button key={minutes} aria-pressed={i === band} onClick={() => select(i)}>
-              <span>{minutes} min</span>
-              <strong>{num(households)}</strong>
-              <i style={{ width: (100 * households) / totals.at(-1).households + '%' }} />
-            </button>
-          ))}
-        </div>
+        <>
+          {createPortal(
+            <>
+              <Assumption
+                control={approach}
+                label={t('Time on the new road', 'Temps sur la nouvelle route')}
+                format={(v) => v + ' min'}
+              />
+              <div class="scenario-result" role="status">
+                <strong>
+                  {time(band)} min · {num(count)} {t('households', 'ménages')}
+                </strong>
+                <span>
+                  {t('Same coverage. The trip includes ', 'Même zone desservie. Le trajet comprend ')}
+                  {approach.value}
+                  {t(' min to the track and ', ' min pour rejoindre la piste et ')}
+                  {totals[band].minutes - data.newRoadMinutes}
+                  {t(' min on existing roads.', ' min sur les routes existantes.')}
+                </span>
+              </div>
+            </>,
+            chart,
+          )}
+          <div
+            class="reach-bands"
+            role="group"
+            aria-label={t('Households by drive time', 'Ménages par durée du trajet')}
+          >
+            {totals.map(({ minutes, households }, i) => (
+              <button type="button" key={minutes} aria-pressed={i === band} onClick={() => select(i)}>
+                <span>{time(i)} min</span>
+                <strong>{num(households)}</strong>
+                <i style={{ width: (100 * households) / totals.at(-1).households + '%' }} />
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </>
   )
+}
+
+function Decisions(props) {
+  const { panel, root, expand, data } = props
+  const stage = usePanelZoom(root, undefined, expand.expanded, data, panel + 'Progress')
+  const Component = panel === 'profile' ? Profile : panel === 'trace' ? Delivery : Coverage
+  return <Component {...props} stage={stage} />
 }
 
 function Panel(props) {
@@ -257,7 +416,7 @@ export async function enhanceDecisions(article, reading) {
     if (!cache.has(file))
       cache.set(
         file,
-        fetch(root + file).then((response) => {
+        fetch(root + file + (file === 'decisions.json' ? revision : '')).then((response) => {
           if (!response.ok) throw new Error(file)
           return response.json()
         }),
@@ -273,16 +432,21 @@ export async function enhanceDecisions(article, reading) {
     profile: [],
     reach: ['districts', 'times'],
     market: ['districts', 'shops', 'candidate', 'existing'],
-    trace: ['stops', 'delivery'],
+    trace: ['city', 'receivers', 'recycling'],
   }
   await Promise.allSettled(
     [...article.querySelectorAll('[data-panel]')].map(async (figure) => {
       const { panel } = figure.dataset
       const label = figure.querySelector('img').alt
-      await Promise.all(files[panel].map(async (name) => (data[name] = await load(name + '.geojson'))))
+      await Promise.all(
+        files[panel].map(
+          async (name) => (data[name] = await load(name + (name === 'recycling' ? '.json' : '.geojson'))),
+        ),
+      )
       const chart = document.createElement('div')
       const host = document.createElement('div')
-      figure.closest('.chapter').querySelector('.story-beat').append(chart)
+      const beat = figure.closest('.chapter').querySelector('.story-beat')
+      beat.insertBefore(chart, beat.querySelector('.next-decision'))
       render(<Panel {...{ panel, data, chart, label }} />, host)
       figure.replaceChildren(host)
     }),

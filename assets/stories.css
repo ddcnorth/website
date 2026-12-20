@@ -900,40 +900,16 @@ body:has(.chapter.expanded) { overflow: hidden; }
 .reach-bands strong { display: block; font-size: 1.125em; }
 .reach-bands i { display: block; height: 5px; margin-top: 6px; background: var(--subtle); }
 .reach-bands [aria-pressed="true"] i { background: var(--ember); }
-.delivery-map { inset: 98px 0 94px; overflow: hidden; }
-.delivery-stop { position: absolute; pointer-events: none; }
-.delivery-stop::before {
-  content: '';
-  position: absolute;
-  width: 17px;
-  height: 17px;
-  transform: translate(-50%,-50%);
-  border: 3px solid var(--canvas);
-  box-shadow: 0 0 0 1px var(--ink);
-  border-radius: 50%;
-  background: var(--canvas);
-}
-.delivery-stop[data-reached="true"]::before { background: var(--ink); }
-.delivery-stop span {
-  position: absolute;
-  left: 17px;
-  transform: translateY(-50%);
-  white-space: nowrap;
-  background: var(--map-panel);
-  padding: 3px 6px;
-}
-.delivery-stop strong { display: block; font-size: 1.15em; }
-.stop-1 span, .stop-2 span { left: auto; right: 18px; text-align: right; }
-.stop-1 strong { color: var(--rust); }
-.stop-2 span { transform: translateY(-14%); }
-.stop-0 span { transform: translateY(-86%); }
+.delivery-map { inset: 120px 60px 130px; }
+.delivery-map .decision-map { overflow: visible; }
 @container (max-height: 620px) {
   .decision-stat, .decision-caption, .decision-key { padding: 6px 9px; font-size: 12px; }
   .decision-stat { top: 9px; left: 9px; }
   .decision-key, .decision-caption { bottom: 8px; right: 8px; }
   .decision-key { max-width: calc(100% - 86px); gap: 3px 8px; }
   .decision-stat strong { font-size: 1.28em; }
-  .road-plan { inset: 35px 3% 105px; }
+  .decision-profile .decision-stat strong { display: inline; margin-left: 8px; }
+  .road-plan { inset: 50px 3% 105px; }
   .road-profile { padding-top: 6px; bottom: 8px; font-size: 12px; }
   .profile-track { margin-block: 2px; }
   .decision-reach .city-map { inset: 42px 26px 115px 0; }
@@ -942,14 +918,11 @@ body:has(.chapter.expanded) { overflow: hidden; }
   .decision-panel .map-tools { top: 9px; right: 9px; }
   .reach-bands { padding-top: 5px; bottom: 8px; }
   .reach-bands button { font-size: 12px; }
-  .delivery-map { inset: 70px 0 58px; }
+  .delivery-map { inset: 78px 38px 80px; }
   .road-label { font-size: 12px; padding: 3px 5px; }
-  .delivery-stop span { font-size: 12px; }
-  .stop-1 span { right: 12px; padding: 1px 2px; }
 }
 
 @container (max-width: 365px) {
-  .delivery-stop span { font-size: 11px; }
   .decision-key { font-size: 11px; padding-inline: 6px; gap: 3px 6px; }
   .decision-key span { gap: 4px; }
 }
@@ -973,9 +946,7 @@ body:has(.chapter.expanded) { overflow: hidden; }
 .street-map .maplibregl-ctrl-attrib.maplibregl-compact { margin: 4px; }
 .street-map .maplibregl-ctrl-attrib-button { width: 24px; height: 24px; }
 .street-map .maplibregl-marker { font: 14px/1.35 var(--ddc-font-body); color: var(--ink); }
-.street-map .delivery-stop span { background: var(--canvas); box-shadow: 0 1px 6px #00183328; border-radius: 4px; }
-.street-map .delivery-stop small { font-size: .92em; }
-.shop-pin, .site-pin, .shipment-pin {
+.shop-pin, .site-pin {
   display: block;
   width: 11px;
   height: 11px;
@@ -983,8 +954,7 @@ body:has(.chapter.expanded) { overflow: hidden; }
   border: 2px solid var(--canvas);
   box-shadow: 0 0 0 1px var(--ink);
 }
-.site-pin, .shipment-pin { width: 18px; height: 18px; border-radius: 50%; border-width: 3px; }
-.shipment-pin { background: var(--rust); width: 14px; height: 14px; }
+.site-pin { width: 18px; height: 18px; border-radius: 50%; border-width: 3px; }
 .area-reading {
   position: absolute;
   left: 16px;
@@ -1016,4 +986,107 @@ body:has(.chapter.expanded) { overflow: hidden; }
   .street-map .maplibregl-marker { font-size: 12px; }
   .decision-reach:has(.street-map[data-ready="true"]) .decision-key, .decision-reach .street-map .distance { bottom: 94px; }
   .decision-reach:has(.street-map[data-ready="true"]) .reach-bands { padding: 5px 10px; }
+}
+
+/* Assumptions stay beside the reading they change. */
+.story-beat .next-decision {
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 26px;
+}
+.assumption, .weigh-chart {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.assumption, .weigh-chart, .scenario-result, .compare-stores {
+  font-size: .917rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+.assumption label, .assumption input { display: block; width: 100%; }
+.assumption label > span, .assumption > div, .weigh-heading, .weigh-reading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.assumption strong, .weigh-reading strong, .scenario-result strong {
+  color: var(--ink);
+  font-size: 1.125rem;
+  white-space: nowrap;
+}
+.assumption input { accent-color: var(--action); height: 32px; margin: 0; cursor: ew-resize; }
+.assumption input:focus-visible { outline-offset: -1px; }
+.assumption > div { color: var(--muted); font-size: .8125rem; }
+.assumption button, .compare-stores { min-height: 36px; color: var(--ink); text-decoration: underline; text-underline-offset: .22em; }
+.assumption button:disabled { text-decoration: none; cursor: default; color: var(--muted); }
+.compare-stores { margin-top: 7px; }
+.assumption + .bar-comparison { border-top: 0; padding-top: 0; margin-top: 12px; }
+.scenario-result { display: grid; gap: 3px; margin-top: 14px; color: var(--muted); }
+.scenario-result strong { white-space: normal; }
+.weigh-heading, .weigh-reading { flex-wrap: wrap; color: var(--muted); }
+.weigh-heading strong { color: var(--ink); }
+.day-summary { display: flex; gap: 14px; margin-top: 12px; }
+.day-summary button { text-align: left; flex: 1; color: var(--muted); padding: 7px 0; border-bottom: 3px solid var(--line); }
+.day-summary strong { display: block; font-size: 1.2rem; }
+.day-summary button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ember); }
+.load-profile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  margin-block: 12px;
+  height: 100px;
+  border-bottom: 1px solid var(--line);
+}
+.load-profile i { flex: 1; min-height: 2px; background: var(--action); margin-inline: 1.05%; }
+.load-profile i[data-active="true"] { background: var(--ember); }
+.load-profile:has(input:focus-visible) { outline: 2px solid var(--action); outline-offset: 3px; }
+.load-profile input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: ew-resize; }
+.weigh-chart p { font-size: .875rem; margin-top: 5px; }
+.report-days {
+  position: absolute;
+  display: flex;
+  left: 16px;
+  top: 16px;
+  background: var(--canvas);
+  padding: 3px;
+  gap: 2px;
+  box-shadow: 0 1px 7px #00183322;
+  border-radius: var(--ddc-radius-control);
+}
+.report-days button { min-height: 40px; padding-inline: 13px; border-radius: 4px; font-weight: 600; }
+.report-days button[aria-pressed="true"] { color: var(--canvas); background: var(--ink); }
+.receipt-pin { position: absolute; pointer-events: none; color: var(--ink); }
+.receipt-pin::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%,-50%);
+  border: 3px solid var(--canvas);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.receipt-pin.south::before { background: var(--rust); }
+.receipt-pin span {
+  position: absolute;
+  right: 17px;
+  transform: translateY(-30%);
+  padding: 6px 10px;
+  text-align: right;
+  background: var(--canvas);
+  border-radius: var(--ddc-radius-control);
+  box-shadow: 0 1px 6px #00183328;
+  white-space: nowrap;
+}
+.receipt-pin.south span { left: 17px; right: auto; text-align: left; transform: translateY(-70%); }
+.receipt-pin strong { display: block; font-size: 1.24em; }
+.decision-key .limit-key { border: 1px solid var(--river); background: color-mix(in srgb,var(--river) 18%,transparent); border-radius: 0; }
+@container (max-height: 620px) {
+  .report-days { left: 9px; top: 9px; }
+  .report-days button { font-size: .8125rem; min-height: 36px; padding-inline: 10px; }
+  .receipt-pin span { font-size: 12px; padding: 4px 7px; }
 }

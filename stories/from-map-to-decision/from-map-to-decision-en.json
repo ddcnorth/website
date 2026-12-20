@@ -4,9 +4,9 @@
   "slug": "ddcnorth-from-map-to-decision-en",
   "kind": "map-story",
   "title": "From a map to a decision",
-  "region": "Prince George, British Columbia, Canada · Porto Alegre, Brazil",
-  "summary": "A road through the woods, a store across town and a truckload of glass. Follow the numbers to see which decisions you can make from a map and which ones need a closer look.",
-  "sourceNote": "The terrain comes from LidarBC sheet 093G086444, sampled at 1 m and displayed in 3D at 2 m. The route search used a 40 m window to smooth small bumps. The proposed road and costs in Canadian dollars are illustrative. Household counts use the 2021 Census from Statistics Canada. Each area is counted at its centre. Dots are placed for illustration and do not identify homes. Store locations come from municipal business licences. Driving areas are estimates using Valhalla and road routes use OSRM. Map data © OpenStreetMap contributors, ODbL. The glass shipment and weights are fictional.",
+  "region": "Prince George, British Columbia, Canada · Austin area, Texas, USA",
+  "summary": "A crew needs a road. A neighbourhood needs a store. A recycling centre needs to plan its next shift. Which numbers would you trust before committing money or time?",
+  "sourceNote": "The terrain comes from LidarBC sheet 093G086444, sampled at 1 m and displayed in 3D at 2 m. The route search used a 40 m window to smooth small bumps. The proposed road and costs in Canadian dollars are illustrative. Household counts use the 2021 Census from Statistics Canada. Each area is counted at its centre. Dots are placed for illustration and do not identify homes. Store locations come from municipal business licences. Valhalla estimates driving areas using OpenStreetMap roads. The delivery example uses 102 public Austin Resource Recovery records for May 28–29, 2020. Only the reporting day, receiving centre and weight in pounds are used. We round after converting to metric units. The map shows approximate locations and the 2020 city boundary. The records give no truck routes.",
   "owner": "DDC North Inc.",
   "updated": "2026-12-20",
   "status": "Worked example",
@@ -37,10 +37,18 @@
     {
       "label": "OpenStreetMap contributors and licence",
       "href": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "label": "City of Austin · Daily recycling records",
+      "href": "https://data.austintexas.gov/d/mbnu-4wq9"
+    },
+    {
+      "label": "U.S. Census Bureau · 2020 city boundaries",
+      "href": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/25"
     }
   ],
   "details": [
-    "Start with the number that matters most to your plan. Price the road surface, time the drive or find the missing ticket. Each check can change what you do next."
+    "Bring a route, a possible site or a few weeks of records. We can test which assumptions would change your decision and what to check in the field."
   ],
   "layers": [
     {
@@ -80,14 +88,14 @@
       "checked": true
     },
     {
-      "id": "delivery",
-      "label": "Glass delivery",
+      "id": "city",
+      "label": "City boundary in 2020",
       "type": "boundary",
       "checked": false
     },
     {
-      "id": "stops",
-      "label": "Handoffs",
+      "id": "receivers",
+      "label": "Recycling centres",
       "type": "point",
       "checked": false
     },
@@ -105,7 +113,8 @@
       "title": "A climb hidden by the trees",
       "text": "A crew needs a route from an existing track to a wooded plateau 34 metres higher. The treetops hide the slope a truck would have to climb.",
       "paragraphs": [
-        "Laser pulses that reached the ground reveal every small bump. The route planner looks at the slope over 40 m at a time. Along the proposed 569 m road, the steepest grade is 9.3%, below the 12% limit we set. A crew still needs to check the soil and drainage."
+        "The planner measures the slope over 40 m at a time to smooth out small bumps. The steepest section of this 569 m route reaches a 9.3% grade, below the 12% limit in the design.",
+        "Walk this route to check soil and drainage. Where would the crew have to dig or bring in fill?"
       ],
       "visibleLayerIds": [
         "road"
@@ -127,7 +136,8 @@
       "title": "Where the ground needs work",
       "text": "At 290 m from the track, the proposed road sits 49 cm below the ground. The crew would dig here. At 400 m, the road sits 88 cm above the ground. Here they would add fill.",
       "paragraphs": [
-        "Across 81 cross sections, the design calls for about 393 m³ of excavation and 937 m³ of fill. But the largest cost is the road surface. It accounts for $34,117 of the $52,684 estimate. A local price for surfacing would help test that budget."
+        "Across 81 cross sections, the design calls for about 393 m³ of excavation and 937 m³ of fill. The largest expense is the surface. At $40 per cubic metre, it accounts for $34,117 of the $52,684 estimate.",
+        "Get a local quote for the surface. Before approving the cost, check how many households the crew could reach in 20 minutes."
       ],
       "visibleLayerIds": [
         "road",
@@ -150,7 +160,8 @@
       "title": "Five extra minutes",
       "text": "Suppose the road is built. Allow two minutes to drive down to the track, then follow the road network. In 15 minutes from the plateau, the model puts 9,845 households within reach.",
       "paragraphs": [
-        "At 20 minutes the count jumps to 24,200 households, a gain of 14,355. Another five minutes adds just 3,330. Before promising a response time, drive the route when traffic is heaviest."
+        "With two minutes on the new road, 20 minutes puts 24,200 households within reach. That’s a gain of 14,355. Extending the trip to 25 minutes adds just 3,330.",
+        "Time the drive at rush hour before promising a response time. Now consider the trip in reverse. How far do residents have to drive for a service?"
       ],
       "visibleLayerIds": [
         "districts",
@@ -172,9 +183,10 @@
       "id": "market",
       "label": "Stores",
       "title": "Where a new store would help",
-      "text": "Turn the question around. In the same city, how many households are outside an eight-minute drive from all five listed electronics stores? The model puts 9,285 households in that gap.",
+      "text": "In the same city, 9,285 households live more than an eight-minute drive from all five listed electronics stores. Where could one more store make the biggest difference?",
       "paragraphs": [
-        "We tested a new store at the centre of each of 135 census areas. The strongest candidate would bring 4,280 more households within reach, leaving 5,005 outside. Check the store list and talk to residents before treating a longer drive as evidence of demand."
+        "We tested a store at the centre of each of 135 census areas. The strongest candidate would bring 4,280 more households within eight minutes, leaving 5,005 outside.",
+        "Check the store list and ask residents what they would use before signing a lease. Once a site is running, how do you know how much work to plan for?"
       ],
       "visibleLayerIds": [
         "districts",
@@ -196,22 +208,23 @@
     {
       "id": "trace",
       "label": "Delivery",
-      "title": "A load of glass changes hands",
-      "text": "In a separate, fictional delivery, a driver collects 11,000 kg of glass and takes it to a cooperative. The route is clear. The record has a gap where the cooperative should have weighed the load.",
+      "title": "Thirteen loads on both days",
+      "text": "Two recycling centres offer a way to test that question. On May 28 and 29, 2020, the city recorded 13 deliveries of mixed recyclables each day at the southern centre. Would you plan the same shift for both days?",
       "paragraphs": [
-        "The cooperative invoices 10,000 kg. The glassworks records 7,400 kg on arrival. That leaves 2,600 kg to reconcile. Check the weigh tickets and confirm that both records cover the same load before concluding that any glass was lost.",
-        "Start with the number that matters most to your plan. Price the road surface, time the drive or find the missing ticket. Each check can change what you do next."
+        "The southern centre received 66.65 tonnes on May 28 and 51.07 tonnes the next day. That’s 15.58 fewer tonnes to sort, even with the same number of arrivals. One load on the second day weighed just 145 kg.",
+        "Use arrivals to plan unloading and tonnes to plan sorting. Check several weeks of weights before setting a regular shift.",
+        "Bring a route, a possible site or a few weeks of records. We can test which assumptions would change your decision and what to check in the field."
       ],
       "visibleLayerIds": [
-        "delivery",
-        "stops"
+        "city",
+        "receivers"
       ],
       "camera": {
         "center": [
-          -51.23,
-          -30.003
+          -97.76,
+          30.166
         ],
-        "zoom": 10.5
+        "zoom": 9.52
       },
       "kicker": "05 · Delivery",
       "focus": "Delivery",
@@ -322,27 +335,28 @@
       },
       {
         "idProperty": "id",
-        "fillOpacity": 0,
-        "lineColor": "#c65333",
-        "lineOpacity": 1,
-        "lineWidth": 4,
-        "id": "delivery",
-        "geometry": "line",
+        "fillOpacity": 0.09,
+        "lineColor": "#308080",
+        "lineOpacity": 0.7,
+        "lineWidth": 1.2,
+        "id": "city",
+        "geometry": "polygon",
         "labelProperty": "label",
-        "fillColor": "#c65333",
-        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/delivery.geojson"
+        "fillColor": "#478e96",
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/city.geojson"
       },
       {
         "idProperty": "id",
         "fillOpacity": 1,
-        "lineColor": "#0b2b4a",
+        "lineColor": "#ffffff",
         "lineOpacity": 0.65,
         "lineWidth": 0.7,
-        "id": "stops",
+        "id": "receivers",
         "geometry": "point",
         "labelProperty": "label",
-        "fillColor": "#0b2b4a",
-        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/stops.geojson"
+        "fillColor": "#b94328",
+        "circleRadius": 7,
+        "data": "https://ddcnorth.com/assets/stories/from-map-to-decision/receivers.geojson"
       },
       {
         "idProperty": "id",

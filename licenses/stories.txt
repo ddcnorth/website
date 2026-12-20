@@ -354,7 +354,9 @@ Survey rendering adapted from https://github.com/ddcnorth/tech-demo/tree/554a592
 Decision maps · https://github.com/ddcnorth/tech-demo/tree/dbe6decd56a3edbe1d328633b60b5dcc6e21d0c2/src/showcase
 LidarBC · Contains information licensed under the Open Government Licence – British Columbia.
 Adapted from Statistics Canada, 2021 Census of Population. City of Prince George business licences.
-Road network © OpenStreetMap contributors, ODbL · https://www.openstreetmap.org/copyright · OSRM and Valhalla
+Road network © OpenStreetMap contributors, ODbL · https://www.openstreetmap.org/copyright · Valhalla
+City of Austin · Waste Collection & Diversion Report · public domain · https://data.austintexas.gov/d/mbnu-4wq9
+US Census Bureau · 2020 incorporated places and approximate receiving locations from Census Geocoder
 SmartImposter-WebGPU · https://github.com/ahzs645/SmartImposter-WebGPU/tree/9014477077f718a89a961a17ee501f1cdf60db65
 MIT License
 
