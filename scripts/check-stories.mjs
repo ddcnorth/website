@@ -61,7 +61,10 @@ for (const lang of ['en', 'fr']) {
   const prose = (directory + article.replace(disclosure, '')).replace(/<[^>]+>/g, '');
   assert.doesNotMatch(prose, /Quesnel/i);
   assert(redirects.includes(`/${base}${legacy}/ /${base}forest-inventory/ 301`));
-  assert.match(article, /<nav class="chapters"[\s\S]*?class="info-open"[\s\S]*?<\/nav>/);
+  const home = json(`src/${lang}.json`).home;
+  const nav = article.match(/<nav class="chapters"[\s\S]*?<\/nav>/)[0];
+  assert(nav.includes(`<a class="chapter-brand" href="../../" aria-label="${home}"></a>`));
+  assert.match(nav, /class="chapter-brand"[\s\S]*?class="chapter-links"[\s\S]*?class="info-open"/);
   assert.match(article, /data-alternate="[^"]+peaks\.webp"/);
   assert(article.includes('class="chapter-language"'));
   assert.doesNotMatch(article, /class="project-import"|<a[^>]+download[^>]+\.json/);
