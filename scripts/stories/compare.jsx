@@ -57,7 +57,8 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
   const [near, setNear] = useState(false)
   const [reduced, reduce] = useState(motion.matches)
   const webgl = !!window.WebGL2RenderingContext && rendererOrder(engines, 'auto').length > 0
-  const animate = webgl && !failed && !reduced
+  const fallback = !webgl || failed
+  const animate = !fallback && !reduced
   const live = near && !!data && webgl
   const map = mode === 'map'
   const layers = mode === 'layers'
@@ -217,12 +218,12 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
 
   return (
     <div ref={ref} data-view={mode} class={'relief' + (steps ? ' guided' : '') + (viewer ? ' live-3d' : '')}>
-      {data && map && !viewer && webgl && !failed && (
+      {data && map && !viewer && !fallback && (
         <div class="plan-placeholder">
           <img src={planImage} alt={names[mapLayer] || left} />
         </div>
       )}
-      {data && map && !viewer && (!webgl || failed) && (
+      {data && map && !viewer && fallback && (
         <div class="ground-plan" inert={!map}>
           <SurveyMap
             data={data}
@@ -290,7 +291,7 @@ export function Relief({ data, image, left, right, compare, alternate, alternate
         )}
       </div>
       {data && (
-        <div class="ground-layers" inert={!layers}>
+        <div class="ground-layers" data-static={fallback ? '' : undefined} inert={!layers}>
           <Layers
             data={data}
             point={point}

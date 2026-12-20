@@ -52,6 +52,7 @@ export function article(story, ui, root, lang) {
       </div>
       <nav class="chapters" aria-label="${ui.chapters}">
         <div class="wrap">
+          <a class="chapter-brand" href="../../" aria-label="${ui.home}"></a>
           <div class="chapter-links">
 ${scenes.map((s, i) => `          <a href="#${s.id}"><span aria-hidden="true">${number(i)}</span> <span>${s.label}</span></a>`).join('\n')}
           </div>

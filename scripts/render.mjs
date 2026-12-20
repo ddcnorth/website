@@ -125,7 +125,7 @@ for (const lang of ['en', 'fr']) {
     }
     const escaped = JSON.parse(JSON.stringify(story), escapeText);
     stories.push(escaped);
-    await page(article(escaped, copy.stories, locale ? '../../../' : '../../', lang));
+    await page(article(escaped, { ...copy.stories, home: copy.home }, locale ? '../../../' : '../../', lang));
   }
   await page(collection(stories, copy.stories, locale ? '../../' : '../'));
 }

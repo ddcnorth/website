@@ -44,7 +44,7 @@ const nav = article.querySelector('.chapters')
 new ResizeObserver(() => {
   article.style.setProperty('--story-bar', nav.offsetHeight + 'px')
 }).observe(nav)
-const links = [...article.querySelectorAll('.chapters a')]
+const links = [...article.querySelectorAll('.chapter-links a')]
 const scenes = chapters.map(chapter => ({ visibleLayerIds: chapter.dataset.layers.split(' ').filter(Boolean) }))
 let state = createSceneStoryState(scenes)
 
