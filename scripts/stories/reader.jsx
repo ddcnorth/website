@@ -31,6 +31,8 @@ if (location.hash === '#carbon' && !document.getElementById('carbon') && article
 // paragraph on small screens. Ground manages its own three scroll positions.
 const linkedPanel = chapters.find(c => '#' + c.id === location.hash && c.querySelector('[data-panel]'))
 const languageLinks = [...document.querySelectorAll('.chapter-language, .language-options a')]
+const projectLink = article.querySelector('.chapter-project')
+const project = projectLink && new URL(projectLink.href)
 const reading = {}
 try {
   const saved = JSON.parse(sessionStorage.getItem('ddc-reading'))
@@ -65,6 +67,10 @@ function follow() {
   const current = links[state.activeSceneIndex]
   current.setAttribute('aria-current', 'location')
   for (const link of languageLinks) link.hash = current.hash
+  if (project) {
+    project.searchParams.set('scene', current.hash.slice(1))
+    projectLink.href = project.href
+  }
   if (chapters[0].getBoundingClientRect().top <= boundary && location.hash !== current.hash) {
     history.replaceState(history.state, '', current.hash)
   }

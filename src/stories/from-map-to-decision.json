@@ -9,6 +9,7 @@
   },
   "cover": "hillside.webp",
   "reader": "decisions",
+  "publishedProject": true,
   "series": {
     "en": "Access, services and deliveries",
     "fr": "Accès, services et livraisons"

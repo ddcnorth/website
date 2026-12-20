@@ -10,9 +10,10 @@ import { collection, article, projectPackage } from '../src/stories.mjs';
 const headerLogo = (await readFile('assets/brand/ddcnorth-horizontal-black.svg', 'utf8')).trim();
 
 // Browsers can keep these files for four hours. Refresh their URLs on change.
-async function versionedAsset(name) {
-  const hash = createHash('sha256').update(await readFile(name)).digest('hex').slice(0, 12);
-  return `${name}?v=${hash}`;
+async function versionedAsset(name, ...dependencies) {
+  const hash = createHash('sha256');
+  for (const file of [name, ...dependencies]) hash.update(await readFile(file));
+  return `${name}?v=${hash.digest('hex').slice(0, 12)}`;
 }
 const assets = {
   site: await versionedAsset('assets/site.css'),
@@ -21,7 +22,8 @@ const assets = {
   behavior: await versionedAsset('assets/site.js'),
   globe: await versionedAsset('assets/globe.js'),
   storiesCss: await versionedAsset('assets/stories.css'),
-  storiesJs: await versionedAsset('assets/stories.js'),
+  // Lazy story modules inherit the reader's query string.
+  storiesJs: await versionedAsset('assets/stories.js', 'assets/story-map/forest-3d.js', 'assets/story-map/decision-live.js'),
 };
 
 // All translations are plain text, including those used in HTML attributes.
